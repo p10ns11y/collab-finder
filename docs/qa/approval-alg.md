@@ -20,7 +20,7 @@ No database is involved, so there is no migration. Existing batches and key line
 - Before this change `ssh-keygen -Y verify` accepted an ECDSA key in the pin (checked by hand). It is now refused.
 - Old code ignores the extra field and the key-line tag, so reverting the commit keeps new records valid.
 
-## Tests (`test/approval-sig.test.ts`, 10)
+## Tests (`test/approval-sig.test.ts`, 11)
 
 1. enum has one live variant and parses exact names only
 2. record with no `alg` reads as `ed25519-v1` and verifies
@@ -32,6 +32,7 @@ No database is involved, so there is no migration. Existing batches and key line
 8. empty key file, wrong Ed25519 key and non-object record are refused
 9. verification returns the exact bytes it parsed
 10. a `webauthn-sk-ecdsa-sha2-nistp256@openssh.com` line, including an options-prefixed one, whose comment contains `ssh-ed25519`, is refused
+11. `verifySigned` returns the verified bytes; a reader that yields different bytes on a second read fails this test
 
 `test/ledger.test.ts` now builds batches with `approvalRecord`. Its end-to-end cases stop at `missing-key` because the pin path `/etc/kanithanj/allowed_signers` is fixed by design and not written here.
 
@@ -43,7 +44,7 @@ No database is involved, so there is no migration. Existing batches and key line
 | key vs record | The batch `alg` must be among the key line algorithms. Today all are Ed25519. | Mismatch returns `signature`. |
 | default handling | Default applies only when the property is absent. Present but null, empty or wrong type is refused. | Tested. |
 | serde | Duplicate `alg` keys: last wins, both inside signed bytes. `__proto__` keys do not affect an own-property check. Lookalike casing is refused. | None needed. |
-| parse vs verify | Algorithm is read from the same bytes that were verified, and `readApprovals` now parses those bytes, closing a read gap between verify and parse. | Changed. |
+| parse vs verify | Algorithm is read from the same bytes that were verified, and `readApprovals` now parses those bytes. An injected reader that swaps the file after verify would have been invisible; the new test fails if the return re-reads. | Tested; mutation that returned `readBatch(batchFile)` died, then reverted. |
 | key parser | The type is read by position, not by regex scan. A crafted `webauthn-…` line with `ssh-ed25519` in the comment is refused, with and without options. Unbalanced quotes and a quoted option containing key-type text stay refused or accepted as before. | Tested. |
 | behaviour change | FIDO `sk-ssh-ed25519` keys and any non-Ed25519 pin are now refused. | Fail closed. Decision: Ed25519 stays and no key moves. |
 | mutation check | Skipping the unknown-key-type refusal, and ignoring the record `alg`, each fail a test. | Reverted. |

@@ -142,3 +142,22 @@ test('verification returns the exact signed bytes it parsed', () => {
   if (v.ok) assert.equal(v.bytes.toString('utf8'), body);
 });
 
+test('verifySigned returns the verified bytes, not bytes re-read afterwards', () => {
+  const body = JSON.stringify(approvalRecord(fields));
+  const file = signed(body);
+  const verified = Buffer.from(body);
+  const swapped = Buffer.from(JSON.stringify({ ...approvalRecord(fields), id: 'swapped' }));
+  let reads = 0;
+  const read = (name: string) => {
+    if (name !== file) return readFileSync(name);
+    reads += 1;
+    return reads === 1 ? verified : swapped;
+  };
+  const v = verifySigned(taggedLine(owner), file, 'owner', APPROVAL_NAMESPACE, read);
+  assert.ok(v.ok);
+  if (v.ok) {
+    assert.equal(v.bytes.toString('utf8'), body);
+    assert.notEqual(v.bytes.equals(swapped), true);
+  }
+  assert.equal(reads, 1);
+});

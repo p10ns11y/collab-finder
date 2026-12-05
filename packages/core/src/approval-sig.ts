@@ -19,6 +19,7 @@ export type SigReason = 'missing-key' | 'signature' | 'invalid' | 'unknown-algor
 export type SigVerdict =
   | { readonly ok: true; readonly alg: SignatureAlg; readonly bytes: Buffer }
   | { readonly ok: false; readonly reason: SigReason };
+export type BatchReader = (file: string) => Buffer;
 
 export const parseAlg = (value: unknown): SignatureAlg | null =>
   typeof value === 'string' && ALGS.includes(value) ? (value as SignatureAlg) : null;
@@ -58,13 +59,13 @@ export const keyRecordAlgs = (file: string): ReadonlyArray<SignatureAlg> | null 
   return algs;
 };
 
-export const verifySigned = (key: Buffer, batchFile: string, principal: string, namespace: string): SigVerdict => {
+export const verifySigned = (key: Buffer, batchFile: string, principal: string, namespace: string, readBatch: BatchReader = readFileSync): SigVerdict => {
   const algs = keyRecordAlgs(key.toString('utf8'));
   if (algs === null) return { ok: false, reason: 'unknown-algorithm' };
   if (algs.length === 0) return { ok: false, reason: 'missing-key' };
   const sig = `${batchFile}.sig`;
   if (!existsSync(batchFile) || !existsSync(sig)) return { ok: false, reason: 'signature' };
-  const bytes = readFileSync(batchFile);
+  const bytes = readBatch(batchFile);
   const dir = mkdtempSync(path.join(tmpdir(), 'cf-signers-'));
   try {
     const allowed = path.join(dir, 'allowed_signers');
