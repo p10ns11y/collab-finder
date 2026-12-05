@@ -9,10 +9,11 @@ export const CURRENT_ALG: SignatureAlg = SIGNATURE_ALGS.Ed25519V1;
 export const LEGACY_ALG: SignatureAlg = SIGNATURE_ALGS.Ed25519V1;
 
 const SSH_KEY_TYPE: Readonly<Record<SignatureAlg, string>> = { 'ed25519-v1': 'ssh-ed25519' };
+const ED25519 = SSH_KEY_TYPE[SIGNATURE_ALGS.Ed25519V1];
 const ALGS: ReadonlyArray<string> = Object.values(SIGNATURE_ALGS);
-const KEY_TYPE_TOKEN = /^(?:ssh-[a-z0-9-]+|ecdsa-sha2-nistp\d+|sk-[a-z0-9@.-]+)$/;
 const TOKEN = /(?:[^\s"]|"[^"]*")+/g;
 const ALG_TAG = 'alg=';
+const isOptions = (token: string): boolean => token.includes('=') || /(?:^|,)cert-authority(?:,|$)/i.test(token);
 
 export type SigReason = 'missing-key' | 'signature' | 'invalid' | 'unknown-algorithm';
 export type SigVerdict =
@@ -42,12 +43,14 @@ export const keyRecordAlgs = (file: string): ReadonlyArray<SignatureAlg> | null 
     if (line === '' || line.startsWith('#')) continue;
     if ((line.match(/"/g) ?? []).length % 2 === 1) return null;
     const tokens = line.match(TOKEN) ?? [];
-    const at = tokens.findIndex((t, i) => i > 0 && KEY_TYPE_TOKEN.test(t));
-    if (at < 1 || at + 1 >= tokens.length) return null;
-    if (tokens.slice(1, at).some(t => /cert-authority/i.test(t))) return null;
-    const alg = (Object.keys(SSH_KEY_TYPE) as SignatureAlg[]).find(a => SSH_KEY_TYPE[a] === tokens[at]);
+    if (tokens.length < 3) return null;
+    const option = isOptions(tokens[1]!);
+    if (option && /cert-authority/i.test(tokens[1]!)) return null;
+    const typeAt = option ? 2 : 1;
+    if (tokens[typeAt] !== ED25519 || typeAt + 1 >= tokens.length) return null;
+    const alg = (Object.keys(SSH_KEY_TYPE) as SignatureAlg[]).find(a => SSH_KEY_TYPE[a] === tokens[typeAt]);
     if (!alg) return null;
-    for (const tag of tokens.slice(at + 2).filter(t => t.startsWith(ALG_TAG))) {
+    for (const tag of tokens.slice(typeAt + 2).filter(t => t.startsWith(ALG_TAG))) {
       if (parseAlg(tag.slice(ALG_TAG.length)) !== alg) return null;
     }
     algs.push(alg);

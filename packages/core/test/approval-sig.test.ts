@@ -115,6 +115,18 @@ test('a key tag naming another or unknown algorithm is refused', () => {
   assert.equal(keyRecordAlgs('owner nonsense AAAA\n'), null);
 });
 
+test('the key type is the token after any options, not a later ssh-ed25519 comment', () => {
+  const body = 'AAAA ssh-ed25519 x';
+  const webauthn = 'webauthn-sk-ecdsa-sha2-nistp256@openssh.com';
+  assert.equal(keyRecordAlgs(`owner ${webauthn} ${body}\n`), null);
+  assert.equal(keyRecordAlgs(`owner namespaces="${APPROVAL_NAMESPACE}" ${webauthn} ${body}\n`), null);
+  assert.equal(keyRecordAlgs(`owner ssh-ed25519-cert-v01@openssh.com ${body}\n`), null);
+  const base = legacyLine(owner).toString().trim();
+  assert.deepEqual(keyRecordAlgs(`${base}\n`), ['ed25519-v1']);
+  assert.deepEqual(keyRecordAlgs(taggedLine(owner).toString()), ['ed25519-v1']);
+  assert.deepEqual(keyRecordAlgs(`owner ${pub(owner).trim()}\n`), ['ed25519-v1']);
+});
+
 test('empty key file is missing-key, a wrong Ed25519 key and a non-object record are refused', () => {
   const file = signed(JSON.stringify(fields));
   assert.equal(reason(Buffer.from('# nothing\n'), file), 'missing-key');
@@ -129,3 +141,4 @@ test('verification returns the exact signed bytes it parsed', () => {
   assert.ok(v.ok);
   if (v.ok) assert.equal(v.bytes.toString('utf8'), body);
 });
+
