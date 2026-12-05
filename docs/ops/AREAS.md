@@ -62,7 +62,7 @@ flowchart LR
   ingest --> store
 ```
 
-An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC names on main at `e7c9fa3`: 91 directed edges. The hub edge folds 58 links (UI kit, messages, IPC). The other 33 are drawn. `<-->` is a two-way pair.
+An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC names on main at `8eeca2c`: 91 directed edges. The hub edge folds 58 links (UI kit, messages, IPC). The other 33 are drawn. `<-->` is a two-way pair.
 
 15 areas share one tree. `bridge` has 12 neighbours. `store` is the data area the most others depend on. Cycles run through `shell`, `runtime`, `bridge`, `discover`, `hunt`, `xplore`, `pipeline`, `quest`, `credentials`, `store`, `packs`, `ingest`, `network`, and `hire-board`. `profile-data` only has incoming edges. `cv-renderer`, `ops`, `kanithanj-v0`, and `docs` have none. `ops` still chooses which checks run.
 <!-- /area-map-graph:mermaid -->
@@ -102,33 +102,33 @@ In order:
 3. **Weekly** otherwise.
 
 <!-- area-map-graph:cadence -->
-Lines are added plus deleted on main from 2026-10-26 (30 days) and 2026-08-27 (90 days). Lockfiles and binaries are left out. A commit counts once for each area it touches. A path that is gone at the tip is counted on the apart line, not in an area row. Edges are distinct neighbours on the graph above.
+Lines are added plus deleted on main from 2026-11-05 (30 days) and 2026-09-06 (90 days). Lockfiles and binaries are left out. A commit counts once for each area it touches. A path that is gone at the tip is counted on the apart line, not in an area row. Edges are distinct neighbours on the graph above.
 
 | Area | Kind | 30 days: commits / lines | 90 days: commits / lines | Edges in / out (neighbours) | Cadence | Reason |
 |---|---|---|---|---|---|---|
 | shell | functional | 1 / 4,376 | 1 / 4,376 | 11 / 10 (11) | Nightly | 1,500+ lines in 30 days; 10+ neighbours |
 | runtime | functional | 1 / 4,180 | 1 / 4,180 | 11 / 11 (11) | Nightly | 1,500+ lines in 30 days; 10+ neighbours |
-| discover | functional | 1 / 3,924 | 6 / 4,266 | 9 / 10 (10) | Nightly | 1,500+ lines in 30 days; 10+ neighbours |
-| pipeline | functional | 2 / 2,710 | 7 / 4,189 | 5 / 5 (6) | Nightly | 1,500+ lines in 30 days |
-| hunt | functional | 1 / 1,864 | 15 / 6,208 | 4 / 8 (8) | Nightly | 1,500+ lines in 30 days |
-| bridge | functional | 3 / 811 | 20 / 2,176 | 10 / 12 (12) | Nightly | 10+ neighbours |
-| store | data | 0 / 0 | 6 / 1,053 | 9 / 3 (10) | Nightly | 10+ neighbours; owns the database path; owns the sync path |
-| ops | ops | 12 / 2,033 | 31 / 4,952 | 0 / 0 (0) | Weekly | no import edges, but it sets which checks run |
-| packs | data | 2 / 1,289 | 13 / 2,502 | 7 / 5 (8) | Weekly | 1,000+ lines in 90 days |
+| discover | functional | 2 / 3,929 | 6 / 4,225 | 9 / 10 (10) | Nightly | 1,500+ lines in 30 days; 10+ neighbours |
+| hunt | functional | 2 / 1,870 | 14 / 5,737 | 4 / 8 (8) | Nightly | 1,500+ lines in 30 days |
+| pipeline | functional | 1 / 1,582 | 5 / 4,032 | 5 / 5 (6) | Nightly | 1,500+ lines in 30 days |
+| bridge | functional | 3 / 908 | 17 / 2,009 | 10 / 12 (12) | Nightly | 10+ neighbours |
+| store | data | 0 / 0 | 3 / 796 | 9 / 3 (10) | Nightly | 10+ neighbours; owns the database path; owns the sync path |
+| ops | ops | 13 / 1,997 | 31 / 4,976 | 0 / 0 (0) | Weekly | no import edges, but it sets which checks run |
 | credentials | functional | 1 / 1,227 | 2 / 1,610 | 4 / 5 (5) | Weekly | 1,000+ lines in 90 days |
+| packs | data | 1 / 1,171 | 10 / 2,039 | 7 / 5 (8) | Weekly | 1,000+ lines in 90 days |
 | quest | functional | 1 / 931 | 1 / 931 | 3 / 4 (5) | Weekly | 931 lines in 30 days |
-| network | data | 2 / 495 | 4 / 544 | 4 / 5 (5) | Weekly | 495 lines in 30 days |
-| xplore | functional | 1 / 455 | 3 / 647 | 8 / 6 (9) | Weekly | 455 lines in 30 days |
-| hire-board | data | 1 / 238 | 2 / 239 | 3 / 5 (5) | Weekly | 238 lines in 30 days |
-| kanithanj-v0 | functional | 21 / 10,650 | 21 / 10,650 | 0 / 0 (0) | Monthly | no import edges |
-| cv-renderer | functional | 2 / 3,061 | 13 / 5,055 | 0 / 0 (0) | Monthly | no import edges |
-| docs | docs | 12 / 756 | 61 / 6,625 | 0 / 0 (0) | Monthly | no import edges |
+| network | data | 3 / 499 | 5 / 548 | 4 / 5 (5) | Weekly | 499 lines in 30 days |
+| xplore | functional | 2 / 459 | 3 / 461 | 8 / 6 (9) | Weekly | 459 lines in 30 days |
+| hire-board | data | 2 / 240 | 2 / 240 | 3 / 5 (5) | Weekly | 240 lines in 30 days |
+| kanithanj-v0 | functional | 24 / 12,210 | 24 / 12,210 | 0 / 0 (0) | Monthly | no import edges |
+| cv-renderer | functional | 2 / 3,061 | 5 / 3,444 | 0 / 0 (0) | Monthly | no import edges |
+| docs | docs | 11 / 732 | 56 / 6,560 | 0 / 0 (0) | Monthly | no import edges |
 | profile-data | data | 1 / 108 | 2 / 109 | 2 / 0 (2) | Monthly | quiet leaf |
 | ingest | data | 0 / 0 | 2 / 822 | 1 / 2 (3) | Monthly | quiet leaf |
 
 7 nightly, 7 weekly, 5 monthly.
 
-Apart from area rows: 30 days 12 commits / 29,075 lines; 90 days 61 commits / 49,040 lines.
+Apart from area rows: 30 days 12 commits / 29,075 lines; 90 days 49 commits / 47,469 lines.
 <!-- /area-map-graph:cadence -->
 
 ## Schedule (UTC)
