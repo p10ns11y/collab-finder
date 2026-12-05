@@ -108,7 +108,7 @@ pub async fn search_recent(
 ) -> Result<(Vec<XTweet>, XRateInfo), String> {
     let url = recent_search_url(query, max_results)?;
 
-    let client = reqwest::Client::new();
+    let client = crate::tls::client_builder().build().expect("http client");
     let resp = client
         .get(&url)
         .header("Authorization", bearer_authorization_header(bearer))
@@ -133,7 +133,7 @@ pub async fn search_recent(
 pub async fn lookup_tweet(bearer: &str, id: &str) -> Result<XTweet, String> {
     let url = lookup_tweet_url(id)?;
 
-    let client = reqwest::Client::new();
+    let client = crate::tls::client_builder().build().expect("http client");
     let resp = client
         .get(&url)
         .header("Authorization", bearer_authorization_header(bearer))

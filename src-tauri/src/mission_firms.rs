@@ -461,7 +461,7 @@ struct SearchPoolCache {
 }
 
 fn http_client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
+    crate::tls::client_builder()
         .user_agent("collab-finder/mission-firms")
         .build()
         .map_err(|e| e.to_string())

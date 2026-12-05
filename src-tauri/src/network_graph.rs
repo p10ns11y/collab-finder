@@ -1285,7 +1285,7 @@ async fn lookup_x_usernames(bearer: &str, usernames: &[String]) -> Result<Vec<XU
         "https://api.x.com/2/users/by?usernames={}&user.fields=name,description,location,public_metrics",
         urlencoding::encode(&joined)
     );
-    let client = reqwest::Client::new();
+    let client = crate::tls::client_builder().build().expect("http client");
     let resp = client
         .get(&url)
         .header("Authorization", format!("Bearer {}", bearer.trim()))
@@ -1474,7 +1474,7 @@ pub async fn fetch_linkedin_public(url: &str) -> Result<LinkedInPublicEnrichment
     if url.is_empty() || !url.contains("linkedin.com") {
         return Err("linkedin url required".into());
     }
-    let client = reqwest::Client::builder()
+    let client = crate::tls::client_builder()
         .timeout(Duration::from_secs(20))
         .redirect(reqwest::redirect::Policy::limited(5))
         .build()
