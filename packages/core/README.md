@@ -27,6 +27,8 @@ Sign a batch with `ssh-keygen -Y sign -f <his key> -n kanithanj-approve batch.js
 The owner installs the public key once with `sudo install -o root -m 644 key.pub /etc/kanithanj/allowed_signers`.
 That file is `owner namespaces="kanithanj-approve"` plus the key. Apply reads only this path.
 
+Signature algorithm: a batch carries `"alg":"ed25519-v1"`, inside the signed bytes, so editing or stripping it breaks the signature. A batch with no `alg` reads as `ed25519-v1`. A key line may end with `alg=ed25519-v1`. Only Ed25519 key lines are accepted. Any other key type, `cert-authority` line, or unknown `alg` is refused with `unknown-algorithm`. See `src/approval-sig.ts`.
+
 | command | does |
 |---|---|
 | `node scripts/match.ts --description "…" [--goal …] [--likes …] [--region SE,EU] [--pool path]` | match from flags, JSON out |
