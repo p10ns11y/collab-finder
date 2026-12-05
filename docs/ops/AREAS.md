@@ -62,7 +62,7 @@ flowchart LR
   ingest --> store
 ```
 
-An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC names on main at `9236e36`: 88 directed edges. The hub edge folds 55 links (UI kit, messages, IPC). The other 33 are drawn. `<-->` is a two-way pair.
+An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC names on main at `e7c9fa3`: 91 directed edges. The hub edge folds 58 links (UI kit, messages, IPC). The other 33 are drawn. `<-->` is a two-way pair.
 
 15 areas share one tree. `bridge` has 12 neighbours. `store` is the data area the most others depend on. Cycles run through `shell`, `runtime`, `bridge`, `discover`, `hunt`, `xplore`, `pipeline`, `quest`, `credentials`, `store`, `packs`, `ingest`, `network`, and `hire-board`. `profile-data` only has incoming edges. `cv-renderer`, `ops`, `kanithanj-v0`, and `docs` have none. `ops` still chooses which checks run.
 <!-- /area-map-graph:mermaid -->
@@ -75,7 +75,7 @@ An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC 
 |---|---|---|
 | shell | functional | `apps/desktop/src/main.tsx`, `apps/desktop/src/App.tsx`, `apps/desktop/src/vite-env.d.ts`, `apps/desktop/src/app/**`, `apps/desktop/src/shell/**`, `apps/desktop/src/lib/**`, `apps/desktop/src/index.css`, `apps/desktop/src/types/**`, `apps/desktop/src/view/finder-app-view.tsx`, `apps/desktop/src/view/web-preview-chrome.verify.mjs`, `apps/desktop/src/view/screens/heading-screen.tsx`, `apps/desktop/src/components/layout/**`, `apps/desktop/src/components/ui/**`, `apps/desktop/src/components/finder/command-palette.tsx`, `apps/desktop/src/components/finder/error-banner.tsx`, `apps/desktop/src/core/domain/finder-nav*`, `apps/desktop/src/core/domain/finder-keyboard*`, `apps/desktop/src/core/domain/heading-*`, `apps/desktop/index.html` |
 | runtime | functional | `apps/desktop/src/core/finder/**`, `apps/desktop/src/core/mvu/**`, `apps/desktop/src/runtime/**`, `apps/desktop/src/ports/finder-port.ts`, `apps/desktop/src/core/async.ts`, `apps/desktop/src/core/result.ts`, `apps/desktop/src/core/error.ts` |
-| bridge | functional | `apps/desktop/src/adapters/tauri/**`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`, `src-tauri/src/commands/mod.rs`, `src-tauri/capabilities/**`, `src-tauri/tauri.conf.json`, `src-tauri/build.rs`, except `apps/desktop/src/adapters/tauri/credentials-adapter.ts` |
+| bridge | functional | `apps/desktop/src/adapters/tauri/**`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`, `src-tauri/src/tls.rs`, `src-tauri/src/commands/mod.rs`, `src-tauri/capabilities/**`, `src-tauri/tauri.conf.json`, `src-tauri/build.rs`, except `apps/desktop/src/adapters/tauri/credentials-adapter.ts` |
 | discover | functional | `src-tauri/src/opportunity_target.rs`, `src-tauri/src/cv_home.rs`, `src-tauri/src/xai.rs`, `src-tauri/src/llm_route.rs`, `apps/desktop/src/core/domain/application-pack.ts`, `apps/desktop/src/core/domain/cv-*`, `apps/desktop/src/core/domain/discover-*`, `apps/desktop/src/core/domain/devprofile-path-panel*`, `apps/desktop/src/core/domain/fit-*`, `apps/desktop/src/core/domain/llm-route*`, `apps/desktop/src/core/domain/opportunity-rail-label*`, `apps/desktop/src/core/domain/opportunity-target*`, `apps/desktop/src/core/domain/opportunity-url*`, `apps/desktop/src/core/domain/fixtures/**`, `apps/desktop/src/components/finder/opportunity-target-fit-panel.tsx`, `apps/desktop/src/components/finder/artifact-reader.tsx`, `apps/desktop/src/components/finder/cv-*`, `apps/desktop/src/view/screens/discover-screen.tsx`, `scripts/fit-calibration.mjs` |
 | hunt | functional | `src-tauri/src/platsbanken.rs`, `src-tauri/src/mission_firms.rs`, `src-tauri/src/america_eu.rs`, `src-tauri/src/product_lane.rs`, `src-tauri/src/commands/hunt.rs`, `src-tauri/tests/**`, `apps/desktop/src/core/domain/hunt-rails*`, `apps/desktop/src/core/domain/platsbanken*`, `apps/desktop/src/core/domain/mission-*`, `apps/desktop/src/core/domain/sweden-hunt*`, `apps/desktop/src/components/finder/hunt-*`, `apps/desktop/src/view/screens/sweden-screen.tsx`, `apps/desktop/src/view/screens/mission-screen.tsx`, `data/hunt-presets/**`, `data/mission-firms/**`, `scripts/generate-firm-list.mjs`, `scripts/qa-platsbanken-freshness.sh`, `docs/qa/**` |
 | xplore | functional | `src-tauri/src/finder_reactor.rs`, `src-tauri/src/x_search.rs`, `src-tauri/src/x_query.rs`, `apps/desktop/src/core/domain/finder.ts`, `apps/desktop/src/core/domain/distillation.ts`, `apps/desktop/src/core/domain/search-presets.ts`, `apps/desktop/src/components/finder/search-workspace.tsx`, `apps/desktop/src/components/finder/tweet-feed.tsx`, `apps/desktop/src/components/finder/decision-panel.tsx`, `apps/desktop/src/components/finder/pause-log.tsx`, `apps/desktop/src/view/screens/xplore-screen.tsx`, `data/distillation/x-search/**` |
@@ -111,15 +111,15 @@ Lines are added plus deleted on main from 2026-10-26 (30 days) and 2026-08-27 (9
 | discover | functional | 1 / 3,924 | 6 / 4,266 | 9 / 10 (10) | Nightly | 1,500+ lines in 30 days; 10+ neighbours |
 | pipeline | functional | 2 / 2,710 | 7 / 4,189 | 5 / 5 (6) | Nightly | 1,500+ lines in 30 days |
 | hunt | functional | 1 / 1,864 | 15 / 6,208 | 4 / 8 (8) | Nightly | 1,500+ lines in 30 days |
-| bridge | functional | 3 / 811 | 20 / 2,176 | 7 / 12 (12) | Nightly | 10+ neighbours |
+| bridge | functional | 3 / 811 | 20 / 2,176 | 10 / 12 (12) | Nightly | 10+ neighbours |
 | store | data | 0 / 0 | 6 / 1,053 | 9 / 3 (10) | Nightly | 10+ neighbours; owns the database path; owns the sync path |
 | ops | ops | 12 / 2,033 | 31 / 4,952 | 0 / 0 (0) | Weekly | no import edges, but it sets which checks run |
 | packs | data | 2 / 1,289 | 13 / 2,502 | 7 / 5 (8) | Weekly | 1,000+ lines in 90 days |
 | credentials | functional | 1 / 1,227 | 2 / 1,610 | 4 / 5 (5) | Weekly | 1,000+ lines in 90 days |
 | quest | functional | 1 / 931 | 1 / 931 | 3 / 4 (5) | Weekly | 931 lines in 30 days |
-| network | data | 2 / 495 | 4 / 544 | 4 / 4 (5) | Weekly | 495 lines in 30 days |
-| xplore | functional | 1 / 455 | 3 / 647 | 8 / 5 (9) | Weekly | 455 lines in 30 days |
-| hire-board | data | 1 / 238 | 2 / 239 | 3 / 4 (5) | Weekly | 238 lines in 30 days |
+| network | data | 2 / 495 | 4 / 544 | 4 / 5 (5) | Weekly | 495 lines in 30 days |
+| xplore | functional | 1 / 455 | 3 / 647 | 8 / 6 (9) | Weekly | 455 lines in 30 days |
+| hire-board | data | 1 / 238 | 2 / 239 | 3 / 5 (5) | Weekly | 238 lines in 30 days |
 | kanithanj-v0 | functional | 21 / 10,650 | 21 / 10,650 | 0 / 0 (0) | Monthly | no import edges |
 | cv-renderer | functional | 2 / 3,061 | 13 / 5,055 | 0 / 0 (0) | Monthly | no import edges |
 | docs | docs | 12 / 756 | 61 / 6,625 | 0 / 0 (0) | Monthly | no import edges |
