@@ -9,6 +9,7 @@ on:
       - 'apps/web/**'
       - 'spec/tla/**'
       - '.github/workflows/v0-verify.yml'
+      - 'tools/tla2tools-bc1b506bdcad80bb518bf3776a9161c34ff0fc4c.jar'
       - 'scripts/ci-client-leak.mjs'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -44,17 +45,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      TLA_JAR_URL: https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+      TLA_JAR: tools/tla2tools-bc1b506bdcad80bb518bf3776a9161c34ff0fc4c.jar
       TLA_JAR_SHA256: fdffef247f563ef6edbfd44958d2a82db79e7564e07cb673262d896353fa6713
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - run: curl -fsSL -o /tmp/tla2tools.jar "$TLA_JAR_URL"
-      - run: echo "$TLA_JAR_SHA256  /tmp/tla2tools.jar" | sha256sum -c -
+      - run: echo "$TLA_JAR_SHA256  $TLA_JAR" | sha256sum -c -
       - run: java -version
       - working-directory: spec/tla
         run: |
           for spec in WebTraps ApplyLedger RefreshSwap; do
-            java -cp /tmp/tla2tools.jar tlc2.TLC -workers auto -cleanup "$spec.tla" | tee "/tmp/tlc-$spec.log"
+            java -cp "$GITHUB_WORKSPACE/$TLA_JAR" tlc2.TLC -workers auto -cleanup "$spec.tla" | tee "/tmp/tlc-$spec.log"
             grep -q 'No error has been found' "/tmp/tlc-$spec.log"
           done
 
