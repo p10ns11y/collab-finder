@@ -1,9 +1,8 @@
-import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { link, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { err, ok, type Result } from 'neverthrow';
+import { verifySigned, type SigReason, type SigVerdict } from './approval-sig.ts';
 import { isTrustedSignerFile } from './signer-file.ts';
 
 export type LedgerState = 'drafted' | 'filled' | 'awaiting-submit' | 'submitting' | 'needs-check' | 'submitted' | 'rejected' | 'interview';
@@ -14,7 +13,7 @@ export type LedgerError =
   | { kind: 'NotInApprovedBatch'; postingId: string }
   | { kind: 'Unanswered'; postingId: string; questions: ReadonlyArray<string> }
   | { kind: 'ApprovalRejected'; postingId: string; reason: ApprovalRejectReason };
-export type ApprovalRejectReason = 'inside-git' | 'invalid' | 'signature' | 'expired' | 'reused' | 'missing-key';
+export type ApprovalRejectReason = 'inside-git' | 'invalid' | 'signature' | 'expired' | 'reused' | 'missing-key' | 'unknown-algorithm';
 export type AppendResult = 'inserted' | 'exists';
 
 const NEXT: Readonly<Record<LedgerState | 'none', ReadonlyArray<LedgerState>>> = {
@@ -118,28 +117,20 @@ const pinnedKey = (): Buffer | 'missing' => {
   } catch { return 'missing'; }
 };
 
-const verifyBatch = (batchFile: string): 'ok' | 'missing-key' | 'signature' => {
+const verifyBatch = (batchFile: string): SigVerdict => {
   const key = pinnedKey();
-  if (key === 'missing') return 'missing-key';
-  const sig = `${batchFile}.sig`;
-  if (!existsSync(batchFile) || !existsSync(sig)) return 'signature';
-  const dir = mkdtempSync(path.join(tmpdir(), 'cf-signers-'));
-  try {
-    const allowed = path.join(dir, 'allowed_signers');
-    writeFileSync(allowed, key, { mode: 0o600 });
-    const verified = spawnSync('ssh-keygen', ['-Y', 'verify', '-f', allowed, '-I', APPROVAL_PRINCIPAL, '-n', APPROVAL_NAMESPACE, '-s', sig], { input: readFileSync(batchFile) });
-    return verified.status === 0 ? 'ok' : 'signature';
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  if (key === 'missing') return { ok: false, reason: 'missing-key' };
+  return verifySigned(key, batchFile, APPROVAL_PRINCIPAL, APPROVAL_NAMESPACE);
 };
 
-export function readApprovals(file: string, now: string, ledger: Ledger): Result<ApprovalRead, { reason: 'inside-git' | 'invalid' | 'signature' | 'missing-key' }> {
+export function readApprovals(file: string, now: string, ledger: Ledger): Result<ApprovalRead, { reason: 'inside-git' | SigReason }> {
   const batch = outside(file);
   if (batch === 'missing') return err({ reason: 'invalid' });
   if (batch === 'inside-git') return err({ reason: 'inside-git' });
   const verdict = verifyBatch(batch.resolved);
-  if (verdict !== 'ok') return err({ reason: verdict });
+  if (!verdict.ok) return err({ reason: verdict.reason });
   let parsed: unknown;
-  try { parsed = JSON.parse(readFileSync(batch.resolved, 'utf8')); } catch { return err({ reason: 'invalid' }); }
+  try { parsed = JSON.parse(verdict.bytes.toString('utf8')); } catch { return err({ reason: 'invalid' }); }
   const body = approvalBody(parsed);
   if (!body) return err({ reason: 'invalid' });
   const nowMs = stamp(now);
@@ -258,9 +249,9 @@ export async function applyRun(postingIds: ReadonlyArray<string>, store: LedgerS
         else if (approval) {
           const won = await advance('submitting', approval);
           if (!error && won) {
-            let verdict: 'ok' | 'missing-key' | 'signature' = 'missing-key';
-            try { verdict = verifyBatch(realpathSync(approvals)); } catch { verdict = 'missing-key'; }
-            if (verdict !== 'ok') error = { kind: 'ApprovalRejected', postingId: id, reason: verdict };
+            let verdict: SigVerdict = { ok: false, reason: 'missing-key' };
+            try { verdict = verifyBatch(realpathSync(approvals)); } catch { verdict = { ok: false, reason: 'missing-key' }; }
+            if (!verdict.ok) error = { kind: 'ApprovalRejected', postingId: id, reason: verdict.reason };
             else { await driver.submit(id, approval); await advance('submitted'); }
           }
         }
