@@ -7,7 +7,6 @@ import {
   borrowFromCareerOps,
   borrowFromHere,
   harnessClose,
-  harnessSteps,
   intro,
   pageTitle,
   sectionBorrow,
@@ -17,6 +16,7 @@ import {
   shareLead,
   statusHelp,
   summary,
+  workParts,
   type CompareItem,
   type Status,
 } from './compare-copy.ts';
@@ -150,17 +150,29 @@ export default function ComparePage() {
 
         <section className="mt-12" aria-labelledby="harness-heading" data-testid="compare-harness">
           <h2 id="harness-heading" className="text-3xl font-semibold tracking-tight">{sectionHarness}</h2>
-          <ol className="mt-6 grid gap-4">
-            {harnessSteps.map((step, index) => (
-              <li key={step.text}>
-                <Card>
-                  <p className="text-sm font-semibold text-text-muted">{index + 1}</p>
-                  <p className="mt-2 text-base">{step.text}</p>
-                  <p className="mt-2 text-sm text-text-muted">Why: {step.why}</p>
-                </Card>
-              </li>
-            ))}
-          </ol>
+          {workParts.map(part => (
+            <div key={part.title} className="mt-8">
+              <h3 className="text-xl font-semibold tracking-tight">{part.title}</h3>
+              <div className="mt-4 grid max-w-3xl gap-2">
+                {part.lead.map(line => (
+                  <p key={line} className="text-sm">
+                    <LinkedText text={line} />
+                  </p>
+                ))}
+              </div>
+              <ol className="mt-6 grid gap-4">
+                {part.steps.map((step, index) => (
+                  <li key={step.text}>
+                    <Card>
+                      <p className="text-sm font-semibold text-text-muted">{index + 1}</p>
+                      <p className="mt-2 text-base">{step.text}</p>
+                      <p className="mt-2 text-sm text-text-muted">Why: {step.why}</p>
+                    </Card>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
           <div className="mt-6 grid max-w-3xl gap-2">
             {harnessClose.map(line => (
               <p key={line} className="text-sm">{line}</p>

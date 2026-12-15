@@ -5,7 +5,6 @@ import {
   borrowFromCareerOps,
   borrowFromHere,
   harnessClose,
-  harnessSteps,
   intro,
   sectionBorrow,
   sectionHarness,
@@ -13,6 +12,7 @@ import {
   shareLead,
   statusHelp,
   summary,
+  workParts,
 } from '../src/compare-copy.ts';
 
 const here = (p: string) => new URL(p, import.meta.url);
@@ -24,6 +24,7 @@ const banned = (text: string, where: string) => {
   assert.doesNotMatch(text, /\bdemo\b/i, where);
   assert.doesNotMatch(text, /\bgate\b/i, where);
   assert.doesNotMatch(text, /shellyxz|verification plugin|side node|mac-mini/i, where);
+  assert.doesNotMatch(text, /\bhelper\b/i, where);
 };
 
 test('the comparison doc mirrors the page copy, in order, and the app links to /compare', () => {
@@ -64,10 +65,13 @@ test('the comparison doc mirrors the page copy, in order, and the app links to /
     for (const line of item.text) take(line);
   }
   take(sectionHarness);
-  assert.equal(harnessSteps.length, 9);
-  for (const step of harnessSteps) {
-    take(step.text);
-    take(`Why: ${step.why}`);
+  for (const part of workParts) {
+    take(part.title);
+    for (const line of part.lead) take(line);
+    for (const step of part.steps) {
+      take(step.text);
+      take(`Why: ${step.why}`);
+    }
   }
   for (const line of harnessClose) take(line);
   take(summary[0]);

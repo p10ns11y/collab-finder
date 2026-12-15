@@ -122,28 +122,36 @@ export const borrowFromHere: readonly CompareItem[] = [
     ],
   },
   {
-    title: 'Agent tools that cannot submit',
-    status: 'In this app',
+    title: 'Agent tools do not submit today',
+    status: 'In progress',
     text: [
+      'This public repository ships MCP and WebMCP read tools.',
       'The Model Context Protocol (MCP) tool is named match_roles.',
       'It is read-only.',
       'It matches roles on the machine.',
       'It sends nothing.',
-      'It cannot submit.',
       'The page tools can find roles, show a CV outline and show an apply pack.',
       'They do not apply.',
       'They do not send.',
       'A person must confirm before the page shows an apply step.',
-      'The page still does not submit.',
+      'The public page does not submit.',
+      'Today the private-engine adapters read, rank and prepare.',
+      'By design they cannot reach submit.',
+      'Only the apply command with a signed approval can submit.',
+      'A harness that runs the flow to the end is planned.',
+      'It is not built.',
     ],
   },
   {
     title: 'A2A, AG-UI and ACP',
-    status: 'Planned',
+    status: 'In progress',
     text: [
-      'This repository does not ship A2A, AG-UI or ACP.',
+      'This public repository ships MCP and WebMCP read tools.',
+      'The desktop app has an ACP client route.',
+      'This public repository does not ship A2A or AG-UI.',
+      'The private engine ships MCP, ACP, A2A and AG-UI adapters.',
+      'A2UI is not in the engine yet.',
       'career-ops runs inside one coding command-line tool.',
-      'These protocols are not a surface in this project yet.',
     ],
   },
   {
@@ -159,6 +167,11 @@ export const borrowFromHere: readonly CompareItem[] = [
     title: 'Submit only after approval',
     status: 'In progress',
     text: [
+      'The dry-run stops before Submit.',
+      'The private engine has a live submit for Ashby forms.',
+      'It runs only after a signed approval.',
+      'Harness-driven submit is planned.',
+      'It is not built.',
       'This repository can check a signed approval.',
       'It can keep a ledger of application states.',
       'The public page does not submit an application.',
@@ -168,54 +181,104 @@ export const borrowFromHere: readonly CompareItem[] = [
   },
   {
     title: 'Visualizer surfaces',
-    status: 'Planned',
+    status: 'In progress',
     text: [
       'Visualizer has A2UI and AG-UI surfaces.',
       'A person confirms each action.',
       'career-ops shows text in a terminal.',
-      'This project does not include those surfaces yet.',
+      'The private engine has an AG-UI adapter.',
+      'A2UI is not in the engine yet.',
+      'This public repository does not include those surfaces yet.',
     ],
   },
 ];
 
-export const sectionHarness = 'How the work gets done without a coding harness';
+export const sectionHarness = 'How the work gets done: deterministic code, then any harness';
 
-export const harnessSteps: readonly { text: string; why: string }[] = [
+export type WorkStep = {
+  readonly text: string;
+  readonly why: string;
+};
+
+export type WorkPart = {
+  readonly title: string;
+  readonly lead: readonly string[];
+  readonly steps: readonly WorkStep[];
+};
+
+export const workParts: readonly WorkPart[] = [
   {
-    text: 'A private engine finds public job postings. It removes duplicates and ranks them.',
-    why: 'he reads a short list, not a feed.',
+    title: 'Deterministic code, no harness, no model',
+    lead: [
+      'This part uses fixed rules.',
+      'It does not use a harness.',
+      'It does not call an SI model.',
+    ],
+    steps: [
+      {
+        text: 'The engine parses board snapshots and finds postings. The step that fetches a board is not in the engine yet. This step is built in part.',
+        why: 'He can read a posting that came from a board snapshot.',
+      },
+      {
+        text: 'The daily schedule runs outside the engine.',
+        why: 'The engine does not own the clock.',
+      },
+      {
+        text: 'The engine removes duplicates. It uses a normalised URL, a title family and the ledger of earlier applications. This step is built.',
+        why: 'He does not see the same role twice.',
+      },
+      {
+        text: 'The engine scores each role with rules. It keeps a short list and a daily cap. This step is built.',
+        why: 'He reads a short list, not a feed.',
+      },
+      {
+        text: 'The engine writes one apply pack per role. A pack holds the form answers, a CV and a source for each claim. This step is built.',
+        why: 'Every answer has a source.',
+      },
+      {
+        text: 'The engine checks each pack. It publishes a redacted copy with no contact data. This step is built.',
+        why: 'A weak pack stops, and the shared copy has no contact data.',
+      },
+    ],
   },
   {
-    text: 'Each morning, a helper checks that every posting is still open and not a repeat.',
-    why: 'dead links and double applications waste time.',
-  },
-  {
-    text: 'The helper writes one pack per role. A pack holds the form answers, a CV, and a source for each claim.',
-    why: 'every answer has proof.',
-  },
-  {
-    text: 'A script checks each pack for gaps and for earlier applications.',
-    why: 'a bad pack stops before he sees it.',
-  },
-  {
-    text: 'A script copies a redacted version into git. It removes contact data and fails if it finds any.',
-    why: 'his other machines can read packs without private data.',
-  },
-  {
-    text: 'The helper shows him one ordered list and asks for approval.',
-    why: 'he makes one clear decision.',
-  },
-  {
-    text: 'He submits the form himself. The tools stop before Submit. A live submit needs a signed approval.',
-    why: 'only he can send an application.',
-  },
-  {
-    text: 'The helper reads confirmation emails and updates the ledger and tracker only on that proof.',
-    why: 'the record matches what happened.',
-  },
-  {
-    text: 'A follow-up list shows what needs a reminder.',
-    why: 'no application is forgotten.',
+    title: 'The application flow, in any harness',
+    lead: [
+      'This flow evaluates packs.',
+      'He approves them in a batch.',
+      'A browser then fills the form and can submit it.',
+      'Human approval is the last step before submit.',
+    ],
+    steps: [
+      {
+        text: 'Batch approval is built. A preview page lets him approve or skip each pack. He signs the batch.',
+        why: 'He approves or skips each pack, then signs once.',
+      },
+      {
+        text: 'Browser fill is built for Ashby forms only. Headless Chrome runs through Playwright. It stops before Submit by default.',
+        why: 'The form is filled, and the dry-run does not press Submit.',
+      },
+      {
+        text: 'A live submit is built for Ashby only. The dry-run stops before Submit. A live submit needs the signed approval, a live flag and rate limits. The limits are per day, per hour and per company. The run checks the pack again just before the click. It then waits for the site confirmation.',
+        why: 'Ashby is sent only after he signs, and only inside the limits.',
+      },
+      {
+        text: 'A run stops for a CAPTCHA, an unknown field, a read-back mismatch, a redirect, a duplicate or a kill switch. The CAPTCHA goes to the human. The run does not solve it.',
+        why: 'The run stops and hands a CAPTCHA to him.',
+      },
+      {
+        text: 'Reading confirmation emails is outside the engine.',
+        why: 'Mail stays outside the engine.',
+      },
+      {
+        text: 'The private engine ships MCP, ACP, A2A and AG-UI adapters. They work, and they deny by default. Today they read, rank and prepare. By design they cannot reach submit. Only the apply command with a signed approval can submit.',
+        why: 'A harness can prepare a pack and cannot press Submit.',
+      },
+      {
+        text: 'Harness-driven submit is planned. It is not built. The plan lets Grok Bot, MCP, ACP, AG-UI or A2UI run the flow to the end behind the same signed approval. A2UI is not in the engine yet.',
+        why: 'The same signature is the plan for every harness, and that path is not built yet.',
+      },
+    ],
   },
 ];
 

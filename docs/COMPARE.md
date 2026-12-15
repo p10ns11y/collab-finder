@@ -130,9 +130,11 @@ Other tasks in this project can still call an SI model.
 
 A single switch for rules first, then SI, is not finished for every task.
 
-### Agent tools that cannot submit
+### Agent tools do not submit today
 
-Status: In this app
+Status: In progress
+
+This public repository ships MCP and WebMCP read tools.
 
 The Model Context Protocol (MCP) tool is named match_roles.
 
@@ -142,8 +144,6 @@ It matches roles on the machine.
 
 It sends nothing.
 
-It cannot submit.
-
 The page tools can find roles, show a CV outline and show an apply pack.
 
 They do not apply.
@@ -152,17 +152,33 @@ They do not send.
 
 A person must confirm before the page shows an apply step.
 
-The page still does not submit.
+The public page does not submit.
+
+Today the private-engine adapters read, rank and prepare.
+
+By design they cannot reach submit.
+
+Only the apply command with a signed approval can submit.
+
+A harness that runs the flow to the end is planned.
+
+It is not built.
 
 ### A2A, AG-UI and ACP
 
-Status: Planned
+Status: In progress
 
-This repository does not ship A2A, AG-UI or ACP.
+This public repository ships MCP and WebMCP read tools.
+
+The desktop app has an ACP client route.
+
+This public repository does not ship A2A or AG-UI.
+
+The private engine ships MCP, ACP, A2A and AG-UI adapters.
+
+A2UI is not in the engine yet.
 
 career-ops runs inside one coding command-line tool.
-
-These protocols are not a surface in this project yet.
 
 ### A public matcher that sends nothing
 
@@ -178,6 +194,16 @@ The site does not send your text.
 
 Status: In progress
 
+The dry-run stops before Submit.
+
+The private engine has a live submit for Ashby forms.
+
+It runs only after a signed approval.
+
+Harness-driven submit is planned.
+
+It is not built.
+
 This repository can check a signed approval.
 
 It can keep a ledger of application states.
@@ -190,7 +216,7 @@ That confirm is not a signature yet.
 
 ### Visualizer surfaces
 
-Status: Planned
+Status: In progress
 
 Visualizer has A2UI and AG-UI surfaces.
 
@@ -198,45 +224,83 @@ A person confirms each action.
 
 career-ops shows text in a terminal.
 
-This project does not include those surfaces yet.
+The private engine has an AG-UI adapter.
 
-## How the work gets done without a coding harness
+A2UI is not in the engine yet.
 
-1. A private engine finds public job postings. It removes duplicates and ranks them.
+This public repository does not include those surfaces yet.
 
-   Why: he reads a short list, not a feed.
+## How the work gets done: deterministic code, then any harness
 
-2. Each morning, a helper checks that every posting is still open and not a repeat.
+### Deterministic code, no harness, no model
 
-   Why: dead links and double applications waste time.
+This part uses fixed rules.
 
-3. The helper writes one pack per role. A pack holds the form answers, a CV, and a source for each claim.
+It does not use a harness.
 
-   Why: every answer has proof.
+It does not call an SI model.
 
-4. A script checks each pack for gaps and for earlier applications.
+1. The engine parses board snapshots and finds postings. The step that fetches a board is not in the engine yet. This step is built in part.
 
-   Why: a bad pack stops before he sees it.
+   Why: He can read a posting that came from a board snapshot.
 
-5. A script copies a redacted version into git. It removes contact data and fails if it finds any.
+2. The daily schedule runs outside the engine.
 
-   Why: his other machines can read packs without private data.
+   Why: The engine does not own the clock.
 
-6. The helper shows him one ordered list and asks for approval.
+3. The engine removes duplicates. It uses a normalised URL, a title family and the ledger of earlier applications. This step is built.
 
-   Why: he makes one clear decision.
+   Why: He does not see the same role twice.
 
-7. He submits the form himself. The tools stop before Submit. A live submit needs a signed approval.
+4. The engine scores each role with rules. It keeps a short list and a daily cap. This step is built.
 
-   Why: only he can send an application.
+   Why: He reads a short list, not a feed.
 
-8. The helper reads confirmation emails and updates the ledger and tracker only on that proof.
+5. The engine writes one apply pack per role. A pack holds the form answers, a CV and a source for each claim. This step is built.
 
-   Why: the record matches what happened.
+   Why: Every answer has a source.
 
-9. A follow-up list shows what needs a reminder.
+6. The engine checks each pack. It publishes a redacted copy with no contact data. This step is built.
 
-   Why: no application is forgotten.
+   Why: A weak pack stops, and the shared copy has no contact data.
+
+### The application flow, in any harness
+
+This flow evaluates packs.
+
+He approves them in a batch.
+
+A browser then fills the form and can submit it.
+
+Human approval is the last step before submit.
+
+1. Batch approval is built. A preview page lets him approve or skip each pack. He signs the batch.
+
+   Why: He approves or skips each pack, then signs once.
+
+2. Browser fill is built for Ashby forms only. Headless Chrome runs through Playwright. It stops before Submit by default.
+
+   Why: The form is filled, and the dry-run does not press Submit.
+
+3. A live submit is built for Ashby only. The dry-run stops before Submit. A live submit needs the signed approval, a live flag and rate limits. The limits are per day, per hour and per company. The run checks the pack again just before the click. It then waits for the site confirmation.
+
+   Why: Ashby is sent only after he signs, and only inside the limits.
+
+4. A run stops for a CAPTCHA, an unknown field, a read-back mismatch, a redirect, a duplicate or a kill switch. The CAPTCHA goes to the human. The run does not solve it.
+
+   Why: The run stops and hands a CAPTCHA to him.
+
+5. Reading confirmation emails is outside the engine.
+
+   Why: Mail stays outside the engine.
+
+6. The private engine ships MCP, ACP, A2A and AG-UI adapters. They work, and they deny by default. Today they read, rank and prepare. By design they cannot reach submit. Only the apply command with a signed approval can submit.
+
+   Why: A harness can prepare a pack and cannot press Submit.
+
+7. Harness-driven submit is planned. It is not built. The plan lets Grok Bot, MCP, ACP, AG-UI or A2UI run the flow to the end behind the same signed approval. A2UI is not in the engine yet.
+
+   Why: The same signature is the plan for every harness, and that path is not built yet.
 
 The public collab-finder app uses the same rule: approval before any submit.
 

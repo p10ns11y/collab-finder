@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { harnessSteps, sectionBorrow, sectionHarness, sectionShare, summary } from '../src/compare-copy.ts';
+import { sectionBorrow, sectionHarness, sectionShare, summary, workParts } from '../src/compare-copy.ts';
 
 test('the home page links to /compare and the comparison renders', async ({ page }) => {
   await page.goto('/');
@@ -13,8 +13,12 @@ test('the home page links to /compare and the comparison renders', async ({ page
   await expect(page.getByRole('heading', { level: 2, name: sectionBorrow })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: sectionShare })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: sectionHarness })).toBeVisible();
-  await expect(page.getByTestId('compare-harness').getByRole('listitem')).toHaveCount(harnessSteps.length);
-  for (const step of harnessSteps) await expect(page.getByText(step.text, { exact: true })).toBeVisible();
+  const steps = workParts.flatMap(part => part.steps);
+  await expect(page.getByTestId('compare-harness').getByRole('listitem')).toHaveCount(steps.length);
+  for (const part of workParts) {
+    await expect(page.getByRole('heading', { level: 3, name: part.title })).toBeVisible();
+  }
+  for (const step of steps) await expect(page.getByText(step.text, { exact: true })).toBeVisible();
   const text = await page.getByTestId('compare-page').innerText();
   const borrowAt = text.indexOf(sectionBorrow);
   const shareAt = text.indexOf(sectionShare);
@@ -28,6 +32,7 @@ test('the home page links to /compare and the comparison renders', async ({ page
   expect(text).toContain('The public collab-finder app uses the same rule: approval before any submit.');
   expect(text).toContain('Evidence covers about 4 Sep to 5 Nov 2026.');
   expect(text).not.toMatch(/shellyxz|verification plugin|side node|mac-mini/i);
+  expect(text).not.toMatch(/\bhelper\b/i);
   expect(text).not.toMatch(/\bAI\b/);
   expect(text).not.toMatch(/\bdemo\b/i);
   expect(text).not.toMatch(/\bgate\b/i);
