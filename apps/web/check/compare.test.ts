@@ -25,6 +25,10 @@ const banned = (text: string, where: string) => {
   assert.doesNotMatch(text, /\bgate\b/i, where);
   assert.doesNotMatch(text, /shellyxz|verification plugin|side node|mac-mini/i, where);
   assert.doesNotMatch(text, /\bhelper\b/i, where);
+  assert.doesNotMatch(text, /\b(he|him|his)\b/i, where);
+  assert.doesNotMatch(text, /4 Sep to 5 Nov/, where);
+  assert.doesNotMatch(text, /one coding command-line tool/, where);
+  assert.doesNotMatch(text, /does not show a formula/, where);
 };
 
 test('the comparison doc mirrors the page copy, in order, and the app links to /compare', () => {
@@ -33,6 +37,7 @@ test('the comparison doc mirrors the page copy, in order, and the app links to /
   const vercel = JSON.parse(read('../vercel.json')) as { rewrites?: Array<{ source: string; destination: string }> };
   const readme = read('../../../README.md');
   banned(md, 'docs');
+  assert.match(read('../../../docs/COMPARE.md'), /kanithanj\.ai[^\n]*pre-push-allow/);
   banned(read('../src/compare-copy.ts'), 'copy');
   banned(read('../src/compare.tsx'), 'page');
   assert.equal((app.match(/href="\/compare"/g) ?? []).length, 2);
@@ -54,14 +59,14 @@ test('the comparison doc mirrors the page copy, in order, and the app links to /
   take(sectionBorrow);
   for (const item of borrowFromCareerOps) {
     take(item.title);
-    take(`Status: ${item.status}`);
+    take(`Status: ${item.status}\n`);
     for (const line of item.text) take(line);
   }
   take(sectionShare);
   for (const line of shareLead) take(line);
   for (const item of borrowFromHere) {
     take(item.title);
-    take(`Status: ${item.status}`);
+    take(`Status: ${item.status}\n`);
     for (const line of item.text) take(line);
   }
   take(sectionHarness);

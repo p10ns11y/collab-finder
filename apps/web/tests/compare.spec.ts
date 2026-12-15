@@ -30,8 +30,16 @@ test('the home page links to /compare and the comparison renders', async ({ page
   expect(summaryAt).toBeGreaterThan(harnessAt);
   expect(text.indexOf(summary[1])).toBeGreaterThan(summaryAt);
   expect(text).toContain('The public collab-finder app uses the same rule: approval before any submit.');
-  expect(text).toContain('Evidence covers about 4 Sep to 5 Nov 2026.');
+  expect(text).not.toContain('4 Sep to 5 Nov');
+  expect(text).toContain('symbolic intelligence (SI)');
+  expect(text).toContain('whichever coding CLI you already use');
+  const h1Size = await page.getByRole('heading', { level: 1 }).evaluate(el => getComputedStyle(el).fontSize);
+  const h2Size = await page.getByRole('heading', { level: 2 }).first().evaluate(el => getComputedStyle(el).fontSize);
+  expect(h1Size).toBe('36px');
+  expect(h2Size).toBe('22px');
+  expect(h1Size).not.toBe(h2Size);
   expect(text).not.toMatch(/shellyxz|verification plugin|side node|mac-mini/i);
+  expect(text).not.toMatch(/\b(he|him|his)\b/i);
   expect(text).not.toMatch(/\bhelper\b/i);
   expect(text).not.toMatch(/\bAI\b/);
   expect(text).not.toMatch(/\bdemo\b/i);

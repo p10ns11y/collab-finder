@@ -30,9 +30,9 @@ const KNOWN_LINKS: readonly { label: string; href: string }[] = [
 
 function toneFor(status: Status): 'ok' | 'warn' | 'neutral' {
   switch (status) {
-    case 'In this app':
+    case 'Built':
       return 'ok';
-    case 'In progress':
+    case 'Built in part':
       return 'warn';
     case 'Planned':
       return 'neutral';
@@ -79,7 +79,7 @@ function ItemCard({ item }: { item: CompareItem }) {
   return (
     <Card className="flex h-full flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="text-base font-semibold">{item.title}</h3>
+        <h3 className="text-sm font-semibold">{item.title}</h3>
         <StatusBadge status={item.status} />
       </div>
       {item.text.map((line, index) => (
@@ -109,7 +109,7 @@ export default function ComparePage() {
       </header>
       <main>
         <h1 className="text-3xl font-semibold tracking-tight">{pageTitle}</h1>
-        <div className="mt-4 grid max-w-3xl gap-2">
+        <div className="mt-4 grid max-w-3xl gap-4">
           {intro.map(line => (
             <p key={line} className="text-sm">
               <LinkedText text={line} />
@@ -128,15 +128,15 @@ export default function ComparePage() {
         </ul>
 
         <section className="mt-12" aria-labelledby="borrow-heading" data-testid="compare-borrow">
-          <h2 id="borrow-heading" className="text-3xl font-semibold tracking-tight">{sectionBorrow}</h2>
+          <h2 id="borrow-heading" className="text-xl font-semibold tracking-tight">{sectionBorrow}</h2>
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             {borrowFromCareerOps.map(item => <ItemCard key={item.title} item={item} />)}
           </div>
         </section>
 
         <section className="mt-12" aria-labelledby="share-heading" data-testid="compare-share">
-          <h2 id="share-heading" className="text-3xl font-semibold tracking-tight">{sectionShare}</h2>
-          <div className="mt-4 grid max-w-3xl gap-2">
+          <h2 id="share-heading" className="text-xl font-semibold tracking-tight">{sectionShare}</h2>
+          <div className="mt-4 grid max-w-3xl gap-4">
             {shareLead.map(line => (
               <p key={line} className="text-sm">
                 <LinkedText text={line} />
@@ -149,11 +149,11 @@ export default function ComparePage() {
         </section>
 
         <section className="mt-12" aria-labelledby="harness-heading" data-testid="compare-harness">
-          <h2 id="harness-heading" className="text-3xl font-semibold tracking-tight">{sectionHarness}</h2>
+          <h2 id="harness-heading" className="text-xl font-semibold tracking-tight">{sectionHarness}</h2>
           {workParts.map(part => (
             <div key={part.title} className="mt-8">
-              <h3 className="text-xl font-semibold tracking-tight">{part.title}</h3>
-              <div className="mt-4 grid max-w-3xl gap-2">
+              <h3 className="text-base font-semibold tracking-tight">{part.title}</h3>
+              <div className="mt-4 grid max-w-3xl gap-4">
                 {part.lead.map(line => (
                   <p key={line} className="text-sm">
                     <LinkedText text={line} />
@@ -173,7 +173,7 @@ export default function ComparePage() {
               </ol>
             </div>
           ))}
-          <div className="mt-6 grid max-w-3xl gap-2">
+          <div className="mt-6 grid max-w-3xl gap-4">
             {harnessClose.map(line => (
               <p key={line} className="text-sm">{line}</p>
             ))}
@@ -181,8 +181,8 @@ export default function ComparePage() {
         </section>
 
         <section className="mt-12" aria-labelledby="summary-heading" data-testid="compare-summary">
-          <h2 id="summary-heading" className="text-3xl font-semibold tracking-tight">{sectionSummary}</h2>
-          <div className="mt-4 grid max-w-3xl gap-2">
+          <h2 id="summary-heading" className="text-xl font-semibold tracking-tight">{sectionSummary}</h2>
+          <div className="mt-4 grid max-w-3xl gap-4">
             {summary.map(line => (
               <p key={line} className="text-base">
                 <LinkedText text={line} />
