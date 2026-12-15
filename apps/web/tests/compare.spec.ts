@@ -31,7 +31,8 @@ test('the home page links to /compare and the comparison renders', async ({ page
   expect(text.indexOf(summary[1])).toBeGreaterThan(summaryAt);
   expect(text).toContain('The public collab-finder app uses the same rule: approval before any submit.');
   expect(text).not.toContain('4 Sep to 5 Nov');
-  expect(text).toContain('symbolic intelligence (SI)');
+  expect(text).toContain('asks a language model for a score from 1 to 5');
+  expect(text).not.toContain('symbolic intelligence');
   expect(text).toContain('whichever coding CLI you already use');
   const h1Size = await page.getByRole('heading', { level: 1 }).evaluate(el => getComputedStyle(el).fontSize);
   const h2Size = await page.getByRole('heading', { level: 2 }).first().evaluate(el => getComputedStyle(el).fontSize);

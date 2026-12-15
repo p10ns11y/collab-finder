@@ -40,7 +40,7 @@ This project can record an outcome and can check whether a past application was 
 
 ## What career-ops could borrow from collab-finder and Visualizer
 
-career-ops asks a symbolic intelligence (SI) model for a score from 1 to 5. For each requirement it shows a weight, and it shows where that weight came from: the job text, the job structure, or an estimate.
+career-ops asks a language model for a score from 1 to 5. For each requirement it shows a weight, and it shows where that weight came from: the job text, the job structure, or an estimate.
 
 It runs in whichever coding CLI you already use. The README names claude, codex, opencode, qwen, agy and grok. It also has a terminal dashboard.
 
