@@ -24,44 +24,58 @@ const errorText = (e: VisitorError): string => {
   return 'msg' in r ? r.msg : 'Please check your input.';
 };
 
-function RoleDetail({ row, onClose }: { row: MatchRow; onClose: () => void }) {
+function RoleCard({ row, open, onToggle }: { row: MatchRow; open: boolean; onToggle: () => void }) {
+  const panelId = `role-panel-${row.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    if (!open) return undefined;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onToggle(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [open, onToggle]);
   return (
-    <div className="role-detail mt-2" data-testid="role-detail" data-rounding={row.trace.rounding}>
-      <div>
-        <div className="rounded-lg border border-hairline bg-surface p-4 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-base font-semibold">{row.title}</h3>
-            <Button type="button" variant="ghost" size="sm" onClick={onClose}>Close</Button>
+    <article className="reveal rounded-lg border border-hairline bg-surface shadow-sm">
+      <button type="button" data-posting-id={row.id} data-testid="role-open" aria-expanded={open} aria-controls={panelId}
+        className="flex w-full items-start justify-between gap-3 p-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
+        onClick={onToggle}>
+        <span>
+          <span className="block text-base font-semibold">{row.title}</span>
+          <span className="mt-1 block text-sm text-text-muted">{row.company}{row.location ? ` · ${row.location}` : ''}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-2">
+          <Badge className="tabular-nums"><span className="sr-only">Score </span>{row.score}</Badge>
+          <svg aria-hidden="true" viewBox="0 0 16 16" className={`size-4 text-text-muted ${open ? 'rotate-180' : ''}`}>
+            <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </span>
+      </button>
+      <div id={panelId} className="role-detail" data-open={open} inert={!open} data-testid={open ? 'role-detail' : undefined} data-rounding={open ? row.trace.rounding : undefined}>
+        {open && (
+          <div className="px-4 pb-4">
+            <p className="text-sm text-text-muted">Points added and removed</p>
+            <ul className="mt-2 grid gap-1" data-testid="score-trace">
+              {row.trace.steps.map(s => (
+                <li key={s.factor} className="flex justify-between gap-3 text-sm">
+                  <span>{s.detail}</span>
+                  <span className="tabular-nums text-right">{points(s.points)}</span>
+                </li>
+              ))}
+              {row.trace.rounding !== 0 && (
+                <li className="flex justify-between gap-3 text-sm" data-testid="trace-rounding">
+                  <span>Rounding to steps of five</span>
+                  <span className="tabular-nums text-right">{points(row.trace.rounding)}</span>
+                </li>
+              )}
+              <li className="mt-1 flex justify-between gap-3 border-t border-hairline pt-2 text-sm font-semibold" data-testid="trace-shown">
+                <span>Shown score</span>
+                <span className="tabular-nums text-right">{row.trace.shown}</span>
+              </li>
+            </ul>
+            <p className="mt-3 text-sm" data-testid="next-step">{nextStep(row)}</p>
+            <a className="mt-2 inline-flex min-h-11 items-center text-sm underline" href={row.url} target="_blank" rel="noopener noreferrer">Open posting</a>
           </div>
-          <p className="mt-3 text-sm text-text-muted">Points added and removed</p>
-          <ul className="mt-2 grid gap-1" data-testid="score-trace">
-            {row.trace.steps.map(s => (
-              <li key={s.factor} className="flex justify-between gap-3 text-sm">
-                <span>{s.detail}</span>
-                <span className="tabular-nums text-right">{points(s.points)}</span>
-              </li>
-            ))}
-            {row.trace.rounding !== 0 && (
-              <li className="flex justify-between gap-3 text-sm" data-testid="trace-rounding">
-                <span>Rounding to steps of five</span>
-                <span className="tabular-nums text-right">{points(row.trace.rounding)}</span>
-              </li>
-            )}
-            <li className="mt-1 flex justify-between gap-3 border-t border-hairline pt-2 text-sm font-semibold" data-testid="trace-shown">
-              <span>Shown score</span>
-              <span className="tabular-nums text-right">{row.trace.shown}</span>
-            </li>
-          </ul>
-          <p className="mt-3 text-sm" data-testid="next-step">{nextStep(row)}</p>
-          <a className="mt-2 inline-flex min-h-11 items-center text-sm underline" href={row.url} target="_blank" rel="noopener noreferrer">Open posting</a>
-        </div>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -171,17 +185,12 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           ))}
           <ul className="grid gap-3" data-testid="best-roles">
             {shown.map(row => (
-              <li key={row.id} className="grid gap-0">
-                <button type="button" data-posting-id={row.id} data-testid="role-open" aria-expanded={openId === row.id}
-                  className="reveal flex w-full items-start justify-between gap-3 rounded-lg border border-hairline bg-surface p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-accent"
-                  onClick={() => { const open = openId !== row.id; setOpenId(open ? row.id : null); actor.send(open ? { type: 'OPEN_ROLE', id: row.id } : { type: 'CLOSE' }); }}>
-                  <span>
-                    <span className="block text-base font-semibold">{row.title}</span>
-                    <span className="mt-1 block text-sm text-text-muted">{row.company}{row.location ? ` · ${row.location}` : ''}</span>
-                  </span>
-                  <Badge className="shrink-0 tabular-nums"><span className="sr-only">Score </span>{row.score}</Badge>
-                </button>
-                {openId === row.id && <RoleDetail row={row} onClose={() => { setOpenId(null); actor.send({ type: 'CLOSE' }); }} />}
+              <li key={row.id}>
+                <RoleCard row={row} open={openId === row.id} onToggle={() => {
+                  const open = openId !== row.id;
+                  setOpenId(open ? row.id : null);
+                  actor.send(open ? { type: 'OPEN_ROLE', id: row.id } : { type: 'CLOSE' });
+                }} />
               </li>
             ))}
           </ul>

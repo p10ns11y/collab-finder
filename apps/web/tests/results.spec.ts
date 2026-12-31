@@ -106,9 +106,13 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('score-trace')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Open posting' })).toBeVisible();
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    const title = (await first.locator('span').first().innerText()).split('\n')[0]!;
+    expect(await page.getByTestId('best-roles').getByText(title, { exact: true }).count()).toBe(1);
     await noDetailOverlap(page);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('score-trace')).toHaveCount(0);
+    await expect(first).toHaveAttribute('aria-expanded', 'false');
     await sharedColumnEdges(page);
 
     const sample = await page.evaluate(() => {
@@ -163,4 +167,24 @@ test('rounding line is hidden when the rounding step is zero', async ({ page }) 
     if (sawZero && sawStep) break;
   }
   expect(sawZero).toBe(true);
+});
+
+test('an opened role shows its title once and aria-expanded flips', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.getByTestId('free-text').fill(DESCRIPTION);
+  await page.getByTestId('find-roles').click();
+  const first = page.getByTestId('role-open').first();
+  await expect(first).toBeVisible();
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  const panel = await first.getAttribute('aria-controls');
+  expect(panel).toBeTruthy();
+  const title = (await first.locator('span').first().innerText()).split('\n')[0]!;
+  await first.click();
+  await expect(first).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator(`#${panel}`)).toBeVisible();
+  expect(await page.getByTestId('best-roles').getByText(title, { exact: true }).count()).toBe(1);
+  await first.click();
+  await expect(first).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('role-detail')).toHaveCount(0);
 });
