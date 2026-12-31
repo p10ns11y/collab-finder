@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createActor } from 'xstate';
 import { findPii, MAX_CHARS, MIN_CHARS, redactPii, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
-import { addConnector, EMPTY_REGISTRY, type ConnectorRegistry } from './connector-registry.ts';
+import { addConnector, EMPTY_REGISTRY, UNCHECKED_SALARY, type ConnectorRegistry } from './connector-registry.ts';
 import { createConnectorRegistry, runtimeConnectors } from './connectors.ts';
 import { KIND_PLURAL } from './direction-catalog.ts';
 import {
@@ -117,7 +117,7 @@ const machineMoveList = (
   return [...byId.values()];
 };
 
-const CONNECTOR_BACKED_KINDS: ReadonlySet<DestinationKind> = new Set(['project', 'collaboration', 'study', 'person']);
+const CONNECTOR_BACKED_KINDS: ReadonlySet<DestinationKind> = new Set(['project', 'collaboration', 'person']);
 
 const alternativesLeadText = (shown: DestinationKind | 'all'): string => {
   if (shown === 'all') {
@@ -129,6 +129,14 @@ const alternativesLeadText = (shown: DestinationKind | 'all'): string => {
     return `No source connected yet for ${KIND_PLURAL[shown].toLowerCase()}. Here are real alternatives built from your own words and the job pool.`;
   }
   return `No ${KIND_PLURAL[shown].toLowerCase()} are available right now. Here are real alternatives built from your own words and the job pool.`;
+};
+
+const alternativesUncheckedLines = (
+  shown: DestinationKind | 'all',
+  lines: ReadonlyArray<string>,
+): ReadonlyArray<string> => {
+  if (!alternativesLeadText(shown).startsWith('No source connected yet for ')) return lines;
+  return lines.filter(line => line === UNCHECKED_SALARY || !line.startsWith('Not checked: no source connected for '));
 };
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
@@ -565,7 +573,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           {stateKey === 'alternatives' && (
             <Alert tone="info" data-testid="alternatives-panel" className="grid gap-2">
               <p>{alternativesLeadText(shown)}</p>
-              <UncheckedLines lines={snap.context.unchecked} className="grid gap-1 text-sm text-current" />
+              <UncheckedLines lines={alternativesUncheckedLines(shown, snap.context.unchecked)} className="grid gap-1 text-sm text-current" />
             </Alert>
           )}
 

@@ -26,12 +26,41 @@ export type ConnectorRead =
 
 export const EMPTY_REGISTRY: ConnectorRegistry = { connectors: [] };
 
-export const UNCHECKED_POINTING = 'Not checked: no source connected for study paths, projects, collaborations or people';
 export const UNCHECKED_SALARY = 'Not checked: no source connected for salary';
 export const UNCHECKED_SCREENING = 'Not checked: no source connected for legality';
 export const UNCHECKED_RESEARCH = 'Company facts not checked: no research source connected';
 export const UNCHECKED_PACK = 'Not checked: no source connected for wording help';
 export const UNCHECKED_WATCHING = 'Not checked: no mail or calendar source connected';
+
+const POINTING_SOURCE_KINDS = ['project', 'collaboration', 'person'] as const;
+const POINTING_NOUN: Readonly<Record<(typeof POINTING_SOURCE_KINDS)[number], string>> = {
+  project: 'projects',
+  collaboration: 'collaborations',
+  person: 'people',
+};
+
+const joinOr = (nouns: ReadonlyArray<string>): string => {
+  if (nouns.length <= 1) return nouns[0] ?? '';
+  if (nouns.length === 2) return `${nouns[0]} or ${nouns[1]}`;
+  return `${nouns.slice(0, -1).join(', ')} or ${nouns[nouns.length - 1]}`;
+};
+
+export const unsourcedPointingKinds = (
+  registry: ConnectorRegistry,
+): ReadonlyArray<(typeof POINTING_SOURCE_KINDS)[number]> =>
+  POINTING_SOURCE_KINDS.filter(kind =>
+    !registry.connectors.some(connector =>
+      connector.capabilities.includes('pointing') && connector.destinationKinds.includes(kind),
+    ),
+  );
+
+export const pointingUncheckedLine = (registry: ConnectorRegistry): string | null => {
+  const kinds = unsourcedPointingKinds(registry);
+  if (kinds.length === 0) return null;
+  return `Not checked: no source connected for ${joinOr(kinds.map(kind => POINTING_NOUN[kind]))}. Study paths and skills come from your own words.`;
+};
+
+export const UNCHECKED_POINTING = pointingUncheckedLine(EMPTY_REGISTRY) ?? '';
 
 const CAPABILITY_LINES: Readonly<Record<ConnectorCapability, ReadonlyArray<string>>> = {
   pointing: [UNCHECKED_POINTING, UNCHECKED_SALARY],
@@ -59,7 +88,16 @@ export const serves = (registry: ConnectorRegistry, capability: ConnectorCapabil
 export const uncheckedFor = (
   capability: ConnectorCapability,
   registry: ConnectorRegistry,
-): ReadonlyArray<string> => (serves(registry, capability) ? [] : CAPABILITY_LINES[capability]);
+): ReadonlyArray<string> => {
+  if (capability === 'pointing') {
+    const lines: string[] = [];
+    const pointing = pointingUncheckedLine(registry);
+    if (pointing) lines.push(pointing);
+    if (!serves(registry, 'pointing')) lines.push(UNCHECKED_SALARY);
+    return lines;
+  }
+  return serves(registry, capability) ? [] : CAPABILITY_LINES[capability];
+};
 
 export const mergeUnchecked = (
   fromEvent: ReadonlyArray<string>,

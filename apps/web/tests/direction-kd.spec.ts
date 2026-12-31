@@ -5,7 +5,7 @@ import { fixtureCatalogMoves } from './fixtures/direction-catalog.fixture.ts';
 
 const DESCRIPTION = 'Senior backend engineer, Go and Postgres, distributed systems';
 const ALL_KINDS = ['listing', 'project', 'collaboration', 'study', 'person', 'skill'] as const;
-const UNCONNECTED_KINDS = ['project', 'collaboration', 'study', 'person'] as const;
+const UNCONNECTED_KINDS = ['project', 'collaboration', 'person'] as const;
 
 const answerQuestion = async (page: Page, text = DESCRIPTION) => {
   await page.getByTestId('free-text').fill(text);
@@ -267,9 +267,14 @@ test('KD-10 & KD-25: active moves show kind 1st, posted date 2nd, checked date b
     await page.getByTestId(`view-${kind}`).click();
     await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
     await expect(page.getByTestId('alternatives-panel')).toContainText('No source connected yet');
+    await expect(page.getByTestId('alternatives-panel')).not.toContainText('Not checked: no source connected for projects');
+    await expect(page.getByTestId('alternatives-panel')).toContainText('Not checked: no source connected for salary');
     expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
     await expect(page.getByTestId('best-roles')).not.toContainText('Open Storage Collective');
   }
+
+  await page.getByTestId('view-study').click();
+  await expect(page.getByTestId('alternatives-panel')).not.toContainText('No source connected yet');
 
   await page.getByTestId('view-skill').click();
   await expect(page.getByTestId('best-roles').locator('[data-testid="move-posted"]').first()).toHaveText('Posted: Unknown');
@@ -283,7 +288,8 @@ test('KD-11: empty, stale, or zero-match search enters alternatives with useful 
   await answerQuestion(page, 'Registered nurse with 8 years in intensive care');
   await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
   await expect(page.getByTestId('alternatives-panel')).toBeVisible();
-  await expect(page.getByTestId('alternatives-panel')).toContainText('projects, collaborations or people');
+  await expect(page.getByTestId('alternatives-panel')).toContainText('Not checked: no source connected for projects, collaborations or people. Study paths and skills come from your own words.');
+  await expect(page.getByTestId('alternatives-panel')).toContainText('Not checked: no source connected for salary');
   expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
 
   const emptyCtx = await browser.newContext({ serviceWorkers: 'block' });
@@ -296,7 +302,7 @@ test('KD-11: empty, stale, or zero-match search enters alternatives with useful 
   await answerQuestion(emptyPage);
   await expect(emptyPage.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
   await expect(emptyPage.getByTestId('alternatives-panel')).toBeVisible();
-  await expect(emptyPage.getByTestId('alternatives-panel')).toContainText('projects, collaborations or people');
+  await expect(emptyPage.getByTestId('alternatives-panel')).toContainText('Not checked: no source connected for projects, collaborations or people. Study paths and skills come from your own words.');
   expect(await emptyPage.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
   await emptyCtx.close();
 });

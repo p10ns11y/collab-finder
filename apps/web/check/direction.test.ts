@@ -271,7 +271,7 @@ test('KD-23 & KD-24: no invented catalog ships without connectors, unconnected t
   assert.ok(base.alternatives.some(m => m.kind === 'skill'));
   assert.ok(base.alternatives.some(m => m.kind === 'study'));
 
-  const unconnectedKinds: ReadonlyArray<DestinationKind> = ['project', 'collaboration', 'study', 'person'];
+  const unconnectedKinds: ReadonlyArray<DestinationKind> = ['project', 'collaboration', 'person'];
   for (const unconnected of unconnectedKinds) {
     const actor = createActor(directionMachine).start();
     actor.send({ type: 'DESCRIBE', text: 'Senior backend engineer, Go and Postgres' });
@@ -431,7 +431,10 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
   assert.doesNotMatch(catalogSource, /BUNDLED_CATALOG|bundled-projects|bundled-collaborations|bundled-study|bundled-people|Open Storage Collective/);
   assert.doesNotMatch(catalogSource, /checkedAt\s*:/);
   assert.doesNotMatch(catalogSource, /2026-11-19T19:42:26Z/);
-  assert.match(UNCHECKED_POINTING, /projects, collaborations or people/);
+  assert.equal(
+    UNCHECKED_POINTING,
+    'Not checked: no source connected for projects, collaborations or people. Study paths and skills come from your own words.',
+  );
 
   const dist = here('../dist');
   assert.ok(existsSync(dist), 'dist must exist');
