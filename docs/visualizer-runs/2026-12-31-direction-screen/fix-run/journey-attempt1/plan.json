@@ -1,0 +1,30 @@
+{
+  "title": "Collab Finder Workspace",
+  "goalSummary": "A Tauri v2 desktop application and companion public web site (kanithanj.ai) that gather deterministic firm, role, and warm-path facts to match opportunities, evaluate fit, and prepare guarded application packs.",
+  "plan": [
+    {
+      "id": "step-1",
+      "title": "Inspect Monorepo Layout",
+      "detail": "Found a pnpm workspace containing apps/desktop (React 19, Vite 5, Tailwind v4, XState v5), apps/web (React 19, Vite 7, WebMCP, @ui-sdk/react), packages/core (deterministic browser-safe matching library), and src-tauri (Rust/Tauri v2 backend",
+      "status": "done"
+    },
+    {
+      "id": "step-2",
+      "title": "Map Architecture Connections",
+      "detail": "apps/desktop connects to src-tauri over Tauri IPC for SQLite persistence, X/Platsbanken/firm-list ingestion, xAI evaluation, and application-pack prep; apps/web uses packages/core for offline-capable, browser-side role matching, XState flow",
+      "status": "done"
+    },
+    {
+      "id": "step-3",
+      "title": "Verify Local Preview Paths",
+      "detail": "Run the desktop UI with pnpm dev (127.0.0.1:5173) or the full desktop shell with pnpm tauri dev, build a fixture-backed desktop web preview with pnpm build:web, or run the public site with pnpm --filter @kanithanj/web dev; verify changes wi",
+      "status": "done"
+    },
+    {
+      "id": "step-4",
+      "title": "Ready for Targeted Edits",
+      "detail": "Codebase structure, build scripts, and test suites (domain checks, Playwright E2E, Stryker mutation config, and Rust tests) are mapped and ready for in-place edits.",
+      "status": "done"
+    }
+  ]
+}

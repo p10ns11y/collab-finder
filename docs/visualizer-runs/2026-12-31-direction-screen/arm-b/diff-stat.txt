@@ -1,0 +1,26 @@
+ apps/web/check/direction.test.ts           |  452 ++++++++
+ apps/web/check/liturgy.test.ts             |    7 +-
+ apps/web/index.html                        |    2 +-
+ apps/web/public/legal.css                  |   12 +-
+ apps/web/public/privacy.html               |    2 +-
+ apps/web/scripts/liturgy-check.ts          |   11 +-
+ apps/web/scripts/liturgy-export-graph.ts   |  109 +-
+ apps/web/src/App.tsx                       |   18 +-
+ apps/web/src/compare.tsx                   |    2 +-
+ apps/web/src/components/ui/button.tsx      |    2 +-
+ apps/web/src/components/ui/popover.tsx     |    4 +-
+ apps/web/src/connectors.ts                 |  105 ++
+ apps/web/src/direction-data.ts             |  794 ++++++++++++++
+ apps/web/src/direction-machine.ts          |  255 +++++
+ apps/web/src/index.css                     |   10 +-
+ apps/web/src/local-store.ts                |  177 ++++
+ apps/web/src/results-screen.tsx            | 1552 +++++++++++++++++++++++++---
+ apps/web/src/tokens.json                   |    8 +
+ apps/web/tests/direction.spec.ts           |  338 ++++++
+ apps/web/tests/results.spec.ts             |   13 +-
+ apps/web/tests/web.spec.ts                 |    4 +-
+ apps/web/vite.config.ts                    |    6 +-
+ docs/liturgy/direction-graph.snapshot.json |  384 +++++++
+ docs/liturgy/direction-intent.json         |  166 +++
+ scripts/liturgy-snapshot.sh                |    1 +
+ 25 files changed, 4234 insertions(+), 200 deletions(-)

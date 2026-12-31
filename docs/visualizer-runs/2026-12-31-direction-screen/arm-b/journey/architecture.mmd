@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph clients["User Surfaces"]
+    desktop_ui["Desktop UI"]
+    web_app["Public Web Matcher"]
+  end
+  subgraph engine["Matching & Desktop Runtime"]
+    core_matcher["Deterministic Core"]
+    tauri_backend["Tauri Rust Backend"]
+  end
+  subgraph storage["Local Persistence"]
+    local_db["Local SQLite & Packs"]
+  end
+  subgraph external["Feeds & Model APIs"]
+    external_apis["Job Feeds & xAI/X"]
+  end
+  desktop_ui ==>|"Tauri IPC"| tauri_backend
+  web_app ==>|"In-browser match"| core_matcher
+  tauri_backend ==>|"SQLite & files"| local_db
+  tauri_backend ==>|"HTTPS / rustls"| external_apis
+

@@ -1,0 +1,1510 @@
+{
+  "count": 41,
+  "records": [
+    {
+      "file": "1280x800-light-direction.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "1280x800-light-opened.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "1024x768-light-direction.png",
+      "viewport": "1024x768",
+      "colorScheme": "light",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "1024x768-light-opened.png",
+      "viewport": "1024x768",
+      "colorScheme": "light",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "390x844-light-direction.png",
+      "viewport": "390x844",
+      "colorScheme": "light",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 241,
+          "inView": true
+        },
+        "change": {
+          "top": 291,
+          "bottom": 335,
+          "inView": true
+        },
+        "next": {
+          "top": 341,
+          "bottom": 385,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "390x844-light-opened.png",
+      "viewport": "390x844",
+      "colorScheme": "light",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 241,
+          "inView": true
+        },
+        "change": {
+          "top": 291,
+          "bottom": 335,
+          "inView": true
+        },
+        "next": {
+          "top": 341,
+          "bottom": 385,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "360x740-light-direction.png",
+      "viewport": "360x740",
+      "colorScheme": "light",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 200,
+          "bottom": 262,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "360x740-light-opened.png",
+      "viewport": "360x740",
+      "colorScheme": "light",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 199,
+          "bottom": 261,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "320x700-light-direction.png",
+      "viewport": "320x700",
+      "colorScheme": "light",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 200,
+          "bottom": 262,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "320x700-light-opened.png",
+      "viewport": "320x700",
+      "colorScheme": "light",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 199,
+          "bottom": 261,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "844x390-light-direction.png",
+      "viewport": "844x390",
+      "colorScheme": "light",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "844x390-light-opened.png",
+      "viewport": "844x390",
+      "colorScheme": "light",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "280x700-light-direction.png",
+      "viewport": "280x700",
+      "colorScheme": "light",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 200,
+          "bottom": 262,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "280x700-light-opened.png",
+      "viewport": "280x700",
+      "colorScheme": "light",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 199,
+          "bottom": 261,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "3840x2160-light-direction.png",
+      "viewport": "3840x2160",
+      "colorScheme": "light",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "3840x2160-light-opened.png",
+      "viewport": "3840x2160",
+      "colorScheme": "light",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "1280x800-dark-pref-direction.png",
+      "viewport": "1280x800",
+      "colorScheme": "dark",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "1280x800-dark-pref-opened.png",
+      "viewport": "1280x800",
+      "colorScheme": "dark",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "1024x768-dark-pref-direction.png",
+      "viewport": "1024x768",
+      "colorScheme": "dark",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "1024x768-dark-pref-opened.png",
+      "viewport": "1024x768",
+      "colorScheme": "dark",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "390x844-dark-pref-direction.png",
+      "viewport": "390x844",
+      "colorScheme": "dark",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 242,
+          "inView": true
+        },
+        "change": {
+          "top": 291,
+          "bottom": 335,
+          "inView": true
+        },
+        "next": {
+          "top": 341,
+          "bottom": 385,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "390x844-dark-pref-opened.png",
+      "viewport": "390x844",
+      "colorScheme": "dark",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 241,
+          "inView": true
+        },
+        "change": {
+          "top": 291,
+          "bottom": 335,
+          "inView": true
+        },
+        "next": {
+          "top": 341,
+          "bottom": 385,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "360x740-dark-pref-direction.png",
+      "viewport": "360x740",
+      "colorScheme": "dark",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 200,
+          "bottom": 262,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "360x740-dark-pref-opened.png",
+      "viewport": "360x740",
+      "colorScheme": "dark",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 199,
+          "bottom": 261,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "320x700-dark-pref-direction.png",
+      "viewport": "320x700",
+      "colorScheme": "dark",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 200,
+          "bottom": 261,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "320x700-dark-pref-opened.png",
+      "viewport": "320x700",
+      "colorScheme": "dark",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 199,
+          "bottom": 261,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "844x390-dark-pref-direction.png",
+      "viewport": "844x390",
+      "colorScheme": "dark",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "844x390-dark-pref-opened.png",
+      "viewport": "844x390",
+      "colorScheme": "dark",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "280x700-dark-pref-direction.png",
+      "viewport": "280x700",
+      "colorScheme": "dark",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 200,
+          "bottom": 262,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "280x700-dark-pref-opened.png",
+      "viewport": "280x700",
+      "colorScheme": "dark",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 161,
+          "inView": true
+        },
+        "sentence": {
+          "top": 199,
+          "bottom": 261,
+          "inView": true
+        },
+        "change": {
+          "top": 311,
+          "bottom": 355,
+          "inView": true
+        },
+        "next": {
+          "top": 361,
+          "bottom": 405,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "3840x2160-dark-pref-direction.png",
+      "viewport": "3840x2160",
+      "colorScheme": "dark",
+      "state": "direction",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "3840x2160-dark-pref-opened.png",
+      "viewport": "3840x2160",
+      "colorScheme": "dark",
+      "state": "opened-move",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    },
+    {
+      "file": "state-posted-unknown.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "posted-unknown",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "state-flagged-needs-decision.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "flagged-needs-decision",
+      "scrolled": true,
+      "scrollReason": "Expanded Flagged: 1 disclosure and scrolled to bring the below-the-fold 'Needs your decision' line into view.",
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 1067,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": -955,
+          "bottom": -926,
+          "inView": false
+        },
+        "sentence": {
+          "top": -888,
+          "bottom": -802,
+          "inView": false
+        },
+        "change": {
+          "top": -796,
+          "bottom": -752,
+          "inView": false
+        },
+        "next": {
+          "top": -746,
+          "bottom": -702,
+          "inView": false
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "state-pack-opened.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "pack-opened",
+      "scrolled": true,
+      "scrollReason": "Scrolled down to bring the opened pack fields inside the move card into the 800px viewport.",
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 654,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": -542,
+          "bottom": -513,
+          "inView": false
+        },
+        "sentence": {
+          "top": -475,
+          "bottom": -389,
+          "inView": false
+        },
+        "change": {
+          "top": -383,
+          "bottom": -339,
+          "inView": false
+        },
+        "next": {
+          "top": -333,
+          "bottom": -289,
+          "inView": false
+        },
+        "step": "packPreview"
+      }
+    },
+    {
+      "file": "state-tracking-opt-in-export.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "tracking-opt-in-export",
+      "scrolled": true,
+      "scrollReason": "Scrolled to the local tracking section at the bottom of the results column to show opt-in records, JSON export preview, and Delete button.",
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 1382,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": -1270,
+          "bottom": -1241,
+          "inView": false
+        },
+        "sentence": {
+          "top": -1203,
+          "bottom": -1160,
+          "inView": false
+        },
+        "change": {
+          "top": -1154,
+          "bottom": -1110,
+          "inView": false
+        },
+        "next": {
+          "top": -1104,
+          "bottom": -1060,
+          "inView": false
+        },
+        "step": "nextStage"
+      }
+    },
+    {
+      "file": "state-tracking-deleted.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "tracking-deleted",
+      "scrolled": true,
+      "scrollReason": "Kept scroll position at local tracking section to show cleared state after clicking Delete.",
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 1411,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": -1299,
+          "bottom": -1270,
+          "inView": false
+        },
+        "sentence": {
+          "top": -1232,
+          "bottom": -1146,
+          "inView": false
+        },
+        "change": {
+          "top": -1140,
+          "bottom": -1096,
+          "inView": false
+        },
+        "next": {
+          "top": -1090,
+          "bottom": -1046,
+          "inView": false
+        },
+        "step": "nextStage"
+      }
+    },
+    {
+      "file": "state-alternatives-no-results.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "alternatives-no-results",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "alternatives"
+      }
+    },
+    {
+      "file": "state-all-options.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "all-options",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 0,
+        "collapsedPromptCount": 0,
+        "stage": null,
+        "sentence": null,
+        "change": null,
+        "next": null,
+        "step": null
+      }
+    },
+    {
+      "file": "state-zoom-200-1280.png",
+      "viewport": "1280x800@200% (640x400 CSS px)",
+      "colorScheme": "light",
+      "state": "zoom-200",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 180,
+          "bottom": 266,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "results"
+      }
+    },
+    {
+      "file": "state-reduced-motion.png",
+      "viewport": "1280x800",
+      "colorScheme": "light",
+      "state": "reduced-motion",
+      "scrolled": false,
+      "metrics": {
+        "bg": "rgb(243, 237, 228)",
+        "bodyBg": "rgb(243, 237, 228)",
+        "colorScheme": "light",
+        "overflow": 0,
+        "scrollY": 0,
+        "chipRows": 1,
+        "collapsedPromptCount": 0,
+        "stage": {
+          "top": 112,
+          "bottom": 141,
+          "inView": true
+        },
+        "sentence": {
+          "top": 179,
+          "bottom": 265,
+          "inView": true
+        },
+        "change": {
+          "top": 271,
+          "bottom": 315,
+          "inView": true
+        },
+        "next": {
+          "top": 321,
+          "bottom": 365,
+          "inView": true
+        },
+        "step": "destinationOpen.listing"
+      }
+    }
+  ]
+}

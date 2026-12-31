@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "id": "collab-finder-architecture",
+  "title": "Collab Finder Architecture",
+  "type": "architecture",
+  "preset": "editorial",
+  "groups": [
+    {
+      "id": "clients",
+      "label": "User Surfaces",
+      "role": "frontend"
+    },
+    {
+      "id": "engine",
+      "label": "Matching & Desktop Runtime",
+      "role": "backend"
+    },
+    {
+      "id": "storage",
+      "label": "Local Persistence",
+      "role": "database"
+    },
+    {
+      "id": "external",
+      "label": "Feeds & Model APIs",
+      "role": "external"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "desktop-ui",
+      "label": "Desktop UI",
+      "sublabel": "apps/desktop/src/App.tsx",
+      "role": "frontend",
+      "group": "clients",
+      "summary": "React 19 and XState shell for opportunity triage, evaluation, and CV preparation.",
+      "cite": {
+        "path": "apps/desktop/src/App.tsx"
+      },
+      "rank": 0
+    },
+    {
+      "id": "web-app",
+      "label": "Public Web Matcher",
+      "sublabel": "apps/web/index.html",
+      "role": "frontend",
+      "group": "clients",
+      "summary": "Static browser-only job matcher with WebMCP tools, offline cache, and strict CSP.",
+      "cite": {
+        "path": "apps/web/index.html"
+      },
+      "rank": 0
+    },
+    {
+      "id": "core-matcher",
+      "label": "Deterministic Core",
+      "sublabel": "packages/core/package.json",
+      "role": "backend",
+      "group": "engine",
+      "summary": "Browser-safe matching rules using Zod, Effect, and ts-pattern with no network or AI calls.",
+      "cite": {
+        "path": "packages/core/package.json"
+      },
+      "rank": 1
+    },
+    {
+      "id": "tauri-backend",
+      "label": "Tauri Rust Backend",
+      "sublabel": "src-tauri/src/lib.rs",
+      "role": "backend",
+      "group": "engine",
+      "summary": "Desktop IPC commands, guarded finder reactor, OS keyring access, and CV export workflows.",
+      "cite": {
+        "path": "src-tauri/src/lib.rs"
+      },
+      "rank": 1
+    },
+    {
+      "id": "local-db",
+      "label": "Local SQLite & Packs",
+      "sublabel": "src-tauri/src/db.rs",
+      "role": "database",
+      "group": "storage",
+      "summary": "Stores opportunities, curated firm facts, cached feeds, and local application packs.",
+      "cite": {
+        "path": "src-tauri/src/db.rs"
+      },
+      "rank": 2
+    },
+    {
+      "id": "external-apis",
+      "label": "Job Feeds & xAI/X",
+      "sublabel": "src-tauri/src/xai.rs",
+      "role": "external",
+      "group": "external",
+      "summary": "Employer job boards, Platsbanken API, X search, and xAI evaluation endpoints over TLS.",
+      "cite": {
+        "path": "src-tauri/src/xai.rs"
+      },
+      "rank": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "desktop-ui",
+      "to": "tauri-backend",
+      "label": "Tauri IPC",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "web-app",
+      "to": "core-matcher",
+      "label": "In-browser match",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "tauri-backend",
+      "to": "local-db",
+      "label": "SQLite & files",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "tauri-backend",
+      "to": "external-apis",
+      "label": "HTTPS / rustls",
+      "kind": "emphasis"
+    }
+  ],
+  "citations": [
+    {
+      "id": "c1",
+      "path": "package.json"
+    },
+    {
+      "id": "c2",
+      "path": "apps/desktop/src/App.tsx"
+    },
+    {
+      "id": "c3",
+      "path": "apps/web/index.html"
+    },
+    {
+      "id": "c4",
+      "path": "packages/core/package.json"
+    },
+    {
+      "id": "c5",
+      "path": "src-tauri/src/lib.rs"
+    },
+    {
+      "id": "c6",
+      "path": "src-tauri/src/db.rs"
+    },
+    {
+      "id": "c7",
+      "path": "src-tauri/src/xai.rs"
+    },
+    {
+      "id": "c8",
+      "path": "src-tauri/src/finder_reactor.rs"
+    },
+    {
+      "id": "c9",
+      "path": "src-tauri/src/platsbanken.rs"
+    },
+    {
+      "id": "c10",
+      "path": "data/facts/firms.golden.json"
+    }
+  ]
+}

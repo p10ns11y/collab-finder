@@ -1,0 +1,150 @@
+{
+  "harness": "agy",
+  "model": "gemini-4-neon-high",
+  "taskSha256": "233e81c198bea38c766bf03377ebd419f24040dbff946b78a1a803d104786dbc",
+  "taskBytes": 2524,
+  "startedAt": "2026-12-31T18:03:02.056Z",
+  "finishedAt": "2026-12-31T18:11:38.862Z",
+  "projectId": "8fd9a878-4ff9-4d3a-85fe-52a543f761e9",
+  "title": "Collab Finder Workspace",
+  "stageTimesMs": {
+    "understanding": 18400,
+    "shaping": 31678,
+    "baselineBoot": 788,
+    "edit": 460454
+  },
+  "stageTimesSec": {
+    "understanding": 18.4,
+    "shaping": 31.7,
+    "baselineBoot": 0.8,
+    "edit": 460.5
+  },
+  "totalWallMs": 515906,
+  "totalWallSec": 515.9,
+  "siTurnsCompleted": 3,
+  "totalToolCalls": 190,
+  "acpTurns": [
+    {
+      "turn": 1,
+      "stage": "folder-understanding",
+      "durationSec": 16.4,
+      "promptChars": 43822,
+      "replyChars": 2361,
+      "imagesAttached": 0,
+      "toolCallsCount": 0,
+      "toolSamples": []
+    },
+    {
+      "turn": 2,
+      "stage": "folder-shaping",
+      "durationSec": 31.6,
+      "promptChars": 2173,
+      "replyChars": 6447,
+      "imagesAttached": 0,
+      "toolCallsCount": 0,
+      "toolSamples": []
+    },
+    {
+      "turn": 3,
+      "stage": "folder-edit",
+      "durationSec": 459.8,
+      "promptChars": 5490,
+      "replyChars": 0,
+      "imagesAttached": 0,
+      "toolCallsCount": 190,
+      "toolSamples": [
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "execute:git status --short --branch && find apps/web -maxdepth 3 -not -path '*/node_modules/*' -not -path '*/dist/*' | sort",
+        "read:src/App.tsx",
+        "read:harness/si-mcp.ts",
+        "read:harness/si-session.ts",
+        "read:check/si-mcp.test.ts",
+        "read:src/App.tsx",
+        "read:harness/si-mcp.ts",
+        "read:harness/si-session.ts",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "read:check/si-mcp.test.ts",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "execute:git status --short --branch && find apps/web -maxdepth 3 -not -path '*/node_modules/*' -not -path '*/dist/*' | sort",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "read:src/results-screen.tsx",
+        "read:src/direction-move-card.tsx",
+        "read:src/direction-catalog.ts",
+        "read:src/direction-data.ts",
+        "read:src/direction-local.ts",
+        "read:src/direction-machine.ts",
+        "read:src/direction-stage.tsx",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "read:src/direction-data.ts",
+        "read:src/direction-machine.ts"
+      ]
+    }
+  ],
+  "approvals": [
+    {
+      "at": "2026-12-31T18:11:07.832Z",
+      "id": "appr-1",
+      "title": "Consent required for shell command",
+      "command": "cd apps/web && npm run build && node --test check/*.test.ts && cd ../.. && bash scripts/liturgy-guard.sh",
+      "detail": "Command contains parent-directory traversal (..) outside the sandbox.",
+      "autoApproved": false
+    }
+  ],
+  "changeHttpStatus": 200,
+  "finalState": {
+    "stage": "building",
+    "revision": 1,
+    "statusLine": "Waiting on you: Consent required for shell command (cd apps/web && npm run build && node --test check/*.test.ts && c). Not verified.",
+    "app": {
+      "status": "running",
+      "url": "http://127.0.0.1:5173",
+      "port": 5173,
+      "sandboxRootLabel": "folder/direct",
+      "health": "healthy",
+      "lastUpdatedAt": "2026-12-31T18:11:37.404Z"
+    },
+    "verification": null,
+    "evidence": [
+      {
+        "id": "ev-sandbox",
+        "check": "Sandboxed folder boundary",
+        "verdict": "pass",
+        "detail": "Every read and edit stays strictly inside folder/direct",
+        "at": "2026-12-31T18:03:04.490Z"
+      },
+      {
+        "id": "ev-codebase",
+        "check": "Codebase inspected",
+        "verdict": "pass",
+        "detail": "220 files scanned, 20 source files read by Antigravity",
+        "at": "2026-12-31T18:03:22.561Z"
+      },
+      {
+        "id": "ev-arch",
+        "check": "Archify-Lite IR checked",
+        "verdict": "pass",
+        "detail": "6 components, 4 connections, 2663 B / 6144 B (editorial)",
+        "at": "2026-12-31T18:03:54.876Z"
+      },
+      {
+        "id": "ev-preview-1",
+        "check": "Folder dev server (v1)",
+        "verdict": "pass",
+        "detail": "pnpm run dev serving live at http://127.0.0.1:5173",
+        "at": "2026-12-31T18:03:56.066Z"
+      },
+      {
+        "id": "ev-waiting-consent-1798740697404",
+        "check": "Waiting on person (consent required)",
+        "verdict": "pending",
+        "detail": "SI turn ended while waiting on your consent for \"Consent required for shell command\". Live verification was not run.",
+        "at": "2026-12-31T18:11:37.404Z"
+      }
+    ],
+    "architectureNodes": 6,
+    "architecturePreset": "editorial",
+    "decisionsCount": 4
+  },
+  "dataDir": "~/dev/agentic-reactor/study-direction-1231/visualizer-data",
+  "acpRecordPath": "~/dev/agentic-reactor/study-direction-1231/logs/fix-acp.jsonl"
+}

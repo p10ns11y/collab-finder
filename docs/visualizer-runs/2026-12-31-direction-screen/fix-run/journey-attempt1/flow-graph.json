@@ -1,0 +1,94 @@
+{
+  "nodes": [
+    {
+      "id": "f1",
+      "label": "Load Local Facts",
+      "sublabel": "Settings & CV packet",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "User configures OS keyring credentials or loads local CV and firm facts without uploading private data."
+    },
+    {
+      "id": "f2",
+      "label": "Match Opportunities",
+      "sublabel": "Browser or desktop scan",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "state",
+      "detail": "The deterministic core matches bundled roles in the browser, or the desktop app ingests X, Platsbanken, and firm lists."
+    },
+    {
+      "id": "f3",
+      "label": "Evaluate Fit",
+      "sublabel": "xAI reactor scoring",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "guarded",
+      "dimensionLayer": "runtime",
+      "detail": "The Rust reactor pairs the local CV packet with role details to evaluate fit via xAI under cost and rate guards."
+    },
+    {
+      "id": "f4",
+      "label": "Prepare Apply Pack",
+      "sublabel": "Tailored CV & notes",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "guarded",
+      "dimensionLayer": "runtime",
+      "detail": "Drafts a tailored CV export, cover notes, and review checklist locally with read-only connectors."
+    },
+    {
+      "id": "f5",
+      "label": "Confirm & Apply",
+      "sublabel": "Explicit human approval",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "User reviews the prepared pack and confirms before opening the external posting or promoting CV updates."
+    }
+  ],
+  "edges": [
+    {
+      "id": "fe_1",
+      "from": "f1",
+      "to": "f2",
+      "label": "facts ready",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_2",
+      "from": "f2",
+      "to": "f3",
+      "label": "select role",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_3",
+      "from": "f3",
+      "to": "f4",
+      "label": "fit scored",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_4",
+      "from": "f4",
+      "to": "f5",
+      "label": "pack ready",
+      "kind": "emphasis"
+    }
+  ]
+}

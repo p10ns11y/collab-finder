@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "jf-3-mybvu6ev",
+  "projectId": "f93e061a-6746-4166-9832-a5c83d654e42",
+  "source": {
+    "kind": "folder",
+    "name": "direct",
+    "folderKind": "codebase",
+    "previewScript": "dev",
+    "previewCommand": "pnpm run dev"
+  },
+  "title": "Collab Finder",
+  "prompt": "Existing project: direct",
+  "goalSummary": "A pnpm monorepo for kanithanj.ai (collab-finder) that delivers deterministic job matching, firm durability facts, and opportunity preparation workflows. It combines a Tauri v2 desktop app (React + Rust/SQLite with X and xAI integrations), a browser-only public web matcher, and a shared core matching package.",
+  "stack": null,
+  "stage": "building",
+  "revision": 1,
+  "siHarness": "Antigravity",
+  "siTurns": 3,
+  "activeCandidateId": "",
+  "designSkillsUsed": [],
+  "verification": null,
+  "choices": [
+    {
+      "id": "choice-1",
+      "prompt": "Which surface of this monorepo should we focus edits on first?",
+      "resolvedChoice": null
+    }
+  ],
+  "sandboxRoot": "folder/direct",
+  "liveUrl": "http://127.0.0.1:5173",
+  "error": null
+}

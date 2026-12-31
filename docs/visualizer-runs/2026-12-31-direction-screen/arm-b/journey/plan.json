@@ -1,0 +1,30 @@
+{
+  "title": "Collab Finder",
+  "goalSummary": "Collab Finder (kanithanj.ai) is a job and opportunity matching workspace combining a Tauri desktop app, a static browser-only web matcher, and a shared deterministic matching core. The desktop app pairs a Rust backend (SQLite, OS keyring, job feeds, and X/xAI workflows) with a React interface for evaluating roles and preparing CVs, while the public web app matches roles locally in the browser with no backend.",
+  "plan": [
+    {
+      "id": "step-1",
+      "title": "Inspect monorepo layout",
+      "detail": "Found a pnpm workspace containing apps/desktop (React 19, Vite 5, Tailwind v4, XState), apps/web (static React 19, Vite 7, XState, WebMCP site), packages/core (deterministic TypeScript matching library), src-tauri (Rust Tauri v2 backend), T",
+      "status": "done"
+    },
+    {
+      "id": "step-2",
+      "title": "Map architecture connections",
+      "detail": "packages/core provides browser-safe matching without network or AI calls; apps/desktop connects its React shell to src-tauri IPC commands for SQLite storage, keyring secrets, job-board facts, and xAI/X evaluation; apps/web loads public job ",
+      "status": "done"
+    },
+    {
+      "id": "step-3",
+      "title": "Verify local preview paths",
+      "detail": "Run the desktop UI with pnpm dev (127.0.0.1:5173) or the full desktop app with pnpm tauri dev; run the public web app via pnpm --filter @kanithanj/web dev or preview on port 4173; validate changes with pnpm type-check, pnpm verify, cargo te",
+      "status": "done"
+    },
+    {
+      "id": "step-4",
+      "title": "Ready for targeted edits",
+      "detail": "Ready to implement scoped edits in place across apps/desktop, apps/web, packages/core, or src-tauri while preserving local operator data, CSP constraints, and test suites.",
+      "status": "done"
+    }
+  ]
+}
