@@ -227,7 +227,7 @@ test('KD-10 & KD-25: every move of every type shows kind 1st, posted date 2nd, c
   await expect(page.getByTestId('dwell-status')).toContainText(/Posted.*checked/);
 });
 
-test('KD-11: empty, stale, or zero-match search enters alternatives with useful moves and honest unchecked lines', async ({ page }) => {
+test('KD-11: empty, stale, or zero-match search enters alternatives with useful moves and honest unchecked lines', async ({ browser, page }) => {
   await page.goto('/');
   await answerQuestion(page, 'Registered nurse with 8 years in intensive care');
   await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
@@ -235,16 +235,19 @@ test('KD-11: empty, stale, or zero-match search enters alternatives with useful 
   await expect(page.getByTestId('alternatives-panel')).toContainText('projects, collaborations or people');
   expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
 
-  await page.route(/\/pool\.json/, route => route.fulfill({
+  const emptyCtx = await browser.newContext({ serviceWorkers: 'block' });
+  const emptyPage = await emptyCtx.newPage();
+  await emptyPage.route(/\/pool\.json/, route => route.fulfill({
     contentType: 'application/json',
     body: JSON.stringify({ version: 'empty-v1', checkedRange: { from: '2025-01-01T00:00:00Z', to: '2025-01-01T00:00:00Z' }, rows: [] }),
   }));
-  await page.goto('/');
-  await answerQuestion(page);
-  await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
-  await expect(page.getByTestId('alternatives-panel')).toBeVisible();
-  await expect(page.getByTestId('alternatives-panel')).toContainText('projects, collaborations or people');
-  expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
+  await emptyPage.goto('/');
+  await answerQuestion(emptyPage);
+  await expect(emptyPage.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
+  await expect(emptyPage.getByTestId('alternatives-panel')).toBeVisible();
+  await expect(emptyPage.getByTestId('alternatives-panel')).toContainText('projects, collaborations or people');
+  expect(await emptyPage.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
+  await emptyCtx.close();
 });
 
 test('KD-12, KD-20, KD-21: pack opens in move, field copy yields plain text, edits clear approval, tracking is opt-in with JSON export and delete', async ({ page, context }) => {

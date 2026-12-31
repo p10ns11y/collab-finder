@@ -51,7 +51,14 @@ const withViewTransition = (fn: () => void) => {
 
 const freshnessLine = (pool: PublicPool, shownMoves: ReadonlyArray<DirectionMove>): string => {
   const checked = pool.checkedRange.to.slice(0, 10);
-  const posted = [...new Set(shownMoves.flatMap(move => (move.postedAt ? [move.postedAt.slice(0, 10)] : [])))].sort();
+  const byId = new Map(pool.rows.map(row => [row.id, row.posted_at]));
+  const poolPosted = [...new Set(shownMoves.flatMap(move => {
+    const p = byId.get(move.id);
+    return p ? [p.slice(0, 10)] : [];
+  }))].sort();
+  const posted = poolPosted.length > 0
+    ? poolPosted
+    : [...new Set(shownMoves.flatMap(move => (move.postedAt ? [move.postedAt.slice(0, 10)] : [])))].sort();
   const postedText = posted.length === 0
     ? 'Posted date unknown.'
     : posted.length === 1
