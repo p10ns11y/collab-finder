@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "outDir": "dist",
+    "rootDir": ".",
+    "strict": true,
+    "skipLibCheck": true,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": true,
+    "types": ["node"],
+    "typeRoots": ["../../apps/desktop/node_modules/@types", "../../node_modules/@types"]
+  },
+  "include": [
+    "agents.ts",
+    "bridge.ts",
+    "decision.ts",
+    "sandbox.ts",
+    "sandbox-boundary.ts",
+    "debug-log.ts",
+    "origin.ts",
+    "pairing.ts",
+    "policy.ts",
+    "stdio-transport.ts",
+    "transport.ts",
+    "websocket.ts"
+  ]
+}
