@@ -70,7 +70,7 @@ const retryCopy = (): Plugin => ({
   enforce: 'pre',
   async resolveId(source, importer, options) {
     if (!importer || !(source === 'xstate' || importer.includes('/node_modules/xstate/'))) return null;
-    const tag = importer.endsWith('?r=1') ? '?r=1' : (importer.includes('results-machine') || importer.includes('results-screen') || importer.endsWith('?results') || importer.includes('?results')) ? '?results' : '';
+    const tag = importer.endsWith('?r=1') ? '?r=1' : (importer.includes('results-machine') || importer.includes('results-screen') || importer.includes('direction-machine') || importer.endsWith('?results') || importer.includes('?results')) ? '?results' : '';
     if (!tag) return null;
     const bareImporter = importer.endsWith(tag) ? importer.slice(0, -tag.length) : importer.replace(tag, '');
     const bareSource = source.endsWith(tag) ? source.slice(0, -tag.length) : source;
