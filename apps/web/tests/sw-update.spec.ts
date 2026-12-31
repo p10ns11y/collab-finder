@@ -31,11 +31,19 @@ const stampBuild = (dir: string, build: string, marker: string) => {
 };
 
 const ensureCommit = (sha: string) => {
-  try {
-    execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: repoRoot, stdio: 'ignore' });
-  } catch {
-    execFileSync('git', ['fetch', '--depth=1', 'origin', sha], { cwd: repoRoot, stdio: 'inherit' });
-  }
+  const present = () => {
+    try {
+      execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: repoRoot, stdio: 'ignore' });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (present()) return;
+  const shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: repoRoot, encoding: 'utf8' }).trim() === 'true';
+  if (shallow) execFileSync('git', ['fetch', '--unshallow', 'origin'], { cwd: repoRoot, stdio: 'inherit' });
+  else execFileSync('git', ['fetch', 'origin', sha], { cwd: repoRoot, stdio: 'inherit' });
+  if (!present()) throw new Error(`missing ${sha}`);
 };
 
 const build166 = () => {
@@ -112,7 +120,10 @@ const workerState = async (page: Page) => page.evaluate(async () => {
   };
 });
 
-test.beforeAll(() => { prepareBuilds(); }, 180_000);
+test.beforeAll(() => {
+  test.setTimeout(180_000);
+  prepareBuilds();
+});
 test.afterAll(() => { rmSync(work, { recursive: true, force: true }); });
 
 test('typed input stays put across a worker update and the page stays responsive', async ({ page }) => {
