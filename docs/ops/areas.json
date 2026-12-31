@@ -277,7 +277,8 @@
       "include": [
         "packages/**",
         "apps/web/**",
-        "spec/**"
+        "spec/**",
+        "tests/**"
       ],
       "exclude": [
         "**/*.md"
