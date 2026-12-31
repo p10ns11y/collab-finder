@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kanithanj-si-flow": {
+      "command": "node",
+      "args": ["--experimental-strip-types", "--disable-warning=ExperimentalWarning", "apps/web/harness/si-mcp.ts"]
+    }
+  }
+}

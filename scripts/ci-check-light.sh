@@ -16,4 +16,7 @@ pnpm run type-check
 echo "== domain verify runners"
 node scripts/run-verify.mjs
 
+echo "== liturgy"
+pnpm run liturgy
+
 echo "== OK: ci-check-light passed (release_build=false — skipped Rust/WebKit)"

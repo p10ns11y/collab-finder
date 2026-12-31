@@ -1,7 +1,11 @@
 {
+  "schema_version": "liturgy-intent.v1",
   "id": "resultsMachine",
   "initial": "ask",
   "states": ["ask", "results", "detail", "filters"],
+  "events": ["CLOSE", "EDIT", "MATCHED", "OPEN_FILTERS", "OPEN_ROLE", "SHOW_MORE"],
+  "reachable": ["ask", "results", "detail", "filters"],
+  "terminal": [],
   "transitions": [
     { "from": "ask", "event": "MATCHED", "to": "results" },
     { "from": "results", "event": "OPEN_ROLE", "to": "detail" },
@@ -15,5 +19,8 @@
     { "from": "filters", "event": "CLOSE", "to": "results" },
     { "from": "filters", "event": "EDIT", "to": "ask" },
     { "from": "filters", "event": "MATCHED", "to": "results" }
+  ],
+  "invariants": [
+    { "id": "INV-RESULTS-001", "statement": "The results screen starts on ask and reaches results only after MATCHED." }
   ]
 }

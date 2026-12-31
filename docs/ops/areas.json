@@ -248,6 +248,8 @@
         "scripts/sync-agent-skills.sh",
         "scripts/gate.sh",
         "scripts/area-map*",
+        "scripts/liturgy*",
+        ".mcp.json",
         "scripts/scan-web-privacy.mjs",
         "scripts/operator-personal-names.mjs",
         "scripts/web-preview*",
