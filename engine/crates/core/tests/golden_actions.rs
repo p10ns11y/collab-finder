@@ -1,4 +1,4 @@
-//! Golden run + user actions + focus_field (contract v0, Fleet Desk additions 3 and 4).
+//! Golden run + user actions + focus_field.
 mod common;
 use common::*;
 use kanithanj_core::contract::validate_event;

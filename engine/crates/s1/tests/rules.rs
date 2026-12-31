@@ -1,4 +1,4 @@
-//! System 1 rules (Fleet Desk addition 5). Written before the policy existed.
+//! System 1 rules. Written before the policy existed.
 use kanithanj_s1::policy::{lane, plan_fills, Effect, FieldMatch, FillLedger, Lane, Thresholds};
 
 const TH: Thresholds = Thresholds { accept_hi: 0.9, accept_lo: 0.1 };
