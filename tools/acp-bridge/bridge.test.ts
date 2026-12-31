@@ -220,7 +220,8 @@ test('server binds to 127.0.0.1 only', async () => {
 });
 
 test('cli prints a pairing token and binds the documented default host', async () => {
-  const child = spawn(process.execPath, [join(here, 'bridge.ts'), '--port', '0', '--stdio-command', process.execPath, '--stdio-arg', fixture], {
+  const entry = join(here, 'dist/bridge.js');
+  const child = spawn(process.execPath, [entry, '--port', '0', '--stdio-command', process.execPath, '--stdio-arg', fixture], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const output = await new Promise<string>((resolve, reject) => {

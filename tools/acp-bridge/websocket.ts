@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
-import type { Socket } from 'node:net';
+import type { Duplex } from 'node:stream';
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 
@@ -9,12 +9,12 @@ export type WsHandlers = {
   onClose: () => void;
 };
 
-export const rejectUpgrade = (socket: Socket, status: number, reason: string): void => {
+export const rejectUpgrade = (socket: Duplex, status: number, reason: string): void => {
   socket.write(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
   socket.end();
 };
 
-export const acceptUpgrade = (req: IncomingMessage, socket: Socket): void => {
+export const acceptUpgrade = (req: IncomingMessage, socket: Duplex): void => {
   const key = req.headers['sec-websocket-key'];
   if (typeof key !== 'string') {
     rejectUpgrade(socket, 400, 'Bad Request');
@@ -31,15 +31,15 @@ export const acceptUpgrade = (req: IncomingMessage, socket: Socket): void => {
 };
 
 export class WsConnection {
-  readonly #socket: Socket;
+  readonly #socket: Duplex;
   readonly #handlers: WsHandlers;
   #buffer = Buffer.alloc(0);
   #closed = false;
 
-  constructor(socket: Socket, handlers: WsHandlers) {
+  constructor(socket: Duplex, handlers: WsHandlers) {
     this.#socket = socket;
     this.#handlers = handlers;
-    socket.on('data', (chunk) => this.#read(chunk));
+    socket.on('data', (chunk: Buffer | string) => this.#read(typeof chunk === 'string' ? Buffer.from(chunk) : chunk));
     socket.on('close', () => this.#finish());
     socket.on('error', () => this.#finish());
   }
