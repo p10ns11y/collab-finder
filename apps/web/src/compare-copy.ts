@@ -13,13 +13,15 @@ export const pageTitle = 'Compare with career-ops';
 
 export const intro: readonly string[] = [
   'kanithanj.ai is the public site for collab-finder. This page compares it with career-ops and with Visualizer.',
+  'This site is served at https://kanithanj-ai.vercel.app.',
   'career-ops is an open project. It helps a person prepare, apply and follow up. Thank you to the career-ops maintainers for that open work.',
+  'The `/compare` route is in this repository. The live site does not show this page yet.',
 ];
 
 export const statusHelp: readonly { status: Status; text: string }[] = [
   { status: 'Built', text: 'The behavior is in this project and the public site uses it.' },
   { status: 'Built in part', text: 'Part of the work is in this repository. The public site does not finish it.' },
-  { status: 'Planned', text: 'This repository does not have it yet.' },
+  { status: 'Planned', text: 'This repository does not have it yet. These statuses describe the code on main. The live site may be an older deployment.' },
 ];
 
 export const sectionBorrow = 'What collab-finder could borrow from career-ops';
@@ -37,7 +39,7 @@ export const borrowFromCareerOps: readonly CompareItem[] = [
     title: 'A check that blocks numbers missing from the CV',
     status: 'Planned',
     text: [
-      'career-ops blocks a number that is not in the CV. This project does not block a number that is missing from the CV.',
+      'career-ops blocks a number that is not in the CV. This project does not block a number that is missing from the CV. The public page creates only a CV outline. A number check belongs before any CV draft or cover letter is copied or downloaded.',
     ],
   },
   {
@@ -63,7 +65,7 @@ export const borrowFromHere: readonly CompareItem[] = [
     status: 'Built',
     text: [
       'The public matcher uses fixed weights. The weights cover the title, covered skills, role tags, the goal, companies you like, a skill-list penalty and a different-specialty penalty.',
-      'Each role goes into one group: fits now, a step toward your goal, or a stretch. The code names are fitsNow, stepTowardGoal and stretch. There is no pivot group, and this project does not use a locked set of eight factors.',
+      'Each role goes into one group: fits now, a step toward your goal, or a stretch. The code names are fitsNow, stepTowardGoal and stretch. There is no pivot group, and this project does not use a locked set of eight factors. The guided start can mark one result as a pivot into a different field.',
     ],
   },
   {
@@ -71,14 +73,14 @@ export const borrowFromHere: readonly CompareItem[] = [
     status: 'Planned',
     text: [
       'A trace should show what each factor added or removed. This project does not write that trace yet.',
-      'The matcher writes short reasons, such as a title match or a region. Those reasons are not a trace of each weight.',
+      'The matcher writes short reasons, such as a title match or a region. Those reasons are not a trace of each weight. The trace will list every added and removed point, including adjustments outside the seven fixed weights, and show the rounding to steps of five.',
     ],
   },
   {
     title: 'Red flags that veto a role',
     status: 'Built in part',
     text: [
-      'Veto rules exist in this repository. A veto rule returns skip for that posting. The public matcher does not call those rules yet.',
+      'Veto rules exist in the Rust desktop code. A veto hides a posting. The public matcher, written in TypeScript, does not use these rules. The public job data also lacks some fields they need, such as sponsorship and scam signals from the full posting.',
     ],
   },
   {
@@ -101,7 +103,7 @@ export const borrowFromHere: readonly CompareItem[] = [
     text: [
       'This public repository ships MCP and WebMCP read tools. The Model Context Protocol (MCP) tool is named match_roles. It is read-only, it matches roles on the machine, and it sends nothing.',
       'The page tools can find roles, show a CV outline and show an apply pack. They do not apply and they do not send. A person must confirm before the page shows an apply step. The public page does not submit.',
-      'Today the private-engine adapters read, rank and prepare. By design they cannot reach submit. Only the apply command with a signed approval can submit. A harness that runs the flow to the end is planned. It is not built.',
+      'The plan is to move shared logic into this public repo and keep private data separate.',
     ],
   },
   {
@@ -109,7 +111,7 @@ export const borrowFromHere: readonly CompareItem[] = [
     status: 'Built in part',
     text: [
       'This public repository ships MCP and WebMCP read tools. The desktop app has an ACP client route. This public repository does not ship A2A or AG-UI.',
-      'The private engine ships MCP, ACP, A2A and AG-UI adapters. A2UI is not in the engine yet. career-ops runs in whichever coding CLI you already use.',
+      'The plan is to move shared logic into this public repo and keep private data separate. career-ops runs in whichever coding CLI you already use.',
     ],
   },
   {
@@ -123,16 +125,15 @@ export const borrowFromHere: readonly CompareItem[] = [
     title: 'Submit only after approval',
     status: 'Built in part',
     text: [
-      'The dry-run stops before Submit. The private engine has a live submit for Ashby forms. It runs only after a signed approval. Harness-driven submit is planned. It is not built.',
       'This repository can check a signed approval and can keep a ledger of application states. The public page does not submit an application. A person confirms on the page before an apply step is shown. That confirm is not a signature yet.',
+      'The plan is to move shared logic into this public repo and keep private data separate.',
     ],
   },
   {
     title: 'Visualizer surfaces',
-    status: 'Built in part',
+    status: 'Planned',
     text: [
-      'Visualizer has A2UI and AG-UI surfaces. A person confirms each action. career-ops also has a terminal dashboard.',
-      'The private engine has an AG-UI adapter. A2UI is not in the engine yet. This public repository does not include those surfaces yet.',
+      'Planned for this site. Visualizer has A2UI and AG-UI surfaces, where a person confirms each action. This public repository does not include them yet.',
     ],
   },
 ];
@@ -154,6 +155,7 @@ export const workParts: readonly WorkPart[] = [
   {
     title: 'Deterministic code, no harness, no model',
     lead: [
+      'These steps describe the private engine. The public site shows a checklist and a link to the posting.',
       'This part uses fixed rules. It does not use a harness, and it does not call an SI model.',
     ],
     steps: [
@@ -174,7 +176,7 @@ export const workParts: readonly WorkPart[] = [
         why: 'The reader gets a short list, not a feed.',
       },
       {
-        text: 'The engine writes one apply pack per role. A pack holds the form answers, a CV and a source for each claim. This step is built.',
+        text: 'The engine writes one apply pack per role. A pack holds the form answers, a CV and a source for each claim. This step is built. The public site shows a checklist and a link to the posting.',
         why: 'Every answer has a source.',
       },
       {
@@ -227,7 +229,8 @@ export const harnessClose: readonly string[] = [
 
 export const sectionSummary = 'Summary';
 
-export const summary: readonly [string, string] = [
+export const summary: readonly [string, string, string] = [
   'career-ops is broader: it covers preparation, follow-ups and fact checks.',
   'The approach differs in three ways: fixed weights you can read, a public match that never calls an SI model, and agent tools that cannot submit.',
+  'Next: show why each role matched, hide roles the visitor cannot take, and help prepare a truthful application.',
 ];
