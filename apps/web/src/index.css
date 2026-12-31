@@ -2,55 +2,289 @@
 @import './tokens.css';
 
 @layer base {
-  :root { color-scheme: light; }
-  html { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); color-scheme: light; scrollbar-gutter: stable; }
-  body { margin: 0; background: var(--color-bg); color: var(--color-text); }
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    min-height: 100dvh;
+  }
+
+  button,
+  a,
+  summary,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
-  @keyframes rise { from { transform: translateY(8px); } to { transform: none; } }
-  @keyframes pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: none; } }
-  .reveal { animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .reveal-late { animation-delay: 120ms; }
-  .pop { display: inline-block; animation: pop 360ms ease-out both; }
-  .role-detail { overflow: hidden; max-height: 0; transition: max-height 180ms ease-out; }
-  .role-detail[data-open='true'] { max-height: 160rem; }
-  .handoff-ring { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent); }
+  @keyframes draw-bearing {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+
+  @keyframes settle-direction {
+    from { transform: translateY(6px); }
+    to { transform: none; }
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+    padding: 20px 32px 64px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    color: var(--color-text);
+    min-height: 44px;
+  }
+
+  .bearing-column {
+    position: relative;
+    padding-left: 20px;
+    margin-top: 20px;
+  }
+
+  .bearing-origin {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+
+  .bearing-line {
+    position: absolute;
+    left: 3px;
+    top: 10px;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--color-accent) 0%,
+      var(--color-accent) 52%,
+      var(--color-hairline) 100%
+    );
+    transform-origin: top;
+    view-transition-name: bearing-line;
+    animation: draw-bearing var(--dur-bearing) var(--ease-out) both;
+  }
+
+  .direction-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: clamp(28px, 4.4vw, 40px);
+    line-height: 1.14;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+    color: var(--color-text);
+    view-transition-name: direction-bearing;
+    animation: settle-direction var(--dur-base) var(--ease-out) both;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  ::view-transition-old(bearing-line),
+  ::view-transition-old(direction-bearing) {
+    animation: none;
+    opacity: 0;
+  }
+
+  ::view-transition-new(bearing-line) {
+    transform-origin: top;
+    animation: draw-bearing var(--dur-bearing) var(--ease-out) both;
+  }
+
+  ::view-transition-new(direction-bearing) {
+    animation: settle-direction var(--dur-base) var(--ease-out) both;
+  }
+
+  .role-detail {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 180ms var(--ease-out);
+  }
+
+  .role-detail[data-open='true'] {
+    max-height: 160rem;
+  }
+
+  .handoff-ring {
+    box-shadow: 0 0 0 2px var(--color-raised), 0 0 0 4px var(--color-accent);
+  }
+
+  .stage-rail {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .stage-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stage-rail > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 340px) {
+    .stage-rail {
+      gap: 8px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .stage-rail {
+      gap: 16px;
+      overflow-x: visible;
+    }
+  }
+
   .chip-rail {
     display: flex;
     flex-wrap: nowrap;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 6px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
     padding-block: 4px;
-    padding-inline: 2px 1.75rem;
-    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent 100%);
+    padding-inline: 2px 28px;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
   }
-  .chip-rail::-webkit-scrollbar { display: none; }
+
+  .chip-rail::-webkit-scrollbar {
+    display: none;
+  }
+
   .chip-rail > * {
     flex: 0 0 auto;
     white-space: nowrap;
     scroll-snap-align: start;
   }
+
   @media (min-width: 1024px) {
     .chip-rail {
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       overflow-x: visible;
       scroll-snap-type: none;
-      padding-inline: 2px;
+      padding-inline: 0;
       -webkit-mask-image: none;
       mask-image: none;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .reveal, .pop { animation: none; }
-    .role-detail { transition: none; }
-    ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+
+  .move-opened {
+    background: var(--color-raised);
+    border: 1px solid var(--color-hairline);
+    border-left: 3px solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
   }
-  form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }
+
+  .move-collapsed {
+    background: transparent;
+    border-bottom: 1px solid var(--color-hairline);
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .move-collapsed:hover {
+    background: color-mix(in oklch, var(--color-accent-soft) 55%, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .shell {
+      padding: 14px 16px 48px;
+    }
+
+    .bearing-column {
+      padding-left: 16px;
+      margin-top: 16px;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .shell {
+      padding: 12px 12px 40px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bearing-line,
+    .direction-heading {
+      animation: none;
+    }
+
+    .role-detail,
+    .move-collapsed {
+      transition: none;
+    }
+
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none;
+    }
+  }
+
+  form:tool-form-active {
+    outline: var(--color-accent) dashed 1px;
+    outline-offset: 4px;
+  }
+
   .sw-refresh {
     position: fixed;
     left: 0;
@@ -65,9 +299,14 @@
     background: var(--color-surface);
     color: var(--color-text);
     border-top: 1px solid var(--color-border);
-    animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: settle-direction var(--dur-base) var(--ease-out) both;
   }
-  .sw-refresh p { margin: 0; font-size: var(--text-sm); }
+
+  .sw-refresh p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
   .sw-refresh button {
     min-height: 44px;
     min-width: 44px;
@@ -75,17 +314,27 @@
     border: 0;
     border-radius: var(--radius-md);
     background: var(--color-accent);
-    color: var(--color-text-on-accent);
+    color: var(--color-raised);
     font: inherit;
     font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
   }
+
   @media (prefers-reduced-motion: reduce) {
-    .sw-refresh { animation: none; }
+    .sw-refresh {
+      animation: none;
+    }
   }
 }
 
 @media (pointer: coarse) {
-  a, button, summary, select, input[type='checkbox'], input[type='radio'] { min-height: 44px; }
+  a,
+  button,
+  summary,
+  select,
+  input[type='checkbox'],
+  input[type='radio'] {
+    min-height: 44px;
+  }
 }

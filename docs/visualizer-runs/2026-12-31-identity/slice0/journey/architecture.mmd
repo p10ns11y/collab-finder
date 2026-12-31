@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph surfaces["User Surfaces"]
+    web["Public Web Matcher"]
+    desktop["Desktop Shell UI"]
+  end
+  subgraph engine["Matching & Reactor Core"]
+    core["Deterministic Core"]
+    tauri["Rust Reactor Backend"]
+  end
+  subgraph data["Local Persistence"]
+    storage["SQLite & Keyring"]
+  end
+  subgraph g_external["External APIs & Feeds"]
+    external["X, xAI & Job Feeds"]
+  end
+  web ==>|"In-browser match"| core
+  desktop ==>|"Tauri IPC"| tauri
+  tauri -->|"SQLite + keyring"| storage
+  tauri -->|"HTTPS / rustls"| external
+  web -->|"Opt-in read-only MCP"| external
+

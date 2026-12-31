@@ -39,12 +39,12 @@ function ApprovalDialog({
       aria-labelledby="approve-pack-title"
       data-testid="approve-dialog"
       onCancel={e => { e.preventDefault(); onCancel(); }}
-      className="fixed inset-0 z-50 m-auto max-h-[85dvh] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-border bg-surface p-0 text-text shadow-lg backdrop:bg-bg/80"
+      className="fixed inset-0 z-50 m-auto max-h-[85dvh] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-hairline bg-raised p-0 text-text shadow-[var(--shadow-raised)] backdrop:bg-surface/80"
     >
       <div className="p-4 sm:p-6">
-        <p className="text-xs uppercase tracking-wider text-text-muted">Your approval</p>
+        <p className="text-xs uppercase tracking-wider text-muted">Your approval</p>
         <h3 id="approve-pack-title" className="mt-2 text-xl font-semibold">Approve this pack?</h3>
-        <p className="mt-2 text-sm text-text-muted">{move.approvalNote}</p>
+        <p className="mt-2 text-sm text-muted">{move.approvalNote}</p>
         <p className="mt-2 text-sm text-text">
           Approving marks this version ready for you. Nothing is submitted, sent, paid or signed.
         </p>
@@ -124,8 +124,8 @@ export function DirectionPack({
   return (
     <div className="mt-4 grid gap-4 border-t border-hairline pt-4" data-testid="direction-pack">
       <div>
-        <h4 className="text-sm font-semibold text-text">Research and limits</h4>
-        <ul className="mt-1 grid gap-1 text-sm text-text-muted">
+        <h4 className="text-xs font-semibold text-muted">Research and limits</h4>
+        <ul className="mt-1 grid gap-1 text-sm text-muted">
           {(unchecked.length > 0 ? unchecked : ['Company facts not checked: no research source connected', 'Finances: Unknown']).map(line => (
             <li key={line}>{line}</li>
           ))}
@@ -134,7 +134,7 @@ export function DirectionPack({
 
       {showFields && (
         <div className="grid gap-4">
-          <p className="text-xs text-text-muted" role="status" aria-live="polite" data-testid="copy-status">
+          <p className="text-xs text-muted" role="status" aria-live="polite" data-testid="copy-status">
             {copiedId ? `Copied ${fields.find(f => f.id === copiedId)?.label ?? 'field'}.` : 'Each field copies on its own as plain text.'}
           </p>
           {fields.map(field => (
@@ -164,8 +164,8 @@ export function DirectionPack({
           ))}
 
           <div>
-            <h4 className="text-sm font-semibold text-text">Honest gaps and decisions left</h4>
-            <ul className="mt-1 grid gap-1 text-sm text-text-muted">
+            <h4 className="text-xs font-semibold text-muted">Honest gaps and decisions left</h4>
+            <ul className="mt-1 grid gap-1 text-sm text-muted">
               {initialPack.gaps.map(gap => <li key={gap}>{gap}</li>)}
             </ul>
           </div>
@@ -175,7 +175,7 @@ export function DirectionPack({
               <Button type="button" data-testid="review-pack" onClick={onReview}>
                 Review and approve pack
               </Button>
-              <span className="text-xs text-text-muted">Nothing is submitted or sent.</span>
+              <span className="text-xs text-muted">Nothing is submitted or sent.</span>
             </div>
           )}
         </div>
@@ -190,7 +190,7 @@ export function DirectionPack({
       />
 
       {showHandoff && (
-        <div className="grid gap-3 rounded-lg border border-border bg-bg p-4" data-testid="handoff-box">
+        <div className="grid gap-3 rounded-md border border-hairline bg-surface p-4" data-testid="handoff-box">
           <p className="text-sm font-semibold text-text">Pack approved (v{version}). Your move:</p>
           <div>
             {move.actionUrl ? (
@@ -199,21 +199,21 @@ export function DirectionPack({
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="handoff-action"
-                className="handoff-ring inline-flex min-h-11 items-center rounded-md bg-accent px-4 py-2 text-sm font-semibold text-text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="handoff-ring inline-flex min-h-11 items-center rounded-md bg-accent px-4 py-2 text-sm font-medium text-raised hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {move.handoffLabel}
               </a>
             ) : (
               <span
                 data-testid="handoff-action"
-                className="handoff-ring inline-flex min-h-11 items-center rounded-md border border-accent bg-surface px-4 py-2 text-sm font-semibold text-text"
+                className="handoff-ring inline-flex min-h-11 items-center rounded-md border border-accent bg-raised px-4 py-2 text-sm font-medium text-text"
               >
                 {move.handoffLabel}
               </span>
             )}
           </div>
-          <p className="text-xs text-text-muted">
-            Editing any pack field above clears approval. Record the move only after you act.
+          <p className="text-xs text-muted">
+            You fill and press Submit on the employer’s site. Nothing is sent for you. Editing any pack field above clears approval.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" data-testid="record-person-word" onClick={() => onMoved('personWord')}>
@@ -227,7 +227,7 @@ export function DirectionPack({
       )}
 
       {showPostMove && (
-        <div className="grid gap-3 rounded-lg border border-border bg-bg p-4" data-testid="track-box">
+        <div className="grid gap-3 rounded-md border border-hairline bg-surface p-4" data-testid="track-box">
           {stateKey === 'moved' && (
             <>
               <p className="text-sm font-semibold text-text">Move recorded. Did you receive a confirmation?</p>

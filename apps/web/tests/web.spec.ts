@@ -648,7 +648,7 @@ test('second visit: /privacy and /privacy.html load through the installed worker
   await context.setOffline(false);
 });
 
-test('reveal: one question first, then direction moves, optional trace, and no request carries the description @firefox', async ({ page }) => {
+test('reveal: one question first, then direction moves, and no request carries the description @firefox', async ({ page }) => {
   const requests: Request[] = [];
   page.on('request', r => requests.push(r));
   await page.goto('/');
@@ -661,8 +661,7 @@ test('reveal: one question first, then direction moves, optional trace, and no r
   await expect(page.getByTestId('best-roles').locator('[data-posting-id]')).toHaveCount(6);
   await page.getByTestId('role-open').first().click();
   await expect(page.getByTestId('next-step')).toBeVisible();
-  await page.locator('[data-testid="trace-details"] summary').click();
-  await expect(page.getByTestId('score-trace')).toBeVisible();
+  await expect(page.getByTestId('trace-details')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('show-more')).toBeVisible();
   await page.getByTestId('show-more').click();
@@ -696,7 +695,7 @@ test('reveal respects reduced motion: no animation on revealed parts', async ({ 
   await expect(page.getByTestId('direction-sentence')).toBeVisible();
   expect(await page.getByTestId('direction-sentence').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  expect(await page.getByTestId('direction-sentence').evaluate(e => getComputedStyle(e).animationName)).toBe('rise');
+  expect(await page.getByTestId('direction-sentence').evaluate(e => getComputedStyle(e).animationName)).toBe('settle-direction');
 });
 
 test.describe('mobile reveal', () => {

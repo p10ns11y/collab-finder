@@ -321,7 +321,7 @@ export function checkOutputContents(distDir: string): void {
     const rel = relative(distDir, path).split(sep).join('/');
     if (rel.endsWith('.map') || rel === 'pool-scan.json' || rel === 'vercel.json') throw new Error('unexpected output file');
     if (rel.startsWith('assets/')) {
-      if (!(rel.endsWith('.js') || rel.endsWith('.css'))) throw new Error('unexpected output file');
+      if (!(rel.endsWith('.js') || rel.endsWith('.css') || rel.endsWith('.woff2'))) throw new Error('unexpected output file');
       continue;
     }
     if (!allowed.has(rel)) throw new Error('unexpected output file');

@@ -1,10 +1,11 @@
 :root { color-scheme: light; }
-html { background: #f3ede4; color: #1f1b16; color-scheme: light; }
-body { margin: 0; background: #f3ede4; color: #1f1b16; font: 16px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+html { background: #F8FAFC; color: #141B24; color-scheme: light; }
+body { margin: 0; background: #F8FAFC; color: #141B24; font: 16px/1.55 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 760px; margin: 0 auto; padding: 2rem 1rem 4rem; }
 h1 { font-size: 1.75rem; margin: 0 0 .5rem; }
 h2 { font-size: 1.125rem; margin: 2rem 0 .5rem; }
-p, li { color: #1f1b16; }
-.muted { color: #4d463d; font-size: .875rem; }
-a { color: #0f5c50; display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
-a:focus-visible { outline: 2px solid #0f5c50; outline-offset: 2px; }
+p, li { color: #141B24; }
+.muted { color: #4F5D6E; font-size: .875rem; font-variant-numeric: tabular-nums; }
+a { color: #1D56B5; display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: #164494; }
+a:focus-visible { outline: 2px solid #1D56B5; outline-offset: 2px; }

@@ -103,7 +103,7 @@ export default function ComparePage() {
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16" data-testid="compare-page">
       <header className="mb-6">
-        <p className="text-sm font-semibold tracking-tight text-text-muted">
+        <p className="text-sm font-semibold tracking-tight text-muted">
           <a className={`inline-flex min-h-11 items-center ${LINK_CLASS}`} href="/">kanithanj.ai</a>
         </p>
       </header>
@@ -164,9 +164,9 @@ export default function ComparePage() {
                 {part.steps.map((step, index) => (
                   <li key={step.text}>
                     <Card>
-                      <p className="text-sm font-semibold text-text-muted">{index + 1}</p>
+                      <p className="text-sm font-semibold text-muted">{index + 1}</p>
                       <p className="mt-2 text-base">{step.text}</p>
-                      <p className="mt-2 text-sm text-text-muted">Why: {step.why}</p>
+                      <p className="mt-2 text-sm text-muted">Why: {step.why}</p>
                     </Card>
                   </li>
                 ))}
@@ -191,7 +191,7 @@ export default function ComparePage() {
           </div>
         </section>
       </main>
-      <footer className="mt-12 border-t border-border pt-4 text-xs text-text-muted">
+      <footer className="mt-12 border-t border-hairline pt-4 text-xs text-muted">
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <a className={`inline-flex min-h-11 items-center ${LINK_CLASS}`} href="/">Back to kanithanj.ai</a>
           <a className={`inline-flex min-h-11 items-center ${LINK_CLASS}`} href="/privacy">Privacy and terms</a>

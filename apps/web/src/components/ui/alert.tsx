@@ -5,10 +5,11 @@ import { cn } from '../../lib/utils.ts';
 const alertVariants = cva('rounded-md border p-4 text-sm', {
   variants: {
     tone: {
-      info: 'border-external-stroke bg-external-fill text-external-text',
-      warn: 'border-warn-stroke bg-warn-fill text-warn-text',
-      trap: 'border-trap-stroke bg-trap-fill text-trap-text',
-      broken: 'border-broken-stroke bg-broken-fill text-broken-text',
+      info: 'border-dashed border-border bg-raised text-muted',
+      warn: 'border-flag/30 bg-flag-bg text-flag',
+      stale: 'border-stale/25 bg-stale-bg text-stale',
+      trap: 'border-flag bg-flag-bg text-flag',
+      broken: 'border-flag bg-flag-bg text-flag',
     },
   },
   defaultVariants: { tone: 'info' },

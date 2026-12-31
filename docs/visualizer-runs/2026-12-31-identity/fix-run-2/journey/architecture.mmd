@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph surfaces["Client Surfaces"]
+    desktop_ui["Desktop UI"]
+    web_app["Public Web App"]
+  end
+  subgraph logic["Core & IPC Runtime"]
+    core_matcher["Matching Core"]
+    tauri_backend["Tauri Rust Backend"]
+  end
+  subgraph storage["Local Persistence"]
+    local_store["SQLite & Keyring"]
+  end
+  subgraph external["External Providers"]
+    external_apis["X API & xAI"]
+  end
+  desktop_ui ==>|"Tauri IPC"| tauri_backend
+  web_app ==>|"Local Match"| core_matcher
+  tauri_backend -->|"SQLite & Keyring"| local_store
+  tauri_backend -->|"HTTPS / Rustls"| external_apis
+

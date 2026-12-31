@@ -9,10 +9,13 @@
     "build:deploy": "node scripts/deploy-build.ts",
     "preview": "vite preview --port 4173 --strictPort",
     "test:e2e": "playwright test",
+    "check:copy": "node --test check/copy.test.ts",
     "liturgy": "bash ../../scripts/liturgy-guard.sh",
     "harness": "node --experimental-strip-types --disable-warning=ExperimentalWarning harness/si-mcp.ts"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "^6.0.3",
+    "@fontsource/ibm-plex-sans": "^6.0.2",
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/react": "0.1.0-beta.13",
     "@w3c/webmcp-polyfill": "0.2.0",

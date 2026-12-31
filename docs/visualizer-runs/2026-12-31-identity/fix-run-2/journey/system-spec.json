@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "id": "collab-finder-architecture",
+  "title": "Collab Finder Workspace Architecture",
+  "type": "architecture",
+  "preset": "editorial",
+  "groups": [
+    {
+      "id": "surfaces",
+      "label": "Client Surfaces",
+      "role": "frontend"
+    },
+    {
+      "id": "logic",
+      "label": "Core & IPC Runtime",
+      "role": "backend"
+    },
+    {
+      "id": "storage",
+      "label": "Local Persistence",
+      "role": "database"
+    },
+    {
+      "id": "external",
+      "label": "External Providers",
+      "role": "external"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "desktop-ui",
+      "label": "Desktop UI",
+      "sublabel": "apps/desktop/src/App.tsx",
+      "role": "frontend",
+      "group": "surfaces",
+      "summary": "React 19 and XState Tauri desktop shell for discovering, evaluating, and preparing opportunities",
+      "cite": {
+        "path": "apps/desktop/src/App.tsx"
+      },
+      "rank": 0
+    },
+    {
+      "id": "web-app",
+      "label": "Public Web App",
+      "sublabel": "apps/web/index.html",
+      "role": "frontend",
+      "group": "surfaces",
+      "summary": "Browser-only kanithanj.ai interface with XState flow machines and read-only MCP/WebMCP connectors",
+      "cite": {
+        "path": "apps/web/index.html"
+      },
+      "rank": 0
+    },
+    {
+      "id": "core-matcher",
+      "label": "Matching Core",
+      "sublabel": "packages/core/package.json",
+      "role": "backend",
+      "group": "logic",
+      "summary": "Deterministic, browser-safe TypeScript matching engine with zero network or model calls",
+      "cite": {
+        "path": "packages/core/package.json"
+      },
+      "rank": 1
+    },
+    {
+      "id": "tauri-backend",
+      "label": "Tauri Rust Backend",
+      "sublabel": "src-tauri/src/lib.rs",
+      "role": "backend",
+      "group": "logic",
+      "summary": "Rust IPC command layer running finder reactor, firm durability, Platsbanken, and operator packs",
+      "cite": {
+        "path": "src-tauri/src/lib.rs"
+      },
+      "rank": 1
+    },
+    {
+      "id": "local-store",
+      "label": "SQLite & Keyring",
+      "sublabel": "src-tauri/src/db.rs",
+      "role": "database",
+      "group": "storage",
+      "summary": "Local rusqlite persistence, CV data packets, and OS keyring credential storage",
+      "cite": {
+        "path": "src-tauri/src/db.rs"
+      },
+      "rank": 2
+    },
+    {
+      "id": "external-apis",
+      "label": "X API & xAI",
+      "sublabel": "src-tauri/src/xai.rs",
+      "role": "external",
+      "group": "external",
+      "summary": "Outbound HTTPS calls over rustls for X search, Platsbanken feeds, and xAI evaluation/prep",
+      "cite": {
+        "path": "src-tauri/src/xai.rs"
+      },
+      "rank": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "desktop-ui",
+      "to": "tauri-backend",
+      "label": "Tauri IPC",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "web-app",
+      "to": "core-matcher",
+      "label": "Local Match",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "tauri-backend",
+      "to": "local-store",
+      "label": "SQLite & Keyring",
+      "kind": "normal"
+    },
+    {
+      "id": "e4",
+      "from": "tauri-backend",
+      "to": "external-apis",
+      "label": "HTTPS / Rustls",
+      "kind": "normal"
+    }
+  ],
+  "citations": [
+    {
+      "id": "c1",
+      "path": "package.json"
+    },
+    {
+      "id": "c2",
+      "path": "apps/desktop/src/App.tsx"
+    },
+    {
+      "id": "c3",
+      "path": "apps/web/index.html"
+    },
+    {
+      "id": "c4",
+      "path": "packages/core/package.json"
+    },
+    {
+      "id": "c5",
+      "path": "src-tauri/src/lib.rs"
+    },
+    {
+      "id": "c6",
+      "path": "src-tauri/src/db.rs"
+    },
+    {
+      "id": "c7",
+      "path": "src-tauri/src/xai.rs"
+    },
+    {
+      "id": "c8",
+      "path": "src-tauri/src/finder_reactor.rs"
+    }
+  ]
+}

@@ -192,6 +192,8 @@ test('an unexpected output file fails', () => {
   writeFileSync(join(dir, 'sw.js'), 'sw');
   writeFileSync(join(dir, 'pool.json'), JSON.stringify({ version: 'v0', checkedRange: { from: 'a', to: 'b' }, rows: [] }));
   writeFileSync(join(dir, 'assets/index.js'), 'x');
+  writeFileSync(join(dir, 'assets/font.woff2'), 'w');
+  checkOutputContents(dir);
   writeFileSync(join(dir, 'notes.txt'), 'nope');
   assert.throws(() => checkOutputContents(dir));
 });

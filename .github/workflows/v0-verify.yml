@@ -80,6 +80,9 @@ jobs:
       - run: pnpm --filter @kanithanj/web build
       - name: Client leak check (standing answers)
         run: node scripts/ci-client-leak.mjs apps/web/dist
+      - name: Seed copy check (source)
+        working-directory: apps/web
+        run: node --test check/copy.test.ts
       - run: node --test check/*.test.ts
         working-directory: apps/web
       - run: npx playwright install --with-deps chromium firefox

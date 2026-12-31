@@ -33,11 +33,11 @@ export function DirectionTracking({
   };
 
   return (
-    <section aria-label="Local tracking" data-testid="tracking-section" className="rounded-lg border border-border bg-surface p-4">
+    <section aria-label="Local tracking" data-testid="tracking-section" className="rounded-md border border-hairline bg-raised p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold text-text">Local tracking</h3>
-          <p className="mt-1 text-xs text-text-muted">
+          <p className="mt-1 text-xs text-muted">
             {optedIn
               ? 'Saved in this browser only. No account and no server.'
               : 'Nothing is saved in this browser until you opt in.'}
@@ -53,7 +53,7 @@ export function DirectionTracking({
       {optedIn && (
         <div className="mt-3 grid gap-3 border-t border-hairline pt-3">
           {records.length === 0 ? (
-            <p className="text-sm text-text-muted">No recorded moves yet. Moves you record appear here.</p>
+            <p className="text-sm text-muted">No recorded moves yet. Moves you record appear here.</p>
           ) : (
             <ul className="grid gap-2" data-testid="tracked-list">
               {records.map(rec => (
@@ -61,7 +61,7 @@ export function DirectionTracking({
                   <span className="font-semibold text-text">
                     {rec.title} · {KIND_LABEL[rec.kind]}
                   </span>
-                  <span className="text-xs text-text-muted">
+                  <span className="text-xs text-muted">
                     {rec.outcome}{rec.feedback ? ` · ${rec.feedback}` : ''}
                   </span>
                 </li>
@@ -88,11 +88,11 @@ export function DirectionTracking({
           </div>
 
           {exported && (
-            <details className="rounded-md border border-border px-3 py-2" data-testid="tracking-json-preview">
+            <details className="rounded-md border border-hairline bg-surface px-3 py-2" data-testid="tracking-json-preview">
               <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-text">
                 Exported JSON
               </summary>
-              <pre className="mt-2 max-h-48 overflow-auto text-xs text-text-muted">{exported}</pre>
+              <pre className="mt-2 max-h-48 overflow-auto text-xs text-muted">{exported}</pre>
             </details>
           )}
         </div>

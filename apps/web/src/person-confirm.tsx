@@ -29,13 +29,13 @@ export function PersonConfirm({ title, body, onConfirm, onCancel }: { title: str
   }, []);
   return (
     <dialog ref={ref} aria-labelledby="person-confirm-title" data-testid="person-confirm"
-      className="fixed inset-0 z-50 m-auto h-fit w-[min(32rem,calc(100%-2rem))] rounded-lg border border-border bg-surface p-0 text-text shadow-lg backdrop:bg-bg/80 backdrop:backdrop-blur-sm">
+      className="fixed inset-0 z-50 m-auto h-fit w-[min(32rem,calc(100%-2rem))] rounded-lg border border-hairline bg-raised p-0 text-text shadow-[var(--shadow-raised)] backdrop:bg-surface/80 backdrop:backdrop-blur-sm">
       <div className="p-6">
-        <p className="text-xs uppercase tracking-wider text-text-muted">Your call</p>
+        <p className="text-xs uppercase tracking-wider text-muted">Your call</p>
         <h2 id="person-confirm-title" className="mt-2 text-xl font-semibold tracking-tight text-balance">{title}</h2>
-        <p className="mt-3 text-sm leading-6 text-text-muted text-pretty">{body}</p>
+        <p className="mt-3 text-sm leading-6 text-muted text-pretty">{body}</p>
       </div>
-      <div className="flex justify-end gap-2 border-t border-border px-6 py-4">
+      <div className="flex justify-end gap-2 border-t border-hairline px-6 py-4">
         <Button type="button" variant="outline" autoFocus onClick={onCancel}>Cancel</Button>
         <Button type="button" onClick={onConfirm}>Confirm</Button>
       </div>
@@ -43,8 +43,8 @@ export function PersonConfirm({ title, body, onConfirm, onCancel }: { title: str
   );
 }
 
-const eyebrow = 'text-xs uppercase tracking-wider text-text-muted';
-const label = 'text-xs uppercase tracking-wider text-text-muted';
+const eyebrow = 'text-xs uppercase tracking-wider text-muted';
+const label = 'text-xs uppercase tracking-wider text-muted';
 
 function OutlinePanel({ outline }: { outline: CvOutline }) {
   return (
@@ -52,11 +52,11 @@ function OutlinePanel({ outline }: { outline: CvOutline }) {
       <div>
         <p className={eyebrow}>CV outline</p>
         <h2 className="mt-3 text-xl font-semibold tracking-tight text-balance">{outline.title}<span className="sr-only"> at {outline.company}</span></h2>
-        <p className="mt-1 text-sm text-text-muted" aria-hidden="true">{outline.company}</p>
+        <p className="mt-1 text-sm text-muted" aria-hidden="true">{outline.company}</p>
       </div>
       <section aria-label="Lead your CV with">
         <h3 className={label}>Lead with</h3>
-        <p className="mt-4 border-y border-border py-3 text-base" data-testid="lead-line">{outline.lead}</p>
+        <p className="mt-4 border-y border-hairline py-3 text-base" data-testid="lead-line">{outline.lead}</p>
       </section>
     </Card>
   );
@@ -76,29 +76,29 @@ function PackPanel({ pack, outline, phase }: { pack: ApplyPack; outline: CvOutli
   useEffect(() => { if (phase === 'confirmed') heading.current?.focus({ preventScroll: true }); }, [phase]);
   return (
     <Card className="p-0" data-testid="apply-pack" data-phase={phase}>
-      <header className="flex flex-wrap items-end justify-between gap-6 border-b border-border p-6 md:p-10">
+      <header className="flex flex-wrap items-end justify-between gap-6 border-b border-hairline p-6 md:p-10">
         <div className="min-w-0">
           <p className={eyebrow}>Apply pack</p>
           <h2 ref={heading} tabIndex={-1} className="mt-3 text-3xl font-semibold tracking-tight text-balance outline-none">{pack.title}<span className="sr-only"> at {pack.company}</span></h2>
-          <p className="mt-2 text-sm text-text-muted" aria-hidden="true">{where}</p>
-          {phase !== 'ready' && <p className={phase === 'confirmed' ? 'mt-4 text-sm font-semibold text-ok-text' : 'mt-4 text-sm text-text-muted'} data-testid={phase} role="status">{PHASE_LINE[phase]}</p>}
+          <p className="mt-2 text-sm text-muted" aria-hidden="true">{where}</p>
+          {phase !== 'ready' && <p className={phase === 'confirmed' ? 'mt-4 text-sm font-semibold text-success' : 'mt-4 text-sm text-muted'} data-testid={phase} role="status">{PHASE_LINE[phase]}</p>}
         </div>
-        <a className="inline-flex h-11 items-center rounded-md bg-accent px-5 text-sm font-semibold text-text-on-accent hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        <a className="inline-flex h-11 items-center rounded-md bg-accent px-5 text-sm font-medium text-raised hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           href={pack.url} target="_blank" rel="noopener noreferrer">Open posting ↗<span className="sr-only"> for {pack.title} at {pack.company} (opens in a new tab)</span></a>
       </header>
       <div className="grid gap-10 p-6 md:grid-cols-3 md:p-10">
         <section>
           <h3 className={label}>Facts</h3>
-          <dl className="mt-4 grid gap-4 text-sm">{facts.map(([k, v]) => <div key={k}><dt className="text-xs text-text-muted">{k}</dt><dd className="mt-1 capitalize">{v}</dd></div>)}</dl>
+          <dl className="mt-4 grid gap-4 text-sm">{facts.map(([k, v]) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="mt-1 capitalize">{v}</dd></div>)}</dl>
         </section>
         <section>
           <h3 className={label}>{lead ? 'Lead with' : 'Why it fits'}</h3>
-          {lead ? <p className="mt-4 border-y border-border py-3 text-sm">{lead}</p>
-            : <ul className="mt-4 divide-y divide-border border-y border-border text-sm">{pack.reasons.map(r => <li key={r} className="py-3">{r}</li>)}</ul>}
+          {lead ? <p className="mt-4 border-y border-hairline py-3 text-sm">{lead}</p>
+            : <ul className="mt-4 divide-y divide-hairline border-y border-hairline text-sm">{pack.reasons.map(r => <li key={r} className="py-3">{r}</li>)}</ul>}
         </section>
         <section>
           <h3 className={label}>Before you apply</h3>
-          <ol className="mt-4 grid list-decimal gap-2 pl-5 text-sm text-text-muted">{pack.checklist.map(item => <li key={item}>{item}</li>)}</ol>
+          <ol className="mt-4 grid list-decimal gap-2 pl-5 text-sm text-muted">{pack.checklist.map(item => <li key={item}>{item}</li>)}</ol>
         </section>
       </div>
     </Card>

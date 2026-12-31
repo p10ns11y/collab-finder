@@ -7,7 +7,7 @@ import { createActor } from 'xstate';
 import { parsePool, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
 import { UNCHECKED_POINTING } from '../src/connector-registry.ts';
 import { createConnectorRegistry, type Connector } from '../src/connectors.ts';
-import { buildDirection, buildDirectionPack, isLikelyStale, postedLabel } from '../src/direction-data.ts';
+import { buildDirection, buildDirectionPack, formatDateShort, formatPoolStaleWarning, isLikelyStale, parsePastedMove, postedLabel } from '../src/direction-data.ts';
 import { DESTINATION_KINDS, directionMachine, stateKeyOf, type DestinationKind } from '../src/direction-machine.ts';
 import { BUNDLED_CATALOG, createFixtureCatalogConnector } from '../tests/fixtures/direction-catalog.fixture.ts';
 import {
@@ -36,12 +36,11 @@ const walk = (dir: string, out: string[] = []): string[] => {
 test('KD-26: dark tokens exist in source tokens.json and never ship in dist CSS, HTML or scripts', () => {
   const tokens = JSON.parse(readFileSync(here('../src/tokens.json'), 'utf8')) as { dark?: Record<string, string> };
   assert.deepEqual(tokens.dark, {
-    bg: '#141210',
-    surface: '#1d1a17',
-    border: '#6f675c',
-    text: '#f1ebe2',
-    textMuted: '#b9b0a4',
-    accent: '#7fd1bf',
+    surface: 'oklch(0.175 0.014 252)',
+    raised: 'oklch(0.220 0.016 252)',
+    text: 'oklch(0.955 0.006 248)',
+    muted: 'oklch(0.740 0.018 250)',
+    accent: 'oklch(0.720 0.135 256)',
   });
   const dist = here('../dist');
   assert.ok(existsSync(dist), 'dist must exist');
@@ -51,6 +50,19 @@ test('KD-26: dark tokens exist in source tokens.json and never ship in dist CSS,
     /prefers-color-scheme\s*:\s*dark/i,
     /color-scheme\s*:\s*dark/i,
     /light-dark\s*\(/i,
+    /--dark-/i,
+    /oklch\(\s*0\.175\b/i,
+    /oklch\(\s*0\.220?\b/i,
+    /#10151c/i,
+    /#18202a/i,
+    /#eef2f7/i,
+    /#9eabb9/i,
+    /#6da2f8/i,
+    /#f3ede4/i,
+    /#0f5c50/i,
+    /#fff9f0/i,
+    /#eae2d4/i,
+    /#c6e3e6/i,
     /#141210/i,
     /#1d1a17/i,
     /#f1ebe2/i,
@@ -62,7 +74,7 @@ test('KD-26: dark tokens exist in source tokens.json and never ship in dist CSS,
   for (const file of shipped) {
     const body = readFileSync(file, 'utf8');
     for (const pattern of forbidden) {
-      assert.doesNotMatch(body, pattern, `${file} leaked dark style ${pattern}`);
+      assert.doesNotMatch(body, pattern, `${file} leaked dark or old theme style ${pattern}`);
     }
   }
   assert.match(readFileSync(join(dist, 'index.html'), 'utf8'), /name="color-scheme"\s+content="light"/);
@@ -485,10 +497,66 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
     now: new Date('2026-12-31T00:00:00Z'),
   });
   assert.ok(staleBuilt.poolStaleWarning && staleBuilt.poolStaleWarning.includes('Stale data'));
+  assert.ok(staleBuilt.poolStaleWarning.includes('Check each one is still open before you act.'));
+  assert.equal(staleBuilt.poolStaleWarning.includes('before you apply'), false);
+  const rangedWarning = formatPoolStaleWarning(
+    { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
+    [
+      { id: 'x1', postedAt: '2026-08-18' },
+      { id: 'x3', postedAt: '2026-09-05' },
+      { id: 'x2', postedAt: '2026-11-18' },
+    ],
+    new Date('2026-12-31T20:00:00Z'),
+  );
+  assert.equal(
+    rangedWarning,
+    'Stale data: last checked 19 Nov 2026 (42 days ago). Postings dated 18 Aug 2026 to 18 Nov 2026. Check each one is still open before you act.',
+  );
+  const singleDateWarning = formatPoolStaleWarning(
+    { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
+    [{ id: 'x1', postedAt: '2026-11-18' }],
+    new Date('2026-12-31T20:00:00Z'),
+  );
+  assert.equal(
+    singleDateWarning,
+    'Stale data: last checked 19 Nov 2026 (42 days ago). Posting dated 18 Nov 2026. Check each one is still open before you act.',
+  );
+  const noDateWarning = formatPoolStaleWarning(
+    { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
+    [{ id: 'skill:1', postedAt: null }],
+    new Date('2026-12-31T20:00:00Z'),
+  );
+  assert.equal(
+    noDateWarning,
+    'Stale data: last checked 19 Nov 2026 (42 days ago). Check each one is still open before you act.',
+  );
+  assert.equal(formatDateShort('2026-11-19T19:42:26Z'), '19 Nov 2026');
+  assert.equal(formatDateShort('2026-11-16'), '16 Nov 2026');
+  assert.equal(postedLabel('2026-11-14'), 'Posted: 14 Nov 2026');
   assert.ok(STALE_DAYS > 0);
   for (const move of staleBuilt.activeMoves.filter(m => m.source === 'browser-derived')) {
     assert.equal(move.checkedAt, staleDate);
   }
+
+  const firstListing = staleBuilt.activeMoves.find(m => m.kind === 'listing');
+  assert.ok(firstListing && firstListing.fitPoints.length > 0);
+  assert.equal(firstListing.fitPoints.some(p => p.includes('Review your CV emphasis')), false);
+
+  const pastedNoOverlap = parsePastedMove('https://example.com/opportunity', 'listing', staleDate);
+  assert.ok(pastedNoOverlap);
+  const withPasted = buildDirection({
+    description: 'Senior backend engineer, Go and Postgres, distributed systems',
+    pool: freshPool,
+    aboutMe: EMPTY_ABOUT_ME,
+    trackedMoves: [],
+    keptIds: new Set(),
+    droppedIds: new Set(),
+    pastedMoves: [pastedNoOverlap],
+    now: new Date('2026-12-31T00:00:00Z'),
+  });
+  const pastedMove = withPasted.activeMoves.find(m => m.id === pastedNoOverlap.id);
+  assert.ok(pastedMove);
+  assert.deepEqual(pastedMove.fitPoints, []);
 
   const noMatch = buildDirection({
     description: 'Registered nurse with 8 years in intensive care',
@@ -503,4 +571,7 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
   assert.equal(noMatch.marketUsable, false);
   assert.ok(noMatch.alternatives.some(m => m.kind === 'skill'));
   assert.ok(noMatch.alternatives.some(m => m.kind === 'study'));
+  for (const alt of noMatch.alternatives) {
+    assert.deepEqual(alt.fitPoints, []);
+  }
 });

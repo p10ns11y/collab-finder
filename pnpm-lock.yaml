@@ -90,6 +90,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource-variable/newsreader':
+        specifier: ^6.0.3
+        version: 6.0.3
+      '@fontsource/ibm-plex-sans':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@ui-sdk/core':
         specifier: 0.1.0-beta.13
         version: 0.1.0-beta.13
@@ -925,6 +931,12 @@ packages:
 
   '@fontsource-variable/dm-sans@5.2.8':
     resolution: {integrity: sha512-AxkvMTvNWgfrmlyjiV05vlHYJa+nRQCf1EfvIrQAPBpFJW0O9VTz7oAFr9S3lvbWdmnFoBk7yFqQL86u64nl2g==}
+
+  '@fontsource-variable/newsreader@6.0.3':
+    resolution: {integrity: sha512-Fnlorab32O2xWW3mfOSOHkgKdWSNQiXZmtFu6gSnStET/n8AdLNe0VV7SJOj84xpqExI7WJj33VZlrgkv3IO9A==}
+
+  '@fontsource/ibm-plex-sans@6.0.2':
+    resolution: {integrity: sha512-7s9OscetDjRxhxnKYTVwxU0tWCOy0vIY+NJITU1eKiPfGSNL/LXChlNDi4woQwtAVj8JH7Rl8B1ZAAWP96csNA==}
 
   '@inquirer/ansi@2.0.8':
     resolution: {integrity: sha512-WpQM+Ti6Z40EFwwt+uL2p4UabT+W179zHp6HhLVOzfbwnVn05IPO/eXIZXGNqcT1jbQ15SujNLzQ39k4QPPxBQ==}
@@ -2975,6 +2987,10 @@ snapshots:
     optional: true
 
   '@fontsource-variable/dm-sans@5.2.8': {}
+
+  '@fontsource-variable/newsreader@6.0.3': {}
+
+  '@fontsource/ibm-plex-sans@6.0.2': {}
 
   '@inquirer/ansi@2.0.8': {}
 

@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { cn } from '../../lib/utils.ts';
 
-const control = 'w-full rounded-md border border-border bg-bg px-3 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-accent';
+const control = 'w-full rounded-md border border-border bg-raised px-3 text-base text-text placeholder:text-muted focus-visible:outline-2 focus-visible:outline-focus';
 
 export function Label({ className, ...props }: ComponentProps<'label'>) {
   return <label className={cn('text-sm font-semibold text-text', className)} {...props} />;

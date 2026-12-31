@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "jf-3-myc1f0oo",
+  "projectId": "0d0d89ad-043f-45e2-8e16-880378ca8340",
+  "source": {
+    "kind": "folder",
+    "name": "direct",
+    "folderKind": "codebase",
+    "previewScript": "dev",
+    "previewCommand": "pnpm run dev"
+  },
+  "title": "Collab Finder",
+  "prompt": "Existing project: direct",
+  "goalSummary": "A Tauri desktop app and browser-only public web app (kanithanj.ai) that match software and AI engineering opportunities using a shared deterministic matching core. The Rust desktop backend adds local SQLite storage, keyring credentials, X/Platsbanken/firm feeds, xAI evaluation, and apply-pack preparation.",
+  "stack": null,
+  "stage": "building",
+  "revision": 1,
+  "siHarness": "Antigravity",
+  "siTurns": 3,
+  "activeCandidateId": "",
+  "designSkillsUsed": [],
+  "verification": null,
+  "choices": [
+    {
+      "id": "choice-1",
+      "prompt": "Which part of the workspace should we focus on first?",
+      "resolvedChoice": null
+    }
+  ],
+  "sandboxRoot": "folder/direct",
+  "liveUrl": "http://127.0.0.1:5173",
+  "error": null
+}

@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-12-31T21:44:34.463Z",
+  "colorScheme": "light",
+  "description": "Senior backend engineer, Go and Postgres, distributed systems",
+  "totalRequests": 60,
+  "externalRequests": [],
+  "externalFontRequests": [],
+  "localFontRequests": [
+    "/assets/ibm-plex-sans-latin-400-normal-BXI2GxUT.woff2",
+    "/assets/ibm-plex-sans-latin-500-normal-CqSf2W0-.woff2",
+    "/assets/ibm-plex-sans-latin-600-normal-BzqTYLuK.woff2",
+    "/assets/newsreader-latin-opsz-normal-D38HFczc.woff2"
+  ],
+  "noOverlapProbe": {
+    "fitPointsCount": 0,
+    "fitEmptyText": "No overlap data for this move.",
+    "nextStepText": "Review your study plan. Any enrolment, payment or sign-up needs your own decision."
+  },
+  "captures": [
+    {
+      "file": "1280x800-light-opened.png",
+      "state": "opened-move",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 242201,
+      "scrollYBeforeOpen": 0,
+      "scrollYAfterOpen": 0,
+      "scrollDeltaOnOpen": 0,
+      "stageRailCount": 6,
+      "stageRailRows": 1,
+      "stageRailOverflowX": "visible",
+      "stageRailScrollWidth": 696,
+      "stageRailClientWidth": 696,
+      "chipRows": 1,
+      "minControlHeight": 44,
+      "scrollY": 0,
+      "overflow": -15,
+      "staleBannerText": "Stale data: last checked 2026-11-19 (42 days ago). Postings dated 2026-08-18 to 2026-11-18. Confirm each is still open before you submit.",
+      "resultsFreshnessCount": 0,
+      "fitPoints": [
+        "Title matches what you do: distributed systems"
+      ],
+      "fitEmptyText": null,
+      "nextStepText": "Review your CV emphasis and answers. You submit on the employer’s form.",
+      "nextStepDeltaYFromPreparePack": 2
+    },
+    {
+      "file": "390x844-light-opened.png",
+      "state": "opened-move",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "bytes": 225419,
+      "scrollYBeforeOpen": 0,
+      "scrollYAfterOpen": 0,
+      "scrollDeltaOnOpen": 0,
+      "stageRailCount": 6,
+      "stageRailRows": 1,
+      "stageRailOverflowX": "auto",
+      "stageRailScrollWidth": 343,
+      "stageRailClientWidth": 343,
+      "chipRows": 1,
+      "minControlHeight": 44,
+      "scrollY": 0,
+      "overflow": -15,
+      "staleBannerText": "Stale data: last checked 2026-11-19 (42 days ago). Postings dated 2026-08-18 to 2026-11-18. Confirm each is still open before you submit.",
+      "resultsFreshnessCount": 0,
+      "fitPoints": [
+        "Title matches what you do: distributed systems"
+      ],
+      "fitEmptyText": null,
+      "nextStepText": "Review your CV emphasis and answers. You submit on the employer’s form.",
+      "nextStepDeltaYFromPreparePack": 54
+    },
+    {
+      "file": "320x700-light-opened.png",
+      "state": "opened-move",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      },
+      "bytes": 229903,
+      "scrollYBeforeOpen": 0,
+      "scrollYAfterOpen": 0,
+      "scrollDeltaOnOpen": 0,
+      "stageRailCount": 6,
+      "stageRailRows": 1,
+      "stageRailOverflowX": "auto",
+      "stageRailScrollWidth": 310,
+      "stageRailClientWidth": 281,
+      "chipRows": 1,
+      "minControlHeight": 44,
+      "scrollY": 0,
+      "overflow": -15,
+      "staleBannerText": "Stale data: last checked 2026-11-19 (42 days ago). Postings dated 2026-08-18 to 2026-11-18. Confirm each is still open before you submit.",
+      "resultsFreshnessCount": 0,
+      "fitPoints": [
+        "Title matches what you do: distributed systems"
+      ],
+      "fitEmptyText": null,
+      "nextStepText": "Review your CV emphasis and answers. You submit on the employer’s form.",
+      "nextStepDeltaYFromPreparePack": 108
+    },
+    {
+      "file": "320x700-light-direction.png",
+      "state": "direction",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      },
+      "bytes": 199081,
+      "stageRailCount": 6,
+      "stageRailRows": 1,
+      "stageRailOverflowX": "auto",
+      "stageRailScrollWidth": 310,
+      "stageRailClientWidth": 281,
+      "chipRows": 1,
+      "minControlHeight": 44,
+      "scrollY": 0,
+      "overflow": -15,
+      "staleBannerText": "Stale data: last checked 2026-11-19 (42 days ago). Postings dated 2026-08-18 to 2026-11-18. Confirm each is still open before you submit.",
+      "resultsFreshnessCount": 0,
+      "fitPoints": [],
+      "fitEmptyText": null,
+      "nextStepText": null,
+      "nextStepDeltaYFromPreparePack": null
+    }
+  ]
+}

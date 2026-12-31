@@ -1,0 +1,153 @@
+{
+  "harness": "agy",
+  "model": "gemini-4-neon-high",
+  "taskSha256": "b11abc081effa2d8cfc24da543bc26ebfe4d6fcf82c5e104802a03fdcc99f952",
+  "taskBytes": 1408,
+  "startedAt": "2026-12-31T21:28:24.111Z",
+  "finishedAt": "2026-12-31T21:40:44.176Z",
+  "projectId": "848d5fa8-aa85-435b-a450-8c3db123bab5",
+  "title": "Collab Finder Workspace",
+  "stageTimesMs": {
+    "understanding": 18356,
+    "shaping": 23397,
+    "baselineBoot": 793,
+    "edit": 692506
+  },
+  "stageTimesSec": {
+    "understanding": 18.4,
+    "shaping": 23.4,
+    "baselineBoot": 0.8,
+    "edit": 692.5
+  },
+  "totalWallMs": 739118,
+  "totalWallSec": 739.1,
+  "siTurnsCompleted": 3,
+  "totalToolCalls": 178,
+  "acpTurns": [
+    {
+      "turn": 1,
+      "stage": "folder-understanding",
+      "durationSec": 15.2,
+      "promptChars": 43914,
+      "replyChars": 2396,
+      "imagesAttached": 0,
+      "toolCallsCount": 0,
+      "toolSamples": []
+    },
+    {
+      "turn": 2,
+      "stage": "folder-shaping",
+      "durationSec": 22.6,
+      "promptChars": 2265,
+      "replyChars": 5868,
+      "imagesAttached": 0,
+      "toolCallsCount": 0,
+      "toolSamples": []
+    },
+    {
+      "turn": 3,
+      "stage": "folder-edit",
+      "durationSec": 687.6,
+      "promptChars": 4757,
+      "replyChars": 6920,
+      "imagesAttached": 0,
+      "toolCallsCount": 178,
+      "toolSamples": [
+        "other:Run update_steps",
+        "execute:git status -sb && git log -n 5 --oneline && find apps/web packages/core/src -maxdepth 3 -not -path '*/node_modules*' -not -path '*/dist*' | sort",
+        "execute:rg -n \"results-freshness|What fits|Review your CV|Prepare pack|Stale|Track|stage\" apps/web packages/core/src scripts/",
+        "other:Run update_steps",
+        "execute:rg -n \"results-freshness|What fits|Review your CV|Prepare pack|Stale|Track|stage\" apps/web packages/core/src scripts/",
+        "execute:git status -sb && git log -n 5 --oneline && find apps/web packages/core/src -maxdepth 3 -not -path '*/node_modules*' -not -path '*/dist*' | sort",
+        "other:Run update_steps",
+        "read:src/results-screen.tsx",
+        "read:src/direction-data.ts",
+        "read:src/direction-move-card.tsx",
+        "read:src/direction-stage.tsx",
+        "read:src/direction-catalog.ts",
+        "read:src/direction-local.ts",
+        "read:src/index.css",
+        "other:Run update_steps",
+        "read:src/results-screen.tsx",
+        "read:src/direction-catalog.ts",
+        "read:src/direction-move-card.tsx",
+        "read:src/direction-data.ts",
+        "read:src/direction-stage.tsx",
+        "read:src/index.css",
+        "read:src/direction-local.ts",
+        "read:tests/results.spec.ts",
+        "read:tests/direction-kd.spec.ts"
+      ]
+    }
+  ],
+  "approvals": [],
+  "changeHttpStatus": 200,
+  "finalState": {
+    "stage": "running",
+    "revision": 2,
+    "statusLine": "Updated apps/web/src/direction-data.ts, apps/web/src/results-screen.tsx, apps/web/src/direction-move-card.tsx, apps/web/src/direction-stage.tsx in \"Collab Finder Workspace\" (v2) and verified live.",
+    "app": {
+      "status": "running",
+      "url": "http://127.0.0.1:37131",
+      "port": 37131,
+      "sandboxRootLabel": "folder/direct",
+      "health": "healthy",
+      "lastUpdatedAt": "2026-12-31T21:40:43.039Z"
+    },
+    "verification": {
+      "passed": true,
+      "desktopScreenshot": "verify-desktop-v2.png",
+      "mobileScreenshot": "verify-mobile-v2.png",
+      "interactionsChecked": 1,
+      "interactionsPassed": 1,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "overflowDesktop": 0,
+      "overflowMobile": 0,
+      "revisionPasses": 0,
+      "summary": "Desktop 1280px and mobile 390px verified: 0 errors, 0 overflow, 1/1 interactions passed."
+    },
+    "evidence": [
+      {
+        "id": "ev-sandbox",
+        "check": "Sandboxed folder boundary",
+        "verdict": "pass",
+        "detail": "Every read and edit stays strictly inside folder/direct",
+        "at": "2026-12-31T21:28:26.181Z"
+      },
+      {
+        "id": "ev-codebase",
+        "check": "Codebase inspected",
+        "verdict": "pass",
+        "detail": "220 files scanned, 20 source files read by Antigravity",
+        "at": "2026-12-31T21:28:43.734Z"
+      },
+      {
+        "id": "ev-arch",
+        "check": "Archify-Lite IR checked",
+        "verdict": "pass",
+        "detail": "6 components, 4 connections, 2769 B / 6144 B (editorial)",
+        "at": "2026-12-31T21:29:07.616Z"
+      },
+      {
+        "id": "ev-preview-1",
+        "check": "Folder dev server (v1)",
+        "verdict": "pass",
+        "detail": "pnpm run dev serving live at http://127.0.0.1:5173",
+        "at": "2026-12-31T21:29:09.438Z"
+      },
+      {
+        "id": "ev-edit-2",
+        "check": "Folder edit verified live (v2)",
+        "verdict": "pass",
+        "detail": "apps/web/src/direction-data.ts, apps/web/src/results-screen.tsx, apps/web/src/direction-move-card.tsx, apps/web/src/direction-stage.tsx · Desktop 1280px and mobile 390px verified: 0 errors, 0 overflow, 1/1 interactions passed.",
+        "at": "2026-12-31T21:40:43.038Z"
+      }
+    ],
+    "architectureNodes": 6,
+    "architecturePreset": "editorial",
+    "decisionsCount": 4
+  },
+  "dataDir": "<home>/dev/agentic-reactor/study-direction-1231/visualizer-data",
+  "acpRecordPath": "<home>/dev/agentic-reactor/study-direction-1231/logs/identity2-acp.jsonl"
+}

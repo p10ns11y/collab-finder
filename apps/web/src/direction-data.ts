@@ -13,13 +13,13 @@ import {
 import { KIND_APPROVAL, KIND_HANDOFF, KIND_LABEL } from './direction-catalog.ts';
 import { DESTINATION_KINDS, type DestinationKind, type Move } from './direction-machine.ts';
 import { createConnectorRegistry, runtimeConnectors, type Connector, type ConnectorFailure } from './connectors.ts';
+import { formatDateShort } from './format-date.ts';
 import { buildApplyPack, buildCvOutline, typedPhrases } from './page-tools.ts';
 import type { AboutMe, TrackedMove } from './tracking-store.ts';
 
 export const MONTHS_STALE_DAYS = 90;
 export const POOL_EXPIRED_DAYS = 120;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const DAY_MS = 86_400_000;
 const SWEDISH_HINT = /\b(?:utvecklare|ingenjör|svenska|stockholm|göteborg|malmö)\b/i;
 
@@ -38,6 +38,7 @@ export type DirectionMove = Move & {
   approvalNote: string;
   handoffLabel: string;
   actionUrl: string | null;
+  fitPoints: ReadonlyArray<string>;
   gaps: ReadonlyArray<string>;
   trace?: ScoreTrace;
   matchRow?: MatchRow;
@@ -75,13 +76,7 @@ export type DirectionBuildResult = {
   error: string | null;
 };
 
-export function formatDateShort(iso: string | null): string {
-  if (!iso) return 'Unknown';
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return 'Unknown';
-  const d = new Date(t);
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-}
+export { formatDateShort };
 
 export function postedLabel(postedAt: string | null): string {
   return postedAt ? `Posted: ${formatDateShort(postedAt)}` : 'Posted: Unknown';
@@ -153,6 +148,60 @@ const rowUrl = (move: Move): string | null => {
   return null;
 };
 
+const FIT_REASON = /^(?:Title matches what you do:|Tagged with:|Toward your goal:|Level fits:|General software engineering title$|At a company on your list$|Matches an interest you named$|In an industry you named:)/;
+
+const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const containsPhrase = (haystack: string, phrase: string): boolean => {
+  const escaped = escapeRegExp(phrase.trim());
+  if (!escaped) return false;
+  return new RegExp(`(?:^|[^a-z0-9+#.])${escaped}(?=$|[^a-z0-9+#.])`, 'i').test(haystack);
+};
+
+const matchingPhrases = (haystack: string, description: string): string[] =>
+  typedPhrases(description).filter(phrase => containsPhrase(haystack, phrase));
+
+const fitPointsForListing = (row: MatchRow, description: string): ReadonlyArray<string> => {
+  const points = row.reasons.filter(r => FIT_REASON.test(r));
+  const covered = points.join(' ').toLowerCase();
+  const extra = matchingPhrases([row.title, row.summary ?? ''].join(' '), description)
+    .filter(phrase => !covered.includes(phrase.toLowerCase()));
+  if (extra.length > 0) points.push(`Matches your work: ${extra.join(', ')}`);
+  return points;
+};
+
+const fitPointsFromTitle = (title: string, description: string): ReadonlyArray<string> => {
+  const hits = matchingPhrases(title, description);
+  return hits.length > 0 ? [`Matches your work: ${hits.join(', ')}`] : [];
+};
+
+export function formatPoolStaleWarning(
+  pool: PublicPool,
+  shownMoves: ReadonlyArray<Pick<DirectionMove, 'id' | 'postedAt'>>,
+  now: Date = new Date(),
+): string | null {
+  const checked = pool.checkedRange.to;
+  const age = ageDaysBetween(checked, now);
+  if (age === null || age <= STALE_DAYS) return null;
+  const byId = new Map(pool.rows.map(row => [row.id, row.posted_at]));
+  const sortedHumanDates = (raw: ReadonlyArray<string | null | undefined>): string[] => {
+    const iso = [...new Set(raw.flatMap(value => {
+      if (!value) return [];
+      const t = Date.parse(value);
+      return Number.isFinite(t) ? [new Date(t).toISOString().slice(0, 10)] : [];
+    }))].sort();
+    return iso.map(d => formatDateShort(d));
+  };
+  const poolPosted = sortedHumanDates(shownMoves.map(move => byId.get(move.id)));
+  const posted = poolPosted.length > 0 ? poolPosted : sortedHumanDates(shownMoves.map(move => move.postedAt));
+  const postedSentence = posted.length === 0
+    ? ''
+    : posted.length === 1
+      ? ` Posting dated ${posted[0]}.`
+      : ` Postings dated ${posted[0]} to ${posted[posted.length - 1]}.`;
+  return `Stale data: last checked ${formatDateShort(checked)} (${age} days ago).${postedSentence} Check each one is still open before you act.`;
+}
+
 const plainReasonForListing = (row: MatchRow): string => {
   if (row.summary) return row.summary;
   const hit = row.reasons.find(r => r.startsWith('Title matches') || r.startsWith('Tagged with') || r.startsWith('Toward your goal'));
@@ -170,7 +219,7 @@ const gapsForListing = (row: MatchRow, raw: PublicRow | undefined): ReadonlyArra
   return gaps;
 };
 
-const toListingMove = (row: MatchRow, raw: PublicRow | undefined, now: Date): DirectionMove => {
+const toListingMove = (row: MatchRow, raw: PublicRow | undefined, description: string, now: Date): DirectionMove => {
   const postedAt = raw?.posted_at ?? null;
   const checkedAt = row.lastChecked;
   const likelyStale = isLikelyStale(postedAt, checkedAt, now);
@@ -198,13 +247,14 @@ const toListingMove = (row: MatchRow, raw: PublicRow | undefined, now: Date): Di
     visaSponsorship: raw?.visa_sponsorship ?? null,
     approvalNote: KIND_APPROVAL.listing,
     handoffLabel: KIND_HANDOFF.listing,
+    fitPoints: fitPointsForListing(row, description),
     gaps: gapsForListing(row, raw),
     trace: row.trace,
     matchRow: row,
   };
 };
 
-const toFlaggedFromHidden = (h: HiddenRow, raw: PublicRow | undefined, checkedFallback: string, now: Date): DirectionMove => {
+const toFlaggedFromHidden = (h: HiddenRow, raw: PublicRow | undefined, description: string, checkedFallback: string, now: Date): DirectionMove => {
   const postedAt = raw?.posted_at ?? null;
   const checkedAt = raw?.status_checked_at ?? checkedFallback;
   return {
@@ -231,6 +281,7 @@ const toFlaggedFromHidden = (h: HiddenRow, raw: PublicRow | undefined, checkedFa
     visaSponsorship: raw?.visa_sponsorship ?? null,
     approvalNote: KIND_APPROVAL.listing,
     handoffLabel: KIND_HANDOFF.listing,
+    fitPoints: fitPointsFromTitle(h.title, description),
     gaps: ['Flagged during screening. Confirm the detail on the employer posting before acting.'],
   };
 };
@@ -238,12 +289,13 @@ const toFlaggedFromHidden = (h: HiddenRow, raw: PublicRow | undefined, checkedFa
 const deriveSkillMoves = (description: string, checkedAt: string, listingRows: ReadonlyArray<MatchRow>): DirectionMove[] => {
   const phrases = typedPhrases(description);
   const lower = description.toLowerCase();
-  const candidates: Array<{ id: string; title: string; reason: string; resources: string[]; match: boolean }> = [
+  const candidates: Array<{ id: string; title: string; reason: string; resources: string[]; pattern: RegExp | null; match: boolean }> = [
     {
       id: 'skill:distributed-storage',
       title: 'Distributed storage and failure recovery',
       reason: 'Builds the systems skill backend and platform listings repeatedly ask for.',
       resources: ['Designing Data-Intensive Applications notes', 'Raft consensus paper and lab'],
+      pattern: /\b(?:go|golang|backend|postgres|distributed|rust|java|systems)\b/i,
       match: /\b(?:go|golang|backend|postgres|distributed|rust|java|systems)\b/.test(lower),
     },
     {
@@ -251,6 +303,7 @@ const deriveSkillMoves = (description: string, checkedAt: string, listingRows: R
       title: 'Explicit state machines and WCAG accessibility',
       reason: 'Strengthens complex client flows without brittle effect chains.',
       resources: ['W3C ARIA Authoring Practices', 'Statecharts for UI flows'],
+      pattern: /\b(?:react|typescript|javascript|frontend|fullstack|web)\b/i,
       match: /\b(?:react|typescript|javascript|frontend|fullstack|web)\b/.test(lower),
     },
     {
@@ -258,6 +311,7 @@ const deriveSkillMoves = (description: string, checkedAt: string, listingRows: R
       title: 'Offline evaluation and latency profiling',
       reason: 'Turns model experiments into measurable, shippable systems.',
       resources: ['Eval harness design checklist', 'Serving latency profiling guide'],
+      pattern: /\b(?:ml|machine|learning|llm|python|ai|inference)\b/i,
       match: /\b(?:ml|machine|learning|llm|python|ai|inference)\b/.test(lower),
     },
   ];
@@ -268,35 +322,40 @@ const deriveSkillMoves = (description: string, checkedAt: string, listingRows: R
       title: phrases[0] ? `Deepen ${phrases[0]} architecture` : 'Systems design and verification',
       reason: 'Derived directly from your own words as a concrete next capability.',
       resources: ['Write a one-page design note', 'Build a small verified prototype'],
+      pattern: null,
       match: true,
     },
   ];
   const listingHint = listingRows[0]?.title;
-  return chosen.map(item => ({
-    id: item.id,
-    kind: 'skill',
-    kindLabel: KIND_LABEL.skill,
-    title: item.title,
-    source: 'browser-derived',
-    postedAt: null,
-    checkedAt,
-    reason: listingHint ? `${item.reason}` : item.reason,
-    resources: item.resources,
-    organisationName: null,
-    location: null,
-    remote: 'remote',
-    region: 'remote-anywhere',
-    requiredLanguage: null,
-    likelyStale: false,
-    flagged: false,
-    flagReason: null,
-    flagCode: null,
-    visaSponsorship: null,
-    approvalNote: KIND_APPROVAL.skill,
-    handoffLabel: KIND_HANDOFF.skill,
-    actionUrl: null,
-    gaps: ['Derived locally from your words; verify which gaps matter most for your target moves.'],
-  }));
+  return chosen.map(item => {
+    const matchedPhrases = item.pattern ? phrases.filter(p => item.pattern!.test(p)) : [];
+    return {
+      id: item.id,
+      kind: 'skill',
+      kindLabel: KIND_LABEL.skill,
+      title: item.title,
+      source: 'browser-derived',
+      postedAt: null,
+      checkedAt,
+      reason: listingHint ? `${item.reason}` : item.reason,
+      resources: item.resources,
+      organisationName: null,
+      location: null,
+      remote: 'remote',
+      region: 'remote-anywhere',
+      requiredLanguage: null,
+      likelyStale: false,
+      flagged: false,
+      flagReason: null,
+      flagCode: null,
+      visaSponsorship: null,
+      approvalNote: KIND_APPROVAL.skill,
+      handoffLabel: KIND_HANDOFF.skill,
+      actionUrl: null,
+      fitPoints: matchedPhrases.length > 0 ? [`Matches your work: ${matchedPhrases.join(', ')}`] : [],
+      gaps: ['Derived locally from your words; verify which gaps matter most for your target moves.'],
+    };
+  });
 };
 
 const deriveStudyMoves = (description: string, checkedAt: string, listingRows: ReadonlyArray<MatchRow>): DirectionMove[] => {
@@ -333,6 +392,7 @@ const deriveStudyMoves = (description: string, checkedAt: string, listingRows: R
     approvalNote: KIND_APPROVAL.study,
     handoffLabel: KIND_HANDOFF.study,
     actionUrl: null,
+    fitPoints: [],
     gaps: ['Derived locally from your own words; no study source is connected yet.'],
   }];
 };
@@ -342,7 +402,7 @@ const emptyKindOverrides = (): ReadonlySet<DestinationKind> => {
   return new Set(Array.isArray(host.__kanithanjEmptyKinds) ? host.__kanithanjEmptyKinds : []);
 };
 
-const enrichConnectorMove = (move: Move, now: Date): DirectionMove => ({
+const enrichConnectorMove = (move: Move, description: string, now: Date): DirectionMove => ({
   ...move,
   kindLabel: KIND_LABEL[move.kind],
   organisationName: rowOrg(move),
@@ -358,6 +418,7 @@ const enrichConnectorMove = (move: Move, now: Date): DirectionMove => ({
   approvalNote: KIND_APPROVAL[move.kind],
   handoffLabel: KIND_HANDOFF[move.kind],
   actionUrl: rowUrl(move),
+  fitPoints: fitPointsFromTitle(move.title, description),
   gaps: ['Check the source directly for details not provided by the connector.'],
 });
 
@@ -390,6 +451,7 @@ export function parsePastedMove(text: string, kind: DestinationKind, checkedAt: 
     approvalNote: KIND_APPROVAL[kind],
     handoffLabel: KIND_HANDOFF[kind],
     actionUrl: url,
+    fitPoints: [],
     gaps: ['Added by you; verify terms, dates and requirements directly.'],
   };
   if (kind === 'listing') return { ...base, kind: 'listing', organisation: 'Pasted listing', organisationName: 'Pasted listing', url: url ?? 'https://example.com' };
@@ -485,9 +547,6 @@ export function buildDirection(params: {
   const rawById = new Map(params.pool.rows.map(r => [r.id, r]));
   const checkedFallback = params.pool.checkedRange.to;
   const poolAge = ageDaysBetween(checkedFallback, now);
-  const poolStaleWarning = poolAge !== null && poolAge > STALE_DAYS
-    ? `Stale data: last checked ${formatDateShort(checkedFallback)} (${poolAge} days ago). Some items may have closed.`
-    : null;
 
   const ask: MatchProfile = {
     description: params.description,
@@ -512,9 +571,9 @@ export function buildDirection(params: {
     ];
     if (!emptyKinds.has('listing')) {
       listingMoves = ranked
-        .map(r => toListingMove(r, rawById.get(r.id), now))
+        .map(r => toListingMove(r, rawById.get(r.id), params.description, now))
         .sort((a, b) => Number(a.likelyStale) - Number(b.likelyStale));
-      hiddenFlagged = matchResult.hidden.map(h => toFlaggedFromHidden(h, rawById.get(h.id), checkedFallback, now));
+      hiddenFlagged = matchResult.hidden.map(h => toFlaggedFromHidden(h, rawById.get(h.id), params.description, checkedFallback, now));
     }
   } else if (matchRes.error.kind === 'InputEmpty' || matchRes.error.kind === 'InputTooShort' || matchRes.error.kind === 'InputTooLong' || matchRes.error.kind === 'PiiDetected') {
     error = matchRes.error.kind === 'PiiDetected'
@@ -528,14 +587,15 @@ export function buildDirection(params: {
   const connectorRes = registry.queryMoves({ description: params.description, kinds: DESTINATION_KINDS });
   const connectorMoves = connectorRes.moves
     .filter(m => !emptyKinds.has(m.kind))
-    .map(m => enrichConnectorMove(m, now));
+    .map(m => enrichConnectorMove(m, params.description, now));
 
   const fitsNow = matchResult ? matchResult.groups.fitsNow : [];
   const derivedSkills = emptyKinds.has('skill')
     ? []
     : deriveSkillMoves(params.description, checkedFallback, fitsNow);
 
-  const pasted = params.pastedMoves ?? [];
+  const pasted = (params.pastedMoves ?? []).map(m =>
+    m.fitPoints.length > 0 ? m : { ...m, fitPoints: fitPointsFromTitle(m.title, params.description) });
   const allCandidates = [...listingMoves, ...connectorMoves, ...derivedSkills, ...pasted]
     .filter(m => !params.droppedIds.has(m.id))
     .map(m => applyLanguageScreening(m, params.aboutMe));
@@ -559,6 +619,7 @@ export function buildDirection(params: {
     ? []
     : deriveStudyMoves(params.description, checkedFallback, fitsNow);
   const ensuredAlternatives = interleaveByKind([...nonListingActive, ...fallbackSkills, ...fallbackStudy]);
+  const poolStaleWarning = formatPoolStaleWarning(params.pool, orderedActive.slice(0, 6), now);
 
   return {
     directionSentence: deriveDirection(params.description, understood),
