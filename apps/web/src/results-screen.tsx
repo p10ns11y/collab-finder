@@ -546,7 +546,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             </p>
           </div>
 
-          <nav aria-label="Move types" className="border-t border-hairline pt-4">
+          <nav aria-label="Move types" className="min-w-0 border-t border-hairline pt-4">
             <div role="group" aria-label="Move types" className="chip-rail w-full min-w-0" data-testid="move-type-views">
               {TYPE_VIEWS.map(view => {
                 const active = shown === view.value;
@@ -595,7 +595,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             </Alert>
           ))}
 
-          <div className="grid gap-2">
+          <div className="grid min-w-0 gap-2">
             <h3 className="text-xs font-semibold uppercase tracking-[0.03em] text-muted">
               {stateKey === 'alternatives'
                 ? 'Alternative moves that keep you moving'
