@@ -53,7 +53,7 @@ const shows = async (page: Page, step: string, dialog: boolean, seen: Shown = {}
   if (['loading', 'failed', 'find'].includes(step)) { await count('results', 0); await count('cv-outline', 0); await count('apply-pack', 0); }
   else await expect(page.getByTestId('results')).toBeVisible();
   if (step === 'tailored') { await expect(page.getByTestId('cv-outline')).toContainText(seen.outlined!.label); await count('apply-pack', 0); }
-  if (step === 'pack' || step === 'confirmed') await expect(page.getByTestId('apply-pack')).toContainText(seen.packed!.label);
+  if (step === 'pack' || step === 'postingOpened') await expect(page.getByTestId('apply-pack')).toContainText(seen.packed!.label);
   if (step === 'confirming' && dialog) {
     await expect(page.getByTestId('person-confirm')).toContainText(seen.asked!.label);
     if (seen.packed?.id !== seen.asked?.id) {
@@ -67,7 +67,7 @@ const shows = async (page: Page, step: string, dialog: boolean, seen: Shown = {}
     else await count('apply-pack', 0);
     if (seen.asked && seen.asked.id !== seen.visible?.id && await pack.count()) await expect(pack).not.toContainText(seen.asked.label);
   }
-  await count('confirmed', step === 'confirmed' ? 1 : 0);
+  await count('confirmed', step === 'postingOpened' ? 1 : 0);
   await count('person-confirm', step === 'confirming' && dialog ? 1 : 0);
 };
 
@@ -286,7 +286,7 @@ test('a person walks find, match, tailor, apply pack and confirm on the main pag
   await expect(page.getByTestId('person-confirm')).toBeVisible();
   await snap('5-confirming');
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
-  await expect(page.locator('[data-step]')).toHaveAttribute('data-step', 'confirmed');
+  await expect(page.locator('[data-step]')).toHaveAttribute('data-step', 'postingOpened');
   const done = await page.evaluate(() => window.pendingForTest);
   expect(done?.confirmed).toBe(true);
   expect(done?.applied).toBe(false);

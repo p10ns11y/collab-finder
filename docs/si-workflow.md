@@ -7,7 +7,7 @@ Design and product agents use this path to design a flow and to run prepare and 
 1. Run `pnpm liturgy`.
    Why: The check compares each intended workflow with the live xstate graph.
 
-2. Read `docs/liturgy/flow-intent.json` and `docs/liturgy/results-intent.json` before you change a machine.
+2. Read `docs/liturgy/flow-intent.json`, `docs/liturgy/results-intent.json` and `docs/liturgy/direction-intent.json` before you change a machine.
    Why: Those files are the intended states, events, reachable states, and terminal states.
 
 3. If the check reports drift, fix the machine or update the intent on purpose, then run `pnpm liturgy:snapshot`.

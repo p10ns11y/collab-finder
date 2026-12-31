@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createActor } from 'xstate';
 import { resultsMachine } from '../src/results-machine.ts';
+import { buildDirectionGraphExport } from '../scripts/liturgy-export-graph.ts';
+import { checkLiturgy } from '../scripts/liturgy-check.ts';
 
 const intent = JSON.parse(readFileSync(new URL('../../../docs/liturgy/results-intent.json', import.meta.url), 'utf8')) as {
   initial: string;
@@ -35,4 +37,10 @@ test('results workflow matches the intended state graph', () => {
   actor.send({ type: 'CLOSE' });
   actor.send({ type: 'EDIT' });
   assert.equal(actor.getSnapshot().value, 'ask');
+});
+
+test('direction workflow matches the intended state graph', () => {
+  const directionIntent = JSON.parse(readFileSync(new URL('../../../docs/liturgy/direction-intent.json', import.meta.url), 'utf8'));
+  const snapshot = JSON.parse(readFileSync(new URL('../../../docs/liturgy/direction-graph.snapshot.json', import.meta.url), 'utf8'));
+  assert.deepEqual(checkLiturgy(directionIntent, buildDirectionGraphExport(), snapshot), []);
 });

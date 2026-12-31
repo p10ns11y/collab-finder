@@ -4,13 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createActor } from 'xstate';
 import { directionMachine, stateKeyOf } from '../src/direction-machine.ts';
 import { next, START } from '../src/flow.ts';
-import {
-  buildDirectionGraphExport,
-  buildFlowGraphExport,
-  buildResultsGraphExport,
-  serializeGraphExport,
-  type GraphExport,
-} from './liturgy-export-graph.ts';
+import { buildDirectionGraphExport, buildFlowGraphExport, buildResultsGraphExport, serializeGraphExport, type GraphExport } from './liturgy-export-graph.ts';
 
 type Intent = {
   id: string;
@@ -87,7 +81,7 @@ function checkFlowInvariants(): string[] {
   return findings;
 }
 
-function checkDirectionInvariants(): string[] {
+function checkDirectionRuntimeInvariants(): string[] {
   const findings: string[] = [];
   const actor = createActor(directionMachine).start();
   if (stateKeyOf(actor.getSnapshot().value) !== 'ask') findings.push('invariant-violation INV-DIR-001 start');
@@ -170,14 +164,41 @@ function seededFaults(intent: Intent, graph: GraphExport, snapshot: GraphExport)
   ];
 }
 
+function checkDirectionInvariants(graph: GraphExport): string[] {
+  const findings: string[] = [...checkDirectionRuntimeInvariants()];
+  if (graph.states.includes('hidden')) findings.push('invariant-violation INV-DIRECTION-001 hidden');
+  for (const edge of graph.transitions) {
+    if (edge.to === 'approved' && edge.event !== 'HE_APPROVES') findings.push(`invariant-violation INV-DIRECTION-002 ${edge.from} ${edge.event}`);
+    if (edge.to === 'moved' && edge.event !== 'HE_MOVED') findings.push(`invariant-violation INV-DIRECTION-002 ${edge.from} ${edge.event}`);
+  }
+  for (const kind of ['listing', 'project', 'collaboration', 'study', 'person', 'skill']) {
+    if (!graph.reachable.includes(`destinationOpen.${kind}`)) findings.push(`invariant-violation INV-DIRECTION-003 ${kind}`);
+  }
+  return findings;
+}
+
+function graphOf(name: 'flow' | 'results' | 'direction'): GraphExport {
+  switch (name) {
+    case 'flow': return buildFlowGraphExport();
+    case 'results': return buildResultsGraphExport();
+    case 'direction': return buildDirectionGraphExport();
+    default: {
+      const exhaustive: never = name;
+      return exhaustive;
+    }
+  }
+}
+
 function runOne(name: 'flow' | 'results' | 'direction') {
   const intent = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-intent.json`), 'utf8')) as Intent;
   const snapshot = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-graph.snapshot.json`), 'utf8')) as GraphExport;
-  const build = name === 'flow' ? buildFlowGraphExport : name === 'results' ? buildResultsGraphExport : buildDirectionGraphExport;
-  const graphA = build();
-  const graphB = build();
-  const extra = name === 'flow' ? checkFlowInvariants() : name === 'direction' ? checkDirectionInvariants() : [];
-  const findings = [...checkLiturgy(intent, graphA, snapshot), ...extra];
+  const graphA = graphOf(name);
+  const graphB = graphOf(name);
+  const findings = [
+    ...checkLiturgy(intent, graphA, snapshot),
+    ...(name === 'flow' ? checkFlowInvariants() : []),
+    ...(name === 'direction' ? checkDirectionInvariants(graphA) : []),
+  ];
   const deterministic = serializeGraphExport(graphA) === serializeGraphExport(graphB);
   const faults = seededFaults(intent, graphA, snapshot).map(fault => {
     const hits = fault.run();

@@ -6,9 +6,9 @@ import { transition, type AnyStateMachine } from 'xstate';
 import {
   DESTINATION_KINDS,
   directionMachine,
-  stateKeyOf,
   type DestinationKind,
   type DirectionEvent,
+  type DirectionEventType,
   type Move,
 } from '../src/direction-machine.ts';
 import { flowMachine, type EventType, type FlowEvent } from '../src/flow.ts';
@@ -29,43 +29,6 @@ export type GraphExport = {
 const FLOW_EVENTS: ReadonlyArray<EventType> = ['POOL_LOADED', 'POOL_FAILED', 'RETRY', 'EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM', 'CONFIRM', 'CANCEL', 'CONFIRM_FAILED'];
 const RESULTS_EVENTS: ReadonlyArray<ResultsEvent['type']> = ['ASK', 'MATCHED', 'OPEN_ROLE', 'CLOSE', 'OPEN_FILTERS', 'SHOW_MORE', 'EDIT'];
 
-const PROBE_MOVES: ReadonlyArray<Move> = [
-  { id: 'm-listing', kind: 'listing', title: 'Role', source: 'pool', postedAt: '2026-11-10', checkedAt: '2026-11-19', reason: 'Fit', organisation: 'Org', url: 'https://example.com' },
-];
-
-const directionProbes = (): ReadonlyArray<DirectionEvent> => [
-  { type: 'DESCRIBE', text: 'Senior backend engineer, Go and Postgres' },
-  { type: 'POINTED', destinations: 1, marketUsable: true, moves: PROBE_MOVES },
-  { type: 'POINTED', destinations: 0, marketUsable: false, moves: [] },
-  ...DESTINATION_KINDS.map((kind: DestinationKind): DirectionEvent => ({ type: 'PICK', id: `m-${kind}`, kind })),
-  { type: 'SHOW_TYPE', kind: 'listing' },
-  { type: 'SHOW_TYPE', kind: 'project' },
-  { type: 'SHOW_TYPE', kind: 'all' },
-  { type: 'SCREEN_PASS' },
-  { type: 'SCREEN_HIDE', reason: 'stale' },
-  { type: 'SCREEN_FLAG', reason: 'unknown' },
-  { type: 'HE_KEEPS' },
-  { type: 'HE_DROPS' },
-  { type: 'PREPARE' },
-  { type: 'RESEARCHED', unchecked: ['Company facts not checked'] },
-  { type: 'DRAFTED' },
-  { type: 'HE_EDITS' },
-  { type: 'HE_REVIEWS' },
-  { type: 'HE_APPROVES' },
-  { type: 'HE_CHANGES' },
-  { type: 'HE_SKIPS' },
-  { type: 'HE_MOVED', record: 'personWord' },
-  { type: 'CONFIRMATION_SEEN' },
-  { type: 'NO_CONFIRMATION' },
-  { type: 'HE_CONFIRMS' },
-  { type: 'DECLINE_SEEN' },
-  { type: 'NEXT_STAGE_SEEN' },
-  { type: 'NO_REPLY' },
-  { type: 'FEEDBACK_RECORDED' },
-  { type: 'BACK' },
-  { type: 'EDIT' },
-];
-
 const flowProbe = (type: EventType): FlowEvent => {
   switch (type) {
     case 'MATCHED': return { type, view: { kind: 'results', result: {} as never, ms: 0 } };
@@ -84,31 +47,112 @@ const resultsProbe = (type: ResultsEvent['type']): ResultsEvent => {
   }
 };
 
-const sortEdges = (edges: GraphEdge[]): GraphEdge[] => {
-  const seen = new Set<string>();
-  const unique: GraphEdge[] = [];
-  for (const e of edges) {
-    const k = `${e.from}|${e.event}|${e.to}`;
-    if (seen.has(k)) continue;
-    seen.add(k);
-    unique.push(e);
-  }
-  return unique.sort((a, b) => a.from.localeCompare(b.from) || a.event.localeCompare(b.event) || a.to.localeCompare(b.to));
-};
-
-const declaredAtomicStates = (states: Record<string, { states?: Record<string, unknown> }> | undefined, prefix = ''): string[] => {
-  if (!states) return [];
-  const out: string[] = [];
-  for (const [name, node] of Object.entries(states)) {
-    const full = prefix ? `${prefix}.${name}` : name;
-    if (node && typeof node === 'object' && node.states && Object.keys(node.states).length > 0) {
-      out.push(...declaredAtomicStates(node.states as Record<string, { states?: Record<string, unknown> }>, full));
-    } else {
-      out.push(full);
+const moveOf = (kind: DestinationKind): Move => {
+  const base = {
+    id: `${kind}-1`,
+    title: `${kind} move`,
+    source: 'bundled',
+    postedAt: '2026-11-22',
+    checkedAt: '2026-12-31',
+    reason: 'Moves the stated direction forward.',
+  };
+  switch (kind) {
+    case 'listing': return { ...base, kind, organisation: 'Northwind', url: 'https://jobs.example.com/1' };
+    case 'project': return { ...base, kind, organisation: 'Open storage', url: 'https://projects.example.com/1' };
+    case 'collaboration': return { ...base, kind, organisation: null, url: null };
+    case 'study': return { ...base, kind, provider: 'Open course', url: 'https://study.example.com/1' };
+    case 'person': return { ...base, kind, publicProfileUrl: 'https://people.example.com/1' };
+    case 'skill': return { ...base, kind, resources: ['distributed storage notes'] };
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
     }
   }
-  return out.sort((a, b) => a.localeCompare(b));
 };
+
+const ALL_MOVES: ReadonlyArray<Move> = DESTINATION_KINDS.map(moveOf);
+
+const directionProbe = (type: DirectionEventType, kind: DestinationKind = 'listing'): DirectionEvent => {
+  switch (type) {
+    case 'DESCRIBE': return { type, text: 'backend systems' };
+    case 'POINTED': return { type, destinations: ALL_MOVES.length, marketUsable: true, moves: ALL_MOVES };
+    case 'PICK': return { type, id: `${kind}-1`, kind };
+    case 'SCREEN_HIDE': return { type, reason: 'cannot lawfully work' };
+    case 'SCREEN_FLAG': return { type, reason: 'legality unknown' };
+    case 'RESEARCHED': return { type, unchecked: ['company facts'] };
+    case 'HE_MOVED': return { type, record: 'personWord' };
+    case 'SHOW_TYPE': return { type, kind };
+    case 'SCREEN_PASS':
+    case 'HE_KEEPS':
+    case 'HE_DROPS':
+    case 'PREPARE':
+    case 'DRAFTED':
+    case 'HE_EDITS':
+    case 'HE_REVIEWS':
+    case 'HE_APPROVES':
+    case 'HE_CHANGES':
+    case 'HE_SKIPS':
+    case 'CONFIRMATION_SEEN':
+    case 'NO_CONFIRMATION':
+    case 'HE_CONFIRMS':
+    case 'DECLINE_SEEN':
+    case 'NEXT_STAGE_SEEN':
+    case 'NO_REPLY':
+    case 'FEEDBACK_RECORDED':
+    case 'BACK':
+    case 'EDIT':
+      return { type };
+    default: {
+      const exhaustive: never = type;
+      return exhaustive;
+    }
+  }
+};
+
+const DIRECTION_EVENT_TYPES: ReadonlyArray<DirectionEventType> = [
+  'DESCRIBE', 'POINTED', 'PICK', 'SCREEN_PASS', 'SCREEN_HIDE', 'SCREEN_FLAG', 'HE_KEEPS', 'HE_DROPS',
+  'PREPARE', 'RESEARCHED', 'DRAFTED', 'HE_EDITS', 'HE_REVIEWS', 'HE_APPROVES', 'HE_CHANGES', 'HE_SKIPS',
+  'HE_MOVED', 'CONFIRMATION_SEEN', 'NO_CONFIRMATION', 'HE_CONFIRMS', 'DECLINE_SEEN', 'NEXT_STAGE_SEEN',
+  'NO_REPLY', 'FEEDBACK_RECORDED', 'BACK', 'SHOW_TYPE', 'EDIT',
+];
+
+const DIRECTION_PROBES: ReadonlyArray<DirectionEvent> = [
+  ...DIRECTION_EVENT_TYPES.flatMap(type =>
+    type === 'PICK' || type === 'SHOW_TYPE'
+      ? DESTINATION_KINDS.map(kind => directionProbe(type, kind))
+      : [directionProbe(type)],
+  ),
+  { type: 'SHOW_TYPE', kind: 'all' },
+  { type: 'POINTED', destinations: 0, marketUsable: false, moves: [moveOf('skill'), moveOf('study')] },
+  { type: 'POINTED', destinations: 1, marketUsable: true, moves: [moveOf('listing')] },
+];
+
+export const serializeStateValue = (value: unknown): string => {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (entries.length === 1) {
+      const [name, child] = entries[0]!;
+      return `${name}.${serializeStateValue(child)}`;
+    }
+  }
+  return String(value);
+};
+
+type StateNode = { states?: Record<string, StateNode> };
+
+const collectStates = (states: Record<string, StateNode> | undefined, prefix = ''): string[] => {
+  if (!states) return [];
+  return Object.entries(states).flatMap(([name, node]) => {
+    const path = prefix ? `${prefix}.${name}` : name;
+    const kids = node.states;
+    if (kids && Object.keys(kids).length > 0) return collectStates(kids, path);
+    return [path];
+  }).sort((a, b) => a.localeCompare(b));
+};
+
+const sortEdges = (edges: GraphEdge[]): GraphEdge[] =>
+  [...edges].sort((a, b) => a.from.localeCompare(b.from) || a.event.localeCompare(b.event) || a.to.localeCompare(b.to));
 
 const reachableOf = (initial: string, edges: ReadonlyArray<GraphEdge>): string[] => {
   const seen = new Set([initial]);
@@ -124,24 +168,22 @@ const reachableOf = (initial: string, edges: ReadonlyArray<GraphEdge>): string[]
   return [...seen].sort((a, b) => a.localeCompare(b));
 };
 
-export function buildGraphExport(
-  id: string,
-  machine: AnyStateMachine,
-  probes: ReadonlyArray<{ type: string }>,
-  serializePathState?: (state: { value: unknown; context: unknown }) => string,
-): GraphExport {
+export function buildGraphExport(id: string, machine: AnyStateMachine, probes: ReadonlyArray<{ type: string }>): GraphExport {
   const paths = getShortestPaths(machine, {
     events: probes as never,
-    serializeState: ((s: { value: unknown; context: unknown }) => (serializePathState ? serializePathState(s) : stateKeyOf(s.value))) as never,
+    serializeState: s => {
+      const ctx = s.context as { kind?: string | null; shown?: string; moves?: ReadonlyArray<{ kind: string }> };
+      const kinds = [...new Set((ctx.moves ?? []).map(move => move.kind))].sort((a, b) => a.localeCompare(b)).join(',');
+      return `${serializeStateValue(s.value)}|${ctx.kind ?? ''}|${ctx.shown ?? ''}|${kinds}`;
+    },
   });
   const initial = String(machine.config.initial);
-  const declared = declaredAtomicStates(machine.config.states as Record<string, { states?: Record<string, unknown> }>);
-  const transitions = sortEdges(paths.flatMap(path => probes.flatMap(probe => {
+  const declared = collectStates(machine.config.states as Record<string, StateNode> | undefined);
+  const raw = paths.flatMap(path => probes.flatMap(probe => {
     if (!path.state.can(probe as never)) return [];
-    const from = stateKeyOf(path.state.value);
-    const to = stateKeyOf(transition(machine, path.state, probe as never)[0].value);
-    return [{ from, event: probe.type, to }];
-  })));
+    return [{ from: serializeStateValue(path.state.value), event: probe.type, to: serializeStateValue(transition(machine, path.state, probe as never)[0].value) }];
+  }));
+  const transitions = sortEdges([...new Map(raw.map(edge => [`${edge.from}|${edge.event}|${edge.to}`, edge])).values()]);
   const reachable = reachableOf(initial, transitions);
   const outgoing = new Set(transitions.map(edge => edge.from));
   const terminal = declared.filter(state => !outgoing.has(state)).sort((a, b) => a.localeCompare(b));
@@ -165,20 +207,14 @@ export const buildResultsGraphExport = (): GraphExport =>
   buildGraphExport('resultsMachine', resultsMachine, RESULTS_EVENTS.map(resultsProbe));
 
 export const buildDirectionGraphExport = (): GraphExport =>
-  buildGraphExport('directionMachine', directionMachine, directionProbes(), s => {
-    const key = stateKeyOf(s.value);
-    const ctx = s.context as { kind?: string | null; moves?: ReadonlyArray<unknown> };
-    if (key === 'screening' || key === 'flagged') return `${key}|${ctx.kind ?? ''}`;
-    if (key === 'results' || key === 'alternatives') return `${key}|${(ctx.moves?.length ?? 0) > 0 ? 'has' : 'empty'}`;
-    return key;
-  });
+  buildGraphExport('directionMachine', directionMachine, DIRECTION_PROBES);
 
 export const serializeGraphExport = (graph: GraphExport): string => `${JSON.stringify(graph, null, 2)}\n`;
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const args = process.argv.slice(2);
-  const which = args[0] === 'results' ? 'results' : args[0] === 'direction' ? 'direction' : 'flow';
+  const which = args[0] === 'results' || args[0] === 'direction' ? args[0] : 'flow';
   const graph = which === 'results' ? buildResultsGraphExport() : which === 'direction' ? buildDirectionGraphExport() : buildFlowGraphExport();
   const body = serializeGraphExport(graph);
   const outIdx = args.indexOf('--out');

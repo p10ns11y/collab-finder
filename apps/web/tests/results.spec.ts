@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { STALE_DAYS } from '../../../packages/core/src/index.ts';
 
 const DESCRIPTION = 'Senior backend engineer, Go and Postgres, distributed systems';
 
@@ -170,6 +171,34 @@ test('optional score trace sits inside a details disclosure and hides zero round
     if (sawZero) break;
   }
   expect(sawZero).toBe(true);
+});
+
+test('default results path shows last-checked date and stale warning', async ({ page, request }) => {
+  const head = await (await request.get('/pool.json')).json() as { checkedRange: { from: string; to: string }; rows?: Array<{ id: string; posted_at: string | null }>; shards?: string[] };
+  const rows = head.shards
+    ? (await Promise.all(head.shards.map(async f => ((await (await request.get(`/${f}`)).json()) as { rows: Array<{ id: string; posted_at: string | null }> }).rows))).flat()
+    : (head.rows ?? []);
+  const checked = head.checkedRange.to.slice(0, 10);
+  const ageDays = Math.max(0, Math.floor((Date.now() - Date.parse(head.checkedRange.to)) / 864e5));
+  await page.goto('/');
+  await page.getByTestId('free-text').fill(DESCRIPTION);
+  await page.getByTestId('find-roles').click();
+  await expect(page.getByTestId('results')).toBeVisible();
+  const line = page.getByTestId('results-freshness');
+  await expect(line).toBeVisible();
+  await expect(line).toContainText(`Last checked ${checked}`);
+  const shownIds = await page.getByTestId('best-roles').locator('[data-posting-id]').evaluateAll(els => els.map(el => el.getAttribute('data-posting-id')));
+  const posted = [...new Set(shownIds.flatMap(id => {
+    const row = rows.find(r => r.id === id);
+    return row?.posted_at ? [row.posted_at.slice(0, 10)] : [];
+  }))].sort();
+  if (posted.length === 1) await expect(line).toContainText(`Posted ${posted[0]}`);
+  else if (posted.length > 1) await expect(line).toContainText(`Posted ${posted[0]} to ${posted[posted.length - 1]}`);
+  if (ageDays > STALE_DAYS) {
+    await expect(line).toContainText(`Older than ${STALE_DAYS} days`);
+    await expect(line).toContainText('some roles may have closed since. Check the posting.');
+    await expect(line).toContainText(`${ageDays} days ago`);
+  }
 });
 
 test('an opened move shows its title once and aria-expanded flips', async ({ page }) => {

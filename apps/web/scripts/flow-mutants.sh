@@ -9,10 +9,10 @@ restore() { cp "$out/flow.ts.orig" src/flow.ts; cp "$out/App.tsx.orig" src/App.t
 trap restore EXIT
 mutants=(
   "CANCEL->find|src/flow.ts|s/CANCEL: { target: 'matched'/CANCEL: { target: 'find'/"
-  "PACK skips REQUEST_CONFIRM|src/flow.ts|s/PACK: { target: 'pack'/PACK: { target: 'confirmed'/"
+  "PACK skips REQUEST_CONFIRM|src/flow.ts|s/PACK: { target: 'pack'/PACK: { target: 'postingOpened'/"
   "MATCH_FAILED->matched|src/flow.ts|s/MATCH_FAILED: { target: 'find'/MATCH_FAILED: { target: 'matched'/"
   "RETRY dropped|src/flow.ts|s/failed: { on: { RETRY: 'loading' } }/failed: {}/"
-  "CANCEL->confirmed|src/flow.ts|s/CANCEL: { target: 'matched'/CANCEL: { target: 'confirmed'/"
+  "CANCEL->postingOpened|src/flow.ts|s/CANCEL: { target: 'matched'/CANCEL: { target: 'postingOpened'/"
   "EDIT keeps results|src/flow.ts|s/edit: assign({ view: { kind: 'idle' }, outline: null, pack: null })/edit: assign({ outline: null, pack: null })/"
   "TAILOR keeps the old pack|src/flow.ts|s/outline: event.outline, pack: null/outline: event.outline/"
   "CONFIRM drops the pack|src/flow.ts|s/pack: context.ask?.pack ?? null, ask: null/ask: null/"

@@ -267,11 +267,6 @@
     },
     {
       "from": "packPreview",
-      "event": "BACK",
-      "to": "results"
-    },
-    {
-      "from": "packPreview",
       "event": "HE_EDITS",
       "to": "packDraft"
     },

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createActor } from 'xstate';
-import { findPii, MAX_CHARS, MIN_CHARS, redactPii, type PublicPool } from '../../../packages/core/src/index.ts';
+import { findPii, MAX_CHARS, MIN_CHARS, redactPii, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
 import { createConnectorRegistry, runtimeConnectors } from './connectors.ts';
 import { KIND_PLURAL } from './direction-catalog.ts';
 import {
@@ -20,6 +20,7 @@ import {
 import { MoveRowCard } from './direction-move-card.tsx';
 import { AboutMeDialog, FlaggedSection, StageLine } from './direction-stage.tsx';
 import { DirectionTracking } from './direction-tracking.tsx';
+import { UncheckedLines } from './unchecked-lines.tsx';
 import {
   deleteTrackedRecords,
   EMPTY_ABOUT_ME,
@@ -45,6 +46,21 @@ const withViewTransition = (fn: () => void) => {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   if (!reduced && typeof doc.startViewTransition === 'function') doc.startViewTransition(fn);
   else fn();
+};
+
+const freshnessLine = (pool: PublicPool, shownMoves: ReadonlyArray<DirectionMove>): string => {
+  const checked = pool.checkedRange.to.slice(0, 10);
+  const posted = [...new Set(shownMoves.flatMap(move => (move.postedAt ? [move.postedAt.slice(0, 10)] : [])))].sort();
+  const postedText = posted.length === 0
+    ? 'Posted date unknown.'
+    : posted.length === 1
+      ? `Posted ${posted[0]}.`
+      : `Posted ${posted[0]} to ${posted[posted.length - 1]}.`;
+  const ageDays = Math.max(0, Math.floor((Date.now() - Date.parse(pool.checkedRange.to)) / 864e5));
+  const staleText = ageDays > STALE_DAYS
+    ? ` Older than ${STALE_DAYS} days (${ageDays} days ago); some roles may have closed since. Check the posting.`
+    : '';
+  return `Last checked ${checked}. ${postedText}${staleText}`;
 };
 
 const nextActionText = (stateKey: string, move: DirectionMove | null): string => {
@@ -113,11 +129,16 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     });
   }, [description, pii.length, pool, aboutMe, trackedMoves, keptIds, droppedIds, pastedMoves]);
 
-  const resetToResults = useCallback((moves: ReadonlyArray<DirectionMove>, marketUsable: boolean, viewKind: DestinationKind | 'all' = 'all') => {
+  const resetToResults = useCallback((
+    moves: ReadonlyArray<DirectionMove>,
+    flaggedMoves: ReadonlyArray<DirectionMove>,
+    marketUsable: boolean,
+    viewKind: DestinationKind | 'all' = 'all',
+  ) => {
     const fresh = createActor(directionMachine);
     bindActor(fresh);
     fresh.send({ type: 'DESCRIBE', text: description });
-    fresh.send({ type: 'POINTED', destinations: moves.length, marketUsable, moves });
+    fresh.send({ type: 'POINTED', destinations: moves.length, marketUsable, moves: [...moves, ...flaggedMoves] });
     if (viewKind !== 'all') fresh.send({ type: 'SHOW_TYPE', kind: viewKind });
     setOpenId(null);
   }, [bindActor, description]);
@@ -148,11 +169,12 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     setMore(false);
     setOpenId(null);
     const a = actorRef.current;
+    const allKnown = [...nextBuilt.activeMoves, ...nextBuilt.flaggedMoves];
     if (stateKeyOf(a.getSnapshot().value) === 'ask') {
       a.send({ type: 'DESCRIBE', text: description });
-      a.send({ type: 'POINTED', destinations: nextBuilt.activeMoves.length, marketUsable: nextBuilt.marketUsable, moves: nextBuilt.activeMoves });
+      a.send({ type: 'POINTED', destinations: nextBuilt.activeMoves.length, marketUsable: nextBuilt.marketUsable, moves: allKnown });
     } else {
-      resetToResults(nextBuilt.activeMoves, nextBuilt.marketUsable, shown);
+      resetToResults(nextBuilt.activeMoves, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
     }
   };
 
@@ -180,7 +202,13 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     const a = actorRef.current;
     const cur = stateKeyOf(a.getSnapshot().value);
     if (cur === 'results' || cur === 'alternatives') return;
-    if (cur.startsWith('destinationOpen') || cur === 'packPreview' || cur === 'dropped') {
+    if (cur.startsWith('destinationOpen') || cur === 'dropped') {
+      a.send({ type: 'BACK' });
+      return;
+    }
+    if (cur === 'packPreview') {
+      a.send({ type: 'HE_REVIEWS' });
+      a.send({ type: 'HE_SKIPS' });
       a.send({ type: 'BACK' });
       return;
     }
@@ -189,7 +217,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
       a.send({ type: 'BACK' });
       return;
     }
-    if (built) resetToResults(built.activeMoves, built.marketUsable, shown);
+    if (built) resetToResults(built.activeMoves, built.flaggedMoves, built.marketUsable, shown);
   }, [built, resetToResults, shown]);
 
   const handleSelectType = (kind: DestinationKind | 'all') => {
@@ -249,7 +277,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     saveAboutMeIfOptedIn(next);
     if (stateKey !== 'ask') {
       const nextBuilt = buildDirection({ description, pool, aboutMe: next, trackedMoves, keptIds, droppedIds, pastedMoves });
-      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.marketUsable, shown);
+      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
     }
   };
 
@@ -446,6 +474,8 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             })}
           </div>
 
+          <p className="text-sm text-text-muted" data-testid="results-freshness">{freshnessLine(pool, visibleMoves)}</p>
+
           <p className="min-h-6 text-xs text-text-muted" aria-live="polite" data-testid="dwell-status">
             {dwellText}
           </p>
@@ -564,6 +594,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             onClose={() => setAboutOpen(false)}
             onSave={handleSaveAboutMe}
           />
+          <UncheckedLines lines={snap.context.unchecked} />
         </div>
       ) : null}
     </section>
