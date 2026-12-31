@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Fail when the client build ships standing-answers content or a reference to it.
+ * Fail when the client build ships standing-answers content, a reference to it,
+ * or a sample catalog title, organisation or name from the test fixture.
  * Reports file and marker only, never the matched values.
  *
  * Run after a build: node scripts/ci-client-leak.mjs [dir]
@@ -9,6 +10,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { BUNDLED_CATALOG } from '../apps/web/tests/fixtures/direction-catalog.fixture.ts'
 
 export const SCHEMA_KEYS = [
   'office_days_ok',
@@ -26,6 +28,24 @@ export const SCHEMA_KEY_THRESHOLD = 3
 const TEXT_FILE = /\.(js|mjs|cjs|html|json|map|webmanifest|txt|css|svg|xml|md|yml|yaml|csv|ts)$/
 const IDENTIFIER = /\bSTANDING_ANSWERS\b/
 const PATH = /standing-answers/i
+const CATALOG_MARKER = 'sample catalog entry'
+
+export function catalogDistinctiveStrings(catalog = BUNDLED_CATALOG) {
+  const strings = []
+  for (const entry of catalog) {
+    const move = entry.move
+    if (typeof move.title === 'string' && move.title.length > 0) strings.push(move.title)
+    if ('organisation' in move && typeof move.organisation === 'string' && move.organisation.length > 0) {
+      strings.push(move.organisation)
+    }
+    if ('provider' in move && typeof move.provider === 'string' && move.provider.length > 0) {
+      strings.push(move.provider)
+    }
+  }
+  return [...new Set(strings)]
+}
+
+const CATALOG_STRINGS = catalogDistinctiveStrings()
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -55,6 +75,9 @@ export function scanDir(dir) {
     if (keys.length >= SCHEMA_KEY_THRESHOLD) {
       findings.push({ file, marker: `standing-answers schema keys (${keys.join(', ')})` })
     }
+    if (CATALOG_STRINGS.some((value) => text.includes(value))) {
+      findings.push({ file, marker: CATALOG_MARKER })
+    }
   }
   return findings
 }
@@ -70,10 +93,17 @@ function main() {
   const findings = scanDir(dist)
   if (findings.length > 0) {
     for (const { file, marker } of findings) console.error(`  ${file}: ${marker}`)
-    console.error(`FAIL: ${label} ships standing-answers content (${findings.length} finding(s))`)
+    const catalog = findings.filter((finding) => finding.marker === CATALOG_MARKER).length
+    const standing = findings.length - catalog
+    if (standing > 0) {
+      console.error(`FAIL: ${label} ships standing-answers content (${standing} finding(s))`)
+    }
+    if (catalog > 0) {
+      console.error(`FAIL: ${label} ships sample catalog entries (${catalog} finding(s))`)
+    }
     process.exit(1)
   }
-  console.log(`OK: ${label} has no standing-answers content`)
+  console.log(`OK: ${label} has no standing-answers content or sample catalog entries`)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()
