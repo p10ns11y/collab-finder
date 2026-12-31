@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "id": "collab-finder-workspace-architecture",
+  "title": "Collab Finder Workspace Architecture",
+  "type": "architecture",
+  "preset": "editorial",
+  "groups": [
+    {
+      "id": "surfaces",
+      "label": "User Surfaces",
+      "role": "frontend"
+    },
+    {
+      "id": "domain",
+      "label": "Matching & Reactor",
+      "role": "backend"
+    },
+    {
+      "id": "storage",
+      "label": "Local Persistence",
+      "role": "database"
+    },
+    {
+      "id": "providers",
+      "label": "External APIs",
+      "role": "external"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "desktop-ui",
+      "label": "Desktop Shell",
+      "sublabel": "apps/desktop/src/App.tsx",
+      "role": "frontend",
+      "group": "surfaces",
+      "summary": "React 19 and XState desktop UI for opportunity discovery, evaluation, and apply pack prep",
+      "cite": {
+        "path": "apps/desktop/src/App.tsx"
+      },
+      "rank": 0
+    },
+    {
+      "id": "web-ui",
+      "label": "Public Web Matcher",
+      "sublabel": "apps/web/index.html",
+      "role": "frontend",
+      "group": "surfaces",
+      "summary": "Browser-side React app deployed on Vercel that matches user profiles against a public job pool",
+      "cite": {
+        "path": "apps/web/index.html"
+      },
+      "rank": 0
+    },
+    {
+      "id": "core-engine",
+      "label": "Deterministic Core",
+      "sublabel": "packages/core/package.json",
+      "role": "backend",
+      "group": "domain",
+      "summary": "Browser-safe TypeScript matching engine with zero network or model calls",
+      "cite": {
+        "path": "packages/core/package.json"
+      },
+      "rank": 1
+    },
+    {
+      "id": "tauri-backend",
+      "label": "Tauri Rust Backend",
+      "sublabel": "src-tauri/src/lib.rs",
+      "role": "backend",
+      "group": "domain",
+      "summary": "Tauri v2 command layer orchestrating the finder reactor, firm facts, decisions, and CV pack export",
+      "cite": {
+        "path": "src-tauri/src/lib.rs"
+      },
+      "rank": 1
+    },
+    {
+      "id": "local-db",
+      "label": "SQLite & Keyring",
+      "sublabel": "src-tauri/src/db.rs",
+      "role": "database",
+      "group": "storage",
+      "summary": "Local SQLite database, operator pack storage, and OS keyring credential store",
+      "cite": {
+        "path": "src-tauri/src/db.rs"
+      },
+      "rank": 2
+    },
+    {
+      "id": "x-xai-apis",
+      "label": "X & xAI Services",
+      "sublabel": "src-tauri/src/xai.rs",
+      "role": "external",
+      "group": "providers",
+      "summary": "External X search, Platsbanken and firm feeds, and xAI evaluation APIs over post-quantum TLS",
+      "cite": {
+        "path": "src-tauri/src/xai.rs"
+      },
+      "rank": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "web-ui",
+      "to": "core-engine",
+      "label": "In-browser match",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "desktop-ui",
+      "to": "tauri-backend",
+      "label": "Tauri IPC",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "tauri-backend",
+      "to": "local-db",
+      "label": "SQLite + Keyring",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "tauri-backend",
+      "to": "x-xai-apis",
+      "label": "HTTPS / PQC TLS",
+      "kind": "emphasis"
+    }
+  ],
+  "citations": [
+    {
+      "id": "c1",
+      "path": "package.json"
+    },
+    {
+      "id": "c2",
+      "path": "apps/desktop/src/App.tsx"
+    },
+    {
+      "id": "c3",
+      "path": "apps/web/index.html"
+    },
+    {
+      "id": "c4",
+      "path": "packages/core/package.json"
+    },
+    {
+      "id": "c5",
+      "path": "src-tauri/src/lib.rs"
+    },
+    {
+      "id": "c6",
+      "path": "src-tauri/src/db.rs"
+    },
+    {
+      "id": "c7",
+      "path": "src-tauri/src/xai.rs"
+    },
+    {
+      "id": "c8",
+      "path": "src-tauri/src/finder_reactor.rs"
+    }
+  ]
+}

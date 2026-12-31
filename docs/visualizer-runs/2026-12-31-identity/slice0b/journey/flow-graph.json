@@ -1,0 +1,75 @@
+{
+  "nodes": [
+    {
+      "id": "f1",
+      "label": "Enter profile or role",
+      "sublabel": "Describe skills or paste JD",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "User describes their background in apps/web or pastes a job URL or description into the desktop Discover screen with local CV facts."
+    },
+    {
+      "id": "f2",
+      "label": "Match locally",
+      "sublabel": "Deterministic scoring",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "state",
+      "detail": "packages/core scores public roles entirely in the browser, while the Rust backend resolves local firm facts, warm paths, and cached listings from SQLite."
+    },
+    {
+      "id": "f3",
+      "label": "Evaluate and draft",
+      "sublabel": "Guarded xAI & X checks",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "guarded",
+      "dimensionLayer": "runtime",
+      "detail": "In the desktop app, the Rust reactor invokes X search and xAI under explicit pause checks to evaluate role fit and draft tailored preparation notes."
+    },
+    {
+      "id": "f4",
+      "label": "Confirm and export",
+      "sublabel": "Human-approved pack",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "User reviews the prepared pack and explicitly confirms before opening the external posting or generating a tailored apply CV PDF."
+    }
+  ],
+  "edges": [
+    {
+      "id": "fe_1",
+      "from": "f1",
+      "to": "f2",
+      "label": "submit",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_2",
+      "from": "f2",
+      "to": "f3",
+      "label": "evaluate",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_3",
+      "from": "f3",
+      "to": "f4",
+      "label": "confirm",
+      "kind": "emphasis"
+    }
+  ]
+}

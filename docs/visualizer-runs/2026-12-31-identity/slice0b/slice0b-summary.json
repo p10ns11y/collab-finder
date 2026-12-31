@@ -1,0 +1,153 @@
+{
+  "harness": "agy",
+  "model": "gemini-4-neon-high",
+  "taskSha256": "74560ea4e70bc12b739f65f554855dbe1ebdf2ff95d9eff27941c32d5702d860",
+  "taskBytes": 1443,
+  "startedAt": "2026-12-31T22:56:58.224Z",
+  "finishedAt": "2026-12-31T23:09:05.778Z",
+  "projectId": "1cb28c6e-0ab1-4c08-a79f-415202c9430c",
+  "title": "Collab Finder Workspace",
+  "stageTimesMs": {
+    "understanding": 14604,
+    "shaping": 33944,
+    "baselineBoot": 795,
+    "edit": 673057
+  },
+  "stageTimesSec": {
+    "understanding": 14.6,
+    "shaping": 33.9,
+    "baselineBoot": 0.8,
+    "edit": 673.1
+  },
+  "totalWallMs": 726546,
+  "totalWallSec": 726.5,
+  "siTurnsCompleted": 3,
+  "totalToolCalls": 192,
+  "acpTurns": [
+    {
+      "turn": 1,
+      "stage": "folder-understanding",
+      "durationSec": 12.6,
+      "promptChars": 44347,
+      "replyChars": 2474,
+      "imagesAttached": 0,
+      "toolCallsCount": 0,
+      "toolSamples": []
+    },
+    {
+      "turn": 2,
+      "stage": "folder-shaping",
+      "durationSec": 33.2,
+      "promptChars": 2200,
+      "replyChars": 6267,
+      "imagesAttached": 0,
+      "toolCallsCount": 0,
+      "toolSamples": []
+    },
+    {
+      "turn": 3,
+      "stage": "folder-edit",
+      "durationSec": 668.9,
+      "promptChars": 4803,
+      "replyChars": 5864,
+      "imagesAttached": 0,
+      "toolCallsCount": 192,
+      "toolSamples": [
+        "execute:git status -sb && git log -n 5 --oneline && ls -la apps/web && find apps/web/src apps/web/check apps/web/e2e apps/web/test apps/web/tests -maxdepth 3 2>/dev/null || true",
+        "read:check/copy.test.ts",
+        "read:check/copy-phrases.ts",
+        "read:check/copy-allowlist.json",
+        "read:web/README.md",
+        "read:check/copy.test.ts",
+        "read:check/copy-allowlist.json",
+        "read:check/copy-phrases.ts",
+        "read:web/README.md",
+        "execute:git status -sb && git log -n 5 --oneline && ls -la apps/web && find apps/web/src apps/web/check apps/web/e2e apps/web/test apps/web/tests -maxdepth 3 2>/dev/null || true",
+        "execute:git show c1d7594 --stat && echo \"--- GREP ---\" && grep -rnE \"needsCheck|Pack approved|Open source|Not checked|no source connected|Sources:|Postings belong|checked |engineering roles|Where postings|legality|privacy\" apps/web/src apps/web/check apps/web/tests apps/web/public 2>/dev/null || true",
+        "read:src/direction-tracking.tsx",
+        "read:src/direction-pack.tsx",
+        "read:src/direction-move-card.tsx",
+        "read:src/unchecked-lines.tsx",
+        "read:src/direction-move-card.tsx",
+        "read:src/direction-pack.tsx",
+        "read:src/unchecked-lines.tsx",
+        "read:src/direction-tracking.tsx",
+        "execute:git show c1d7594 --stat && echo \"--- GREP ---\" && grep -rnE \"needsCheck|Pack approved|Open source|Not checked|no source connected|Sources:|Postings belong|checked |engineering roles|Where postings|legality|privacy\" apps/web/src apps/web/check apps/web/tests apps/web/public 2>/dev/null || true",
+        "read:src/App.tsx",
+        "read:src/direction-stage.tsx",
+        "read:src/connector-registry.ts",
+        "read:src/direction-data.ts"
+      ]
+    }
+  ],
+  "approvals": [],
+  "changeHttpStatus": 200,
+  "finalState": {
+    "stage": "running",
+    "revision": 2,
+    "statusLine": "Updated apps/web/src/direction-tracking.tsx, apps/web/src/direction-pack.tsx, apps/web/src/direction-move-card.tsx, apps/web/src/connector-registry.ts in \"Collab Finder Workspace\" (v2) and verified live.",
+    "app": {
+      "status": "running",
+      "url": "http://127.0.0.1:46611",
+      "port": 46611,
+      "sandboxRootLabel": "folder/direct",
+      "health": "healthy",
+      "lastUpdatedAt": "2026-12-31T23:09:04.472Z"
+    },
+    "verification": {
+      "passed": true,
+      "desktopScreenshot": "verify-desktop-v2.png",
+      "mobileScreenshot": "verify-mobile-v2.png",
+      "interactionsChecked": 1,
+      "interactionsPassed": 1,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "overflowDesktop": 0,
+      "overflowMobile": 0,
+      "revisionPasses": 0,
+      "summary": "Desktop 1280px and mobile 390px verified: 0 errors, 0 overflow, 1/1 interactions passed."
+    },
+    "evidence": [
+      {
+        "id": "ev-sandbox",
+        "check": "Sandboxed folder boundary",
+        "verdict": "pass",
+        "detail": "Every read and edit stays strictly inside folder/direct",
+        "at": "2026-12-31T22:57:00.333Z"
+      },
+      {
+        "id": "ev-codebase",
+        "check": "Codebase inspected",
+        "verdict": "pass",
+        "detail": "220 files scanned, 20 source files read by Antigravity",
+        "at": "2026-12-31T22:57:14.757Z"
+      },
+      {
+        "id": "ev-arch",
+        "check": "Archify-Lite IR checked",
+        "verdict": "pass",
+        "detail": "6 components, 4 connections, 2768 B / 6144 B (editorial)",
+        "at": "2026-12-31T22:57:48.581Z"
+      },
+      {
+        "id": "ev-preview-1",
+        "check": "Folder dev server (v1)",
+        "verdict": "pass",
+        "detail": "pnpm run dev serving live at http://127.0.0.1:5173",
+        "at": "2026-12-31T22:57:50.488Z"
+      },
+      {
+        "id": "ev-edit-2",
+        "check": "Folder edit verified live (v2)",
+        "verdict": "pass",
+        "detail": "apps/web/src/direction-tracking.tsx, apps/web/src/direction-pack.tsx, apps/web/src/direction-move-card.tsx, apps/web/src/connector-registry.ts · Desktop 1280px and mobile 390px verified: 0 errors, 0 overflow, 1/1 interactions passed.",
+        "at": "2026-12-31T23:09:04.471Z"
+      }
+    ],
+    "architectureNodes": 6,
+    "architecturePreset": "editorial",
+    "decisionsCount": 4
+  },
+  "dataDir": "<home>/dev/agentic-reactor/study-direction-1231/visualizer-data",
+  "acpRecordPath": "<home>/dev/agentic-reactor/study-direction-1231/logs/slice0b-acp.jsonl"
+}

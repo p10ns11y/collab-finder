@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "jf-1-myc5yox7",
+  "projectId": "1cb28c6e-0ab1-4c08-a79f-415202c9430c",
+  "source": {
+    "kind": "folder",
+    "name": "direct",
+    "folderKind": "codebase",
+    "previewScript": "dev",
+    "previewCommand": "pnpm --dir apps/web run dev"
+  },
+  "title": "Collab Finder Workspace",
+  "prompt": "Existing project: direct",
+  "goalSummary": "A monorepo for kanithanj.ai (collab-finder) that combines a Tauri v2 desktop app for evaluating opportunities and generating application packs with a public browser-based role matcher powered by a deterministic TypeScript core.",
+  "stack": null,
+  "stage": "running",
+  "revision": 2,
+  "siHarness": "Antigravity",
+  "siTurns": 3,
+  "activeCandidateId": "",
+  "designSkillsUsed": [],
+  "verification": {
+    "passed": true,
+    "desktopScreenshot": "verify-desktop-v2.png",
+    "mobileScreenshot": "verify-mobile-v2.png",
+    "interactionsChecked": 1,
+    "interactionsPassed": 1,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "overflowDesktop": 0,
+    "overflowMobile": 0,
+    "revisionPasses": 0,
+    "summary": "Desktop 1280px and mobile 390px verified: 0 errors, 0 overflow, 1/1 interactions passed."
+  },
+  "choices": [
+    {
+      "id": "choice-1",
+      "prompt": "Which part of the monorepo do you want to focus on first?",
+      "resolvedChoice": null
+    }
+  ],
+  "sandboxRoot": "folder/direct",
+  "liveUrl": "http://127.0.0.1:46611",
+  "error": null
+}

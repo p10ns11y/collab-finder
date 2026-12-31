@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph surfaces["User Surfaces"]
+    desktop_ui["Desktop Shell"]
+    web_ui["Public Web Matcher"]
+  end
+  subgraph domain["Matching & Reactor"]
+    core_engine["Deterministic Core"]
+    tauri_backend["Tauri Rust Backend"]
+  end
+  subgraph storage["Local Persistence"]
+    local_db["SQLite & Keyring"]
+  end
+  subgraph providers["External APIs"]
+    x_xai_apis["X & xAI Services"]
+  end
+  web_ui ==>|"In-browser match"| core_engine
+  desktop_ui ==>|"Tauri IPC"| tauri_backend
+  tauri_backend ==>|"SQLite + Keyring"| local_db
+  tauri_backend ==>|"HTTPS / PQC TLS"| x_xai_apis
+

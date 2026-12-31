@@ -1,0 +1,30 @@
+{
+  "title": "Collab Finder Workspace",
+  "goalSummary": "A monorepo for kanithanj.ai (collab-finder) that combines a Tauri v2 desktop app for evaluating opportunities and generating application packs with a public browser-based role matcher powered by a deterministic TypeScript core.",
+  "plan": [
+    {
+      "id": "step-1",
+      "title": "Workspace layout mapped",
+      "detail": "Found a pnpm workspace containing apps/desktop (React 19, Vite, Tailwind CSS, XState), apps/web (public React + Vite matcher with WebMCP and XState), packages/core (deterministic, network-free matching logic), and src-tauri (Rust Tauri v2 b",
+      "status": "done"
+    },
+    {
+      "id": "step-2",
+      "title": "Architecture seams identified",
+      "detail": "packages/core provides shared deterministic matching for apps/web, while apps/desktop communicates with src-tauri commands for local SQLite storage, credentials, opportunity ingestion, and CV pack generation; scripts/ and apps/web/check/ en",
+      "status": "done"
+    },
+    {
+      "id": "step-3",
+      "title": "Local preview paths confirmed",
+      "detail": "Run the desktop shell with pnpm tauri dev (Vite on 127.0.0.1:5173) or frontend-only via pnpm dev, and run the public site via pnpm --filter @kanithanj/web dev or preview on port 4173; verify with pnpm type-check, pnpm verify, and cargo test",
+      "status": "done"
+    },
+    {
+      "id": "step-4",
+      "title": "Ready for targeted edits",
+      "detail": "All workspace boundaries, build scripts, and safety rules (including keeping operator runtime data and credentials untouched) are clear and ready for in-place changes.",
+      "status": "done"
+    }
+  ]
+}
