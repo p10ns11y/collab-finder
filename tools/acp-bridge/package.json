@@ -1,0 +1,6 @@
+{
+  "name": "acp-bridge",
+  "private": true,
+  "type": "module",
+  "description": "Unpublished local ACP bridge for the kanithanj.ai public site"
+}
