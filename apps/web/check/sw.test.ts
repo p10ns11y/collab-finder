@@ -233,15 +233,26 @@ test('activate claims and returns without waiting for the handshake or navigatio
   assert.deepEqual(stale.navigated, []);
 });
 
-test('after activate a window that does not answer the handshake is navigated once onto the new build', async () => {
+test('after activate a window that does not answer the handshake is left alone', async () => {
   const sw = swSource();
   const stale = fakeClient({ reply: null });
   const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [stale]);
   await worker.wait('install');
   await worker.wait('activate');
   await worker.settleRefresh();
-  assert.deepEqual(stale.navigated, [stale.url]);
+  assert.deepEqual(stale.navigated, []);
   assert.deepEqual(stale.notices, []);
+});
+
+test('after activate a window that answers unsaved false on another build is navigated once', async () => {
+  const sw = swSource();
+  const clean = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: false } });
+  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [clean]);
+  await worker.wait('install');
+  await worker.wait('activate');
+  await worker.settleRefresh();
+  assert.deepEqual(clean.navigated, [clean.url]);
+  assert.deepEqual(clean.notices, []);
 });
 
 test('activate never navigates a window that is already on the current build', async () => {
