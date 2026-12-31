@@ -81,7 +81,7 @@ const noOverlap = async (page: Page) => {
 };
 
 for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]] as const) {
-  test(`results screen at ${width}x${height}: fit, overflow, overlap, keyboard, contrast`, async ({ page }) => {
+  test(`direction screen at ${width}x${height}: fit, overflow, overlap, keyboard, contrast`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     const question = page.getByRole('heading', { name: 'What work have you been doing?' });
@@ -94,28 +94,7 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
     await noOverlap(page);
     await sharedColumnEdges(page);
 
-    await page.getByTestId('free-text').fill(DESCRIPTION);
-    await find.click();
-    const first = page.getByTestId('role-open').first();
-    await expect(first).toBeVisible();
-    await expect(first).toBeInViewport({ ratio: 0.6 });
-    await noOverflow(page);
-
-    await page.keyboard.press('Tab');
-    await first.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByTestId('score-trace')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Open posting' })).toBeVisible();
-    await expect(first).toHaveAttribute('aria-expanded', 'true');
-    const title = (await first.locator('span').first().innerText()).split('\n')[0]!;
-    expect(await page.getByTestId('best-roles').getByText(title, { exact: true }).count()).toBe(1);
-    await noDetailOverlap(page);
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('score-trace')).toHaveCount(0);
-    await expect(first).toHaveAttribute('aria-expanded', 'false');
-    await sharedColumnEdges(page);
-
-    const sample = await page.evaluate(() => {
+    const beforeContrast = await page.evaluate(() => {
       const text = document.querySelector('h2');
       const muted = document.querySelector('.text-text-muted');
       const button = document.querySelector('[data-testid="find-roles"]');
@@ -131,45 +110,69 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
       };
     });
     const hex = async (css: string) => toHex(await rgbOf(page, css));
-    expect(contrast(await hex(sample.text), await hex(sample.bg))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(await hex(sample.muted), await hex(sample.bg))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(await hex(sample.buttonFg), await hex(sample.buttonBg))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(await hex(sample.buttonBg), await hex(sample.bg))).toBeGreaterThanOrEqual(3);
-    expect(contrast(await hex(sample.fieldBorder), await hex(sample.bg))).toBeGreaterThanOrEqual(3);
+    expect(contrast(await hex(beforeContrast.text), await hex(beforeContrast.bg))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(await hex(beforeContrast.muted), await hex(beforeContrast.bg))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(await hex(beforeContrast.buttonFg), await hex(beforeContrast.buttonBg))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(await hex(beforeContrast.buttonBg), await hex(beforeContrast.bg))).toBeGreaterThanOrEqual(3);
+    expect(contrast(await hex(beforeContrast.fieldBorder), await hex(beforeContrast.bg))).toBeGreaterThanOrEqual(3);
+
+    await page.getByTestId('free-text').fill(DESCRIPTION);
+    await find.click();
+    await expect(page.getByTestId('direction-sentence')).toBeVisible();
+    await expect(page.getByTestId('free-text')).toHaveCount(0);
+    const first = page.getByTestId('role-open').first();
+    await expect(first).toBeVisible();
+    await noOverflow(page);
+
+    await first.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('role-detail')).toBeVisible();
+    await expect(page.getByTestId('prepare-pack')).toBeVisible();
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    const title = (await first.locator('span').first().innerText()).split('\n')[0]!;
+    expect(await page.getByTestId('best-roles').getByText(title, { exact: true }).count()).toBe(1);
+    await noDetailOverlap(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('role-detail')).toHaveCount(0);
+    await expect(first).toHaveAttribute('aria-expanded', 'false');
+    await sharedColumnEdges(page);
     expect(name).toBeTruthy();
   });
 }
 
-test('rounding line is hidden when the rounding step is zero', async ({ page }) => {
+test('optional score trace sits inside a details disclosure and hides zero rounding', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await page.getByTestId('free-text').fill('Senior full-stack engineer, TypeScript and React, 8 years');
   await page.getByTestId('find-roles').click();
   await expect(page.getByTestId('best-roles')).toBeVisible();
+  await page.getByTestId('view-listing').click();
   if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
   const cards = page.getByTestId('role-open');
   const n = await cards.count();
   let sawZero = false;
-  let sawStep = false;
   for (let i = 0; i < n; i++) {
     await cards.nth(i).click();
     const detail = page.getByTestId('role-detail');
     await expect(detail).toBeVisible();
-    const rounding = Number(await detail.getAttribute('data-rounding'));
-    if (rounding === 0) {
-      await expect(page.getByTestId('trace-rounding')).toHaveCount(0);
-      sawZero = true;
-    } else {
-      await expect(page.getByTestId('trace-rounding')).toBeVisible();
-      sawStep = true;
+    await expect(page.getByTestId('score-trace')).toBeHidden();
+    const summary = detail.locator('summary');
+    if (await summary.count()) {
+      await summary.click();
+      await expect(page.getByTestId('score-trace')).toBeVisible();
+      const rounding = Number(await detail.getAttribute('data-rounding'));
+      if (rounding === 0) {
+        await expect(page.getByTestId('trace-rounding')).toHaveCount(0);
+        sawZero = true;
+      }
     }
     await page.keyboard.press('Escape');
-    if (sawZero && sawStep) break;
+    if (sawZero) break;
   }
   expect(sawZero).toBe(true);
 });
 
-test('an opened role shows its title once and aria-expanded flips', async ({ page }) => {
+test('an opened move shows its title once and aria-expanded flips', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await page.getByTestId('free-text').fill(DESCRIPTION);

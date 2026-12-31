@@ -214,11 +214,11 @@ export function App() {
   };
 
   return (
-    <div className={showAll ? 'mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16' : 'mx-auto w-full max-w-2xl px-4 py-8 sm:px-6'} data-step={step}>
+    <div className={showAll ? 'mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16' : 'mx-auto w-full max-w-[40rem] px-4 py-8 sm:px-6'} data-step={step}>
       <header className={showAll ? 'mb-6 lg:mb-12' : 'mb-8'} data-column="header">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-sm font-semibold tracking-tight text-text-muted">kanithanj.ai</h1>
-          <a className="text-xs text-text-muted underline" href="/compare">Compare with career-ops</a>
+          <a className="inline-flex min-h-11 items-center text-xs text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="/compare">Compare with career-ops</a>
         </div>
         <p className="mt-1 text-xs text-text-muted" data-testid="freshness">
           {pool
@@ -331,10 +331,10 @@ export function App() {
       <footer className="mt-12 border-t border-hairline pt-4 text-xs text-text-muted" data-column="footer">
         <p>Public job facts and links only. Postings belong to the employers; always check the posting before applying.</p>
         <p className="mt-2">Sources: employers' public job boards on Greenhouse, Ashby, Lever and Workable, Platsbanken (JobTech, CC0) and Teamtailor career pages. No posting text is copied.</p>
-        <p className="mt-2">
-          <a className="underline" href={REMOVAL_URL} rel="noopener noreferrer" target="_blank">Ask to remove a listing</a>
-          {' · '}<a className="underline" href="/compare">Compare with career-ops</a>
-          {' · '}<a className="underline" href="/privacy">Privacy and terms</a>
+        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a className="inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-accent" href={REMOVAL_URL} rel="noopener noreferrer" target="_blank">Ask to remove a listing</a>
+          <a className="inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-accent" href="/compare">Compare with career-ops</a>
+          <a className="inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-accent" href="/privacy">Privacy and terms</a>
         </p>
       </footer>
     </div>

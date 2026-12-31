@@ -1,8 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createActor } from 'xstate';
+import { directionMachine, stateKeyOf } from '../src/direction-machine.ts';
 import { next, START } from '../src/flow.ts';
-import { buildFlowGraphExport, buildResultsGraphExport, serializeGraphExport, type GraphExport } from './liturgy-export-graph.ts';
+import {
+  buildDirectionGraphExport,
+  buildFlowGraphExport,
+  buildResultsGraphExport,
+  serializeGraphExport,
+  type GraphExport,
+} from './liturgy-export-graph.ts';
 
 type Intent = {
   id: string;
@@ -49,14 +57,18 @@ export function checkLiturgy(intent: Intent, graph: GraphExport, snapshot: Graph
 
   const intentEdges = new Set(intent.transitions.map(edgeKey));
   const graphEdges = new Set(graph.transitions.map(edgeKey));
-  const intentByPair = new Map(intent.transitions.map(edge => [`${edge.from}|${edge.event}`, edge]));
+  const intentByPair = new Map<string, Array<{ from: string; event: string; to: string }>>();
+  for (const edge of intent.transitions) {
+    const key = `${edge.from}|${edge.event}`;
+    intentByPair.set(key, [...(intentByPair.get(key) ?? []), edge]);
+  }
   for (const edge of intent.transitions) {
     if (!graphEdges.has(edgeKey(edge))) findings.add(`missing-transition ${edge.from} ${edge.event} ${edge.to}`);
   }
   for (const edge of graph.transitions) {
     if (intentEdges.has(edgeKey(edge))) continue;
     const expected = intentByPair.get(`${edge.from}|${edge.event}`);
-    if (expected) findings.add(`wrong-target ${edge.from} ${edge.event} ${edge.to}`);
+    if (expected && expected.length > 0) findings.add(`wrong-target ${edge.from} ${edge.event} ${edge.to}`);
     else findings.add(`extra-transition ${edge.from} ${edge.event} ${edge.to}`);
   }
 
@@ -72,6 +84,28 @@ function checkFlowInvariants(): string[] {
   const loaded = next(START, { type: 'POOL_LOADED' });
   if (!loaded || loaded.step !== 'find') findings.push('invariant-violation INV-FLOW-001 pool');
   if (loaded && next(loaded, { type: 'CONFIRM' }) !== null) findings.push('invariant-violation INV-FLOW-001 confirm-from-find');
+  return findings;
+}
+
+function checkDirectionInvariants(): string[] {
+  const findings: string[] = [];
+  const actor = createActor(directionMachine).start();
+  if (stateKeyOf(actor.getSnapshot().value) !== 'ask') findings.push('invariant-violation INV-DIR-001 start');
+  actor.send({ type: 'DESCRIBE', text: 'Senior backend engineer, Go and Postgres' });
+  actor.send({ type: 'POINTED', destinations: 1, marketUsable: true, moves: [{ id: 'r1', kind: 'listing', title: 'Role', source: 'pool', postedAt: '2026-11-10', checkedAt: '2026-11-19', reason: 'Fit', organisation: 'Org', url: 'https://example.com' }] });
+  actor.send({ type: 'PICK', id: 'r1', kind: 'listing' });
+  actor.send({ type: 'SCREEN_PASS' });
+  actor.send({ type: 'PREPARE' });
+  actor.send({ type: 'RESEARCHED', unchecked: [] });
+  actor.send({ type: 'DRAFTED' });
+  actor.send({ type: 'HE_REVIEWS' });
+  actor.send({ type: 'HE_APPROVES' });
+  if (stateKeyOf(actor.getSnapshot().value) !== 'approved') findings.push('invariant-violation INV-DIR-002 approved');
+  actor.send({ type: 'HE_MOVED', record: 'productAuto' as never });
+  if (stateKeyOf(actor.getSnapshot().value) !== 'approved') findings.push('invariant-violation INV-DIR-002 refused-auto-move');
+  actor.send({ type: 'HE_CHANGES' });
+  if (actor.getSnapshot().context.approvedVersion !== null) findings.push('invariant-violation INV-DIR-003 edit-clears-approval');
+  actor.stop();
   return findings;
 }
 
@@ -136,15 +170,14 @@ function seededFaults(intent: Intent, graph: GraphExport, snapshot: GraphExport)
   ];
 }
 
-function runOne(name: 'flow' | 'results') {
+function runOne(name: 'flow' | 'results' | 'direction') {
   const intent = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-intent.json`), 'utf8')) as Intent;
   const snapshot = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-graph.snapshot.json`), 'utf8')) as GraphExport;
-  const graphA = name === 'flow' ? buildFlowGraphExport() : buildResultsGraphExport();
-  const graphB = name === 'flow' ? buildFlowGraphExport() : buildResultsGraphExport();
-  const findings = [
-    ...checkLiturgy(intent, graphA, snapshot),
-    ...(name === 'flow' ? checkFlowInvariants() : []),
-  ];
+  const build = name === 'flow' ? buildFlowGraphExport : name === 'results' ? buildResultsGraphExport : buildDirectionGraphExport;
+  const graphA = build();
+  const graphB = build();
+  const extra = name === 'flow' ? checkFlowInvariants() : name === 'direction' ? checkDirectionInvariants() : [];
+  const findings = [...checkLiturgy(intent, graphA, snapshot), ...extra];
   const deterministic = serializeGraphExport(graphA) === serializeGraphExport(graphB);
   const faults = seededFaults(intent, graphA, snapshot).map(fault => {
     const hits = fault.run();
@@ -155,7 +188,7 @@ function runOne(name: 'flow' | 'results') {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const reports = [runOne('flow'), runOne('results')];
+  const reports = [runOne('flow'), runOne('results'), runOne('direction')];
   const failed: string[] = [];
   for (const report of reports) {
     console.log(`liturgy oracle=${report.graph.id} states=${report.graph.states.length} transitions=${report.graph.transitions.length} findings=${report.findings.length} deterministic=${report.deterministic}`);

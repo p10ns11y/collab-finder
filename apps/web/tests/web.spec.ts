@@ -38,7 +38,7 @@ test('0 network requests carry the description, goal or likes; nothing is stored
   const leaking = requests.filter(r => carries(r, MARKER) || carries(r, 'Postgres, distributed') || carries(r, 'Wombatlike'));
   console.log(`REQUESTS total=${requests.length} carrying_description=${leaking.length}`);
   expect(leaking).toHaveLength(0);
-  expect(requests.every(r => new URL(r.url()).origin === 'http://127.0.0.1:4173')).toBe(true);
+  expect(requests.every(r => new URL(r.url()).origin === new URL(page.url()).origin)).toBe(true);
   await expect(page.getByTestId('results')).not.toContainText(MARKER);
 });
 
@@ -648,7 +648,7 @@ test('second visit: /privacy and /privacy.html load through the installed worker
   await context.setOffline(false);
 });
 
-test('reveal: one question first, then the three best roles, a trace, and no request carries the description @firefox', async ({ page }) => {
+test('reveal: one question first, then direction moves, optional trace, and no request carries the description @firefox', async ({ page }) => {
   const requests: Request[] = [];
   page.on('request', r => requests.push(r));
   await page.goto('/');
@@ -658,14 +658,15 @@ test('reveal: one question first, then the three best roles, a trace, and no req
   await page.getByTestId('free-text').fill(`Senior backend engineer, Go and Postgres, distributed systems ${MARKER}`);
   await page.getByTestId('find-roles').click();
   await expect(page.getByTestId('results')).toBeVisible();
-  await expect(page.getByTestId('best-roles').locator('[data-posting-id]')).toHaveCount(3);
+  await expect(page.getByTestId('best-roles').locator('[data-posting-id]')).toHaveCount(6);
   await page.getByTestId('role-open').first().click();
-  await expect(page.getByTestId('score-trace')).toBeVisible();
   await expect(page.getByTestId('next-step')).toBeVisible();
+  await page.locator('[data-testid="trace-details"] summary').click();
+  await expect(page.getByTestId('score-trace')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('show-more')).toBeVisible();
   await page.getByTestId('show-more').click();
-  expect(await page.getByTestId('best-roles').locator('[data-posting-id]').count()).toBeGreaterThan(3);
+  expect(await page.getByTestId('best-roles').locator('[data-posting-id]').count()).toBeGreaterThan(6);
   const stored = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), document.cookie]));
   expect(stored).not.toContain(MARKER);
   expect(requests.filter(r => carries(r, MARKER) || carries(r, 'Postgres, distributed'))).toHaveLength(0);
@@ -676,12 +677,13 @@ test('after load, using the results screen makes no network requests', async ({ 
   await expect(page.getByTestId('freshness')).toHaveText(/[\d,]+ engineering roles at [\d,]+ tech companies/);
   await page.waitForLoadState('networkidle');
   const after: string[] = [];
-  page.on('request', r => { const u = new URL(r.url()); if (!(u.origin === 'http://127.0.0.1:4173' && /^\/assets\//.test(u.pathname))) after.push(r.url()); });
+  const origin = new URL(page.url()).origin;
+  page.on('request', r => { const u = new URL(r.url()); if (!(u.origin === origin && /^\/assets\//.test(u.pathname))) after.push(r.url()); });
   await page.getByTestId('free-text').fill('Senior backend engineer, Go and Postgres, distributed systems');
   await page.getByTestId('find-roles').click();
   await expect(page.getByTestId('results')).toBeVisible();
   await page.getByTestId('role-open').first().click();
-  await expect(page.getByTestId('score-trace')).toBeVisible();
+  await expect(page.getByTestId('role-detail')).toBeVisible();
   await page.waitForTimeout(500);
   expect(after).toEqual([]);
 });
@@ -691,10 +693,10 @@ test('reveal respects reduced motion: no animation on revealed parts', async ({ 
   await page.goto('/');
   await page.getByTestId('free-text').fill('Senior backend engineer, Go and Postgres, distributed systems');
   await page.getByTestId('find-roles').click();
-  await expect(page.getByTestId('results')).toBeVisible();
-  expect(await page.getByTestId('results').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
+  await expect(page.getByTestId('direction-sentence')).toBeVisible();
+  expect(await page.getByTestId('direction-sentence').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  expect(await page.getByTestId('results').evaluate(e => getComputedStyle(e).animationName)).toBe('rise');
+  expect(await page.getByTestId('direction-sentence').evaluate(e => getComputedStyle(e).animationName)).toBe('rise');
 });
 
 test.describe('mobile reveal', () => {
