@@ -104,7 +104,7 @@ const pathOf = (input: RequestInfo | URL) => {
 };
 const settleStore = () => new Promise(resolve => setTimeout(resolve, 20));
 
-test('install skipWaiting, activate claims, and old kanithanj caches are removed', async () => {
+test('install skipWaiting, activate claims, and every cache except the current one is removed', async () => {
   const sw = swSource();
   const current = cacheName(sw);
   const fetchImpl: typeof fetch = async (input) => basic(`fresh:${pathOf(input)}`);
@@ -118,7 +118,7 @@ test('install skipWaiting, activate claims, and old kanithanj caches are removed
   const keys = await worker.caches.keys();
   assert.equal(keys.includes(current), true);
   assert.equal(keys.includes('kanithanj-v2-old'), false);
-  assert.equal(keys.includes('other-cache'), true);
+  assert.equal(keys.includes('other-cache'), false);
 });
 
 test('navigations hit the network first and use the cache only when fetch rejects', async () => {
@@ -177,9 +177,13 @@ test('hashed static assets stay cache-first', async () => {
   assert.deepEqual(calls, []);
 });
 
-test('registration reloads once on controllerchange after an existing worker, never on first install', () => {
+test('registration watches worker updates and does not reload on every controllerchange', () => {
   const main = readFileSync(here('../src/main.tsx'), 'utf8');
-  assert.match(main, /controllerchange/);
-  assert.match(main, /location\.reload\(\)/);
-  assert.match(main, /controller !== null|Boolean\(navigator\.serviceWorker\.controller\)/);
+  const update = readFileSync(here('../src/sw-update.ts'), 'utf8');
+  assert.match(main, /watchUpdates/);
+  assert.doesNotMatch(main, /controllerchange[\s\S]*location\.reload\(\)/);
+  assert.match(update, /New version available/);
+  assert.match(update, /pointerdown/);
+  assert.match(update, /keydown/);
+  assert.match(update, /input/);
 });

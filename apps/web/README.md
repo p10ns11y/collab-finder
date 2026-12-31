@@ -20,7 +20,7 @@ flowchart LR
 | `npx playwright test` | 0 requests carry the description, trap states, offline, 30 abuse inputs, axe |
 | `STAGE_DIR=… bash scripts/stage-deploy.sh` | build, rescan the bundled pool, write a deploy manifest |
 
-The production service worker takes over at once (`skipWaiting`, `clients.claim`) and drops older `kanithanj-*` caches. Navigations go to the network first and use the cached HTML only when the network fails, so a returning visitor gets the new build. Hashed static assets stay cache-first. After the first install, a controller change reloads the page once.
+The production service worker takes over at once (`skipWaiting`, `clients.claim`) and deletes every cache except the current one. Navigations go to the network first and use the cached HTML only when the network fails, so a returning visitor gets the new build. Hashed static assets stay cache-first. `/sw.js` is served with `Cache-Control: no-cache`. If a new worker is waiting or takes control before the visitor interacts, the page reloads once. After a pointer, key or input, a bottom notice reads "New version available" with a Refresh button and waits.
 
 ## What the checks prove
 
