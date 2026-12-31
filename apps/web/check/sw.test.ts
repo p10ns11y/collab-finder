@@ -34,7 +34,33 @@ const memoryCaches = () => {
   };
 };
 
-const loadWorker = (source: string, fetchImpl: typeof fetch) => {
+type FakeClient = {
+  url: string;
+  navigated: string[];
+  notices: unknown[];
+  postMessage: (data: unknown, transfer?: MessagePort[]) => void;
+  navigate: (url: string) => Promise<FakeClient>;
+};
+
+const fakeClient = (opts: { url?: string; reply?: { build: string; unsaved: boolean } | null }): FakeClient => {
+  const client: FakeClient = {
+    url: opts.url ?? `${ORIGIN}/`,
+    navigated: [],
+    notices: [],
+    postMessage: (data, transfer) => {
+      const msg = data as { type?: string };
+      if (msg.type === 'sw-refresh') client.notices.push(data);
+      if (msg.type === 'sw-hello' && transfer?.[0]) {
+        if (opts.reply) transfer[0].postMessage(opts.reply);
+        transfer[0].close();
+      }
+    },
+    navigate: async (url) => { client.navigated.push(url); return client; },
+  };
+  return client;
+};
+
+const loadWorker = (source: string, fetchImpl: typeof fetch, windows: FakeClient[] = []) => {
   const listeners = new Map<string, Listener>();
   const caches = memoryCaches();
   const state = { skipped: false, claimed: false };
@@ -43,11 +69,17 @@ const loadWorker = (source: string, fetchImpl: typeof fetch) => {
     Response,
     TypeError,
     Promise,
+    MessageChannel,
+    setTimeout,
+    clearTimeout,
     caches,
     fetch: fetchImpl,
     location: { origin: ORIGIN },
     skipWaiting: async () => { state.skipped = true; },
-    clients: { claim: async () => { state.claimed = true; } },
+    clients: {
+      claim: async () => { state.claimed = true; },
+      matchAll: async () => windows,
+    },
     addEventListener: (type: string, listener: Listener) => { listeners.set(type, listener); },
   };
   sandbox['self'] = sandbox;
@@ -175,6 +207,36 @@ test('hashed static assets stay cache-first', async () => {
   const hit = await worker.get(hashed);
   assert.equal(await hit.text(), `fresh:${hashed}`);
   assert.deepEqual(calls, []);
+});
+
+test('activate navigates a window that does not answer the handshake once onto the new build', async () => {
+  const sw = swSource();
+  const stale = fakeClient({ reply: null });
+  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [stale]);
+  await worker.wait('install');
+  await worker.wait('activate');
+  assert.deepEqual(stale.navigated, [stale.url]);
+  assert.deepEqual(stale.notices, []);
+});
+
+test('activate never navigates a window that is already on the current build', async () => {
+  const sw = swSource();
+  const current = fakeClient({ reply: { build: cacheName(sw), unsaved: false } });
+  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [current]);
+  await worker.wait('install');
+  await worker.wait('activate');
+  assert.deepEqual(current.navigated, []);
+  assert.deepEqual(current.notices, []);
+});
+
+test('activate skips a window with unsaved input and asks it to show the Refresh notice', async () => {
+  const sw = swSource();
+  const dirty = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: true } });
+  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [dirty]);
+  await worker.wait('install');
+  await worker.wait('activate');
+  assert.deepEqual(dirty.navigated, []);
+  assert.equal(dirty.notices.length, 1);
 });
 
 test('registration watches worker updates and does not reload on every controllerchange', () => {

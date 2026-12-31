@@ -57,6 +57,11 @@ const offlineServiceWorker = (): Plugin => ({
     const hash = createHash('sha256');
     for (const f of files) hash.update(readFileSync(join(dist, f)));
     const version = hash.digest('hex').slice(0, 16);
+    const build = `kanithanj-v2-${version}`;
+    for (const file of listFiles(dist).filter(f => f.endsWith('.html'))) {
+      const html = readFileSync(file, 'utf8');
+      if (html.includes('name="kanithanj-build"')) writeFileSync(file, html.replace(/<meta name="kanithanj-build" content="[^"]*" \/>/, `<meta name="kanithanj-build" content="${build}" />`));
+    }
     const linked = pageAssets(dist);
     const precache = [...new Set(['/', ...files.filter(f => !isRefreshable(f) && (linked.has(f) || !f.startsWith('/assets/'))).map(cleanUrl)])];
     const template = readFileSync(new URL('./sw.template.js', import.meta.url), 'utf8');
