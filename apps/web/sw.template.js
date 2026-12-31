@@ -29,38 +29,42 @@ self.addEventListener('install', event => {
 });
 
 const HELLO_MS = 500;
-const hello = (client) => new Promise((resolve) => {
+const LATE_MS = 100;
+const answers = new Map();
+const refreshClient = async (client) => {
   const channel = new MessageChannel();
-  const finish = (value) => {
-    clearTimeout(timer);
-    channel.port1.close();
-    resolve(value);
+  const note = (reply) => {
+    if (!reply || typeof reply !== 'object') return;
+    answers.set(client.id, reply);
+    if (reply.unsaved && reply.build !== CACHE) {
+      try { client.postMessage({ type: 'sw-refresh' }); } catch { undefined; }
+    }
   };
-  const timer = setTimeout(() => finish(null), HELLO_MS);
-  channel.port1.onmessage = (event) => finish(event.data ?? null);
+  channel.port1.onmessage = (event) => note(event.data ?? null);
   try {
     client.postMessage({ type: 'sw-hello' }, [channel.port2]);
   } catch {
-    finish(null);
+    channel.port1.close();
+    return;
   }
-});
+  await new Promise(resolve => setTimeout(resolve, HELLO_MS));
+  let reply = answers.get(client.id);
+  if (!reply) await new Promise(resolve => setTimeout(resolve, LATE_MS));
+  reply = answers.get(client.id);
+  channel.port1.close();
+  if (reply && reply.build === CACHE) return;
+  if (reply && reply.unsaved) return;
+  if (typeof client.navigate === 'function') await client.navigate(client.url);
+};
 const refreshWindows = async () => {
   const windows = await self.clients.matchAll({ type: 'window' });
-  await Promise.all(windows.map(async (client) => {
-    const reply = await hello(client);
-    if (reply && reply.build === CACHE) return;
-    if (reply && reply.unsaved) {
-      client.postMessage({ type: 'sw-refresh' });
-      return;
-    }
-    if (typeof client.navigate === 'function') await client.navigate(client.url);
-  }));
+  await Promise.all(windows.map(client => refreshClient(client).catch(() => undefined)));
 };
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => refreshWindows()),
-  );
+  const ready = caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim());
+  event.waitUntil(ready);
+  ready.then(() => { setTimeout(() => { refreshWindows().catch(() => undefined); }, 0); }).catch(() => undefined);
 });
 
 self.addEventListener('fetch', event => {

@@ -41,6 +41,8 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
       body: { append: (node: unknown) => { nodes.push(node as Record<string, unknown>); } },
       getElementById: (id: string) => nodes.find(n => n['id'] === id) ?? null,
       createElement: (tag: string) => makeEl(tag),
+      querySelector: () => ({ getAttribute: () => 'kanithanj-v2-now' }),
+      querySelectorAll: () => [],
     },
     win: {
       addEventListener: (type: string, fn: Handler) => add(winListeners, type, fn),
@@ -120,8 +122,21 @@ test('the page answers the build handshake and reports unsaved typed fields', as
 test('a sw-refresh message shows the existing notice', async () => {
   const env = fakeHost({ controller: {}, waiting: null });
   await watchUpdates(env.host);
+  env.fireWin('pointerdown');
   env.fireSw('message', { data: { type: 'sw-refresh' } });
-  assert.ok(env.notice());
+  env.fireSw('message', { data: { type: 'sw-refresh' } });
+  env.fireSw('controllerchange');
+  assert.equal(env.nodes.filter(n => n['id'] === 'sw-refresh').length, 1);
+  assert.equal(env.reloads(), 0);
+});
+
+test('a hello reply does not show the notice or reload', async () => {
+  const env = fakeHost({ controller: {}, waiting: null });
+  await watchUpdates(env.host);
+  const replies: unknown[] = [];
+  env.fireSw('message', { data: { type: 'sw-hello' }, ports: [{ postMessage: (data: unknown) => { replies.push(data); } } as unknown as MessagePort] });
+  assert.equal(replies.length, 1);
+  assert.equal(env.notice(), undefined);
   assert.equal(env.reloads(), 0);
 });
 
