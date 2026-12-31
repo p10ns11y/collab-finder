@@ -13,7 +13,7 @@ export const hasUnsavedInput = (doc: Document) =>
   [...doc.querySelectorAll('input, textarea')].some((node) => {
     const field = node as HTMLInputElement | HTMLTextAreaElement;
     if ('type' in field && (field.type === 'hidden' || field.type === 'button' || field.type === 'submit' || field.type === 'checkbox' || field.type === 'radio')) return false;
-    return field.value !== '' && field.value !== field.defaultValue;
+    return field.value.trim() !== '';
   });
 
 export const answerHello = (doc: Document) => ({ type: 'sw-hello' as const, build: pageBuild(doc), unsaved: hasUnsavedInput(doc) });
@@ -54,6 +54,11 @@ export const watchUpdates = async (host: UpdateHost) => {
 
   const onUpdate = () => {
     if (!hadController || refreshing) return;
+    const worker = host.sw.controller;
+    if (worker?.state === 'activating') {
+      worker.addEventListener('statechange', () => { if (worker.state === 'activated') onUpdate(); });
+      return;
+    }
     if (!interacted) reloadOnce();
     else show();
   };
