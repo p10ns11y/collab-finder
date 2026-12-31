@@ -1,0 +1,86 @@
+{
+  "harness": "opencode",
+  "model": "opencode/iceman-free",
+  "machine": "laptop-1",
+  "collabFinder": {
+    "repo": "p10ns11y/collab-finder",
+    "baseline": {
+      "mainHead": "9bc8314c6d700ddb878f92ad5b9998893f9eaf76",
+      "mainSubject": "Add /compare page (#152)",
+      "openPrs": [
+        {
+          "number": 149,
+          "title": "ci: pin tla2tools to commit bc1b506",
+          "headRefName": "ci/tla2tools-stable-pin"
+        }
+      ],
+      "builds": true,
+      "desktopBuildSec": 2.73,
+      "webBuildSec": 2.51,
+      "typeCheck": "pass",
+      "coreTests": "199/199 pass",
+      "devServerRuns": true,
+      "devServerErrors": 0,
+      "overflowMobile": 0
+    },
+    "changeRequest": "On the Discover screen, add a Quick Intake card above the opportunity empty state where you can enter a role title or URL, choose a priority (High, Normal, Watch), and click Stage Role to add it to a local staged-roles list with remove buttons so the browser preview is immediately useful offline, keeping desktop 1280px and mobile 390px clean with zero horizontal overflow.",
+    "direct": {
+      "elapsedSec": 170.2,
+      "runs": true,
+      "typeCheck": "pass",
+      "build": "pass",
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "overflowDesktop": 0,
+      "overflowMobile": 0,
+      "survivedReload": false,
+      "browserVerified": false
+    },
+    "visualizer": {
+      "openToRunningSec": 100.2,
+      "editElapsedSec": 164.9,
+      "siTurns": 3,
+      "architectureNodes": 5,
+      "architecturePreset": "editorial",
+      "runs": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "overflowDesktop": 0,
+      "overflowMobile": 0,
+      "interactionsChecked": 4,
+      "interactionsPassed": 4,
+      "survivedReload": true,
+      "browserVerified": true,
+      "noArtifactsInFolder": true,
+      "acpTurnBreakdown": [
+        {
+          "turn": 1,
+          "stage": "folder-understanding",
+          "durationSec": 30.6,
+          "promptChars": 39978,
+          "replyChars": 2062,
+          "imagesAttached": 0,
+          "toolCallsCount": 0
+        },
+        {
+          "turn": 2,
+          "stage": "folder-shaping",
+          "durationSec": 63.0,
+          "promptChars": 2279,
+          "replyChars": 4590,
+          "imagesAttached": 0,
+          "toolCallsCount": 0
+        },
+        {
+          "turn": 3,
+          "stage": "folder-edit",
+          "durationSec": 157.9,
+          "promptChars": 3579,
+          "replyChars": 459,
+          "imagesAttached": 0,
+          "toolCallsCount": 81
+        }
+      ]
+    }
+  }
+}
