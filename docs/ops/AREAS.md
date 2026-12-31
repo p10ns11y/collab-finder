@@ -62,7 +62,7 @@ flowchart LR
   ingest --> store
 ```
 
-An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC names on main at `9bc8314`: 91 directed edges. The hub edge folds 58 links (UI kit, messages, IPC). The other 33 are drawn. `<-->` is a two-way pair.
+An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC names on main at `7a361e9`: 91 directed edges. The hub edge folds 58 links (UI kit, messages, IPC). The other 33 are drawn. `<-->` is a two-way pair.
 
 15 areas share one tree. `bridge` has 12 neighbours. `store` is the data area the most others depend on. Cycles run through `shell`, `runtime`, `bridge`, `discover`, `hunt`, `xplore`, `pipeline`, `quest`, `credentials`, `store`, `packs`, `ingest`, `network`, and `hire-board`. `profile-data` only has incoming edges. `cv-renderer`, `ops`, `kanithanj-v0`, and `docs` have none. `ops` still chooses which checks run.
 <!-- /area-map-graph:mermaid -->
@@ -89,7 +89,7 @@ An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC 
 | network | data | `src-tauri/src/network_graph.rs`, `apps/desktop/src/core/domain/network-graph.ts`, `apps/desktop/src/view/screens/network-screen.tsx`, `data/connections.sample.csv`, `data/contacts.sample.csv`, `data/network-csv.md` |
 | hire-board | data | `src-tauri/src/hire_board.rs`, `apps/desktop/src/core/domain/hire-board.ts`, `apps/desktop/src/components/finder/hire-board-panel.tsx`, `data/hire-board/**` |
 | profile-data | data | `data/distillation/**`, `scripts/prune-public-projects.mjs`, `apps/desktop/src/web/fixtures/**`, except `data/distillation/x-search/**` |
-| ops | ops | `.github/**`, `scripts/ci-*`, `scripts/run-verify.mjs`, `scripts/cut-release.sh`, `scripts/ensure-lizard.sh`, `scripts/test-ensure-lizard.sh`, `scripts/sync-agent-skills.sh`, `scripts/gate.sh`, `scripts/area-map*`, `scripts/scan-web-privacy.mjs`, `scripts/operator-personal-names.mjs`, `scripts/web-preview*`, `dx/**`, `package.json`, `pnpm-lock.yaml`, `src-tauri/Cargo.*`, `src-tauri/icons/**`, `apps/desktop/tsconfig.json`, `apps/desktop/tsconfig.node.json`, `apps/desktop/vite.config.ts`, `apps/desktop/postcss.config.js`, `apps/desktop/stryker.config.json`, `.gitignore`, `src-tauri/.gitignore`, `session-sot.example`, `skills-lock.json`, `LICENSE`, `pnpm-workspace.yaml`, `apps/desktop/package.json` |
+| ops | ops | `.github/**`, `scripts/ci-*`, `scripts/run-verify.mjs`, `scripts/cut-release.sh`, `scripts/ensure-lizard.sh`, `scripts/test-ensure-lizard.sh`, `scripts/sync-agent-skills.sh`, `scripts/gate.sh`, `scripts/area-map*`, `scripts/liturgy*`, `.mcp.json`, `scripts/scan-web-privacy.mjs`, `scripts/operator-personal-names.mjs`, `scripts/web-preview*`, `dx/**`, `package.json`, `pnpm-lock.yaml`, `src-tauri/Cargo.*`, `src-tauri/icons/**`, `apps/desktop/tsconfig.json`, `apps/desktop/tsconfig.node.json`, `apps/desktop/vite.config.ts`, `apps/desktop/postcss.config.js`, `apps/desktop/stryker.config.json`, `.gitignore`, `src-tauri/.gitignore`, `session-sot.example`, `skills-lock.json`, `LICENSE`, `pnpm-workspace.yaml`, `apps/desktop/package.json` |
 | kanithanj-v0 | functional | `packages/**`, `apps/web/**`, `spec/**`, except `**/*.md` |
 | docs | docs | `**/*.md`, `docs/**`, `.agents/**`, `.grok/**`, `archive/**`, except `docs/qa/**`, `data/**`, `vendor/**`, `.github/**`, `src-tauri/tests/**`, `apps/desktop/src/web/fixtures/**` |
 
@@ -111,14 +111,14 @@ Lines are added plus deleted on main from 2026-12-01 (30 days) and 2026-10-02 (9
 | shell | functional | 0 / 0 | 1 / 4,376 | 11 / 10 (11) | Nightly | 10+ neighbours |
 | runtime | functional | 0 / 0 | 1 / 4,180 | 11 / 11 (11) | Nightly | 10+ neighbours |
 | store | data | 0 / 0 | 1 / 39 | 9 / 3 (10) | Nightly | 10+ neighbours; owns the database path; owns the sync path |
+| ops | ops | 4 / 71 | 26 / 4,744 | 0 / 0 (0) | Weekly | no import edges, but it sets which checks run |
 | hunt | functional | 2 / 57 | 6 / 4,858 | 4 / 8 (8) | Weekly | 1,000+ lines in 90 days |
 | xplore | functional | 1 / 4 | 2 / 459 | 8 / 6 (9) | Weekly | 9 neighbours |
-| ops | ops | 1 / 3 | 23 / 4,676 | 0 / 0 (0) | Weekly | no import edges, but it sets which checks run |
 | pipeline | functional | 0 / 0 | 2 / 2,710 | 5 / 5 (6) | Weekly | 1,000+ lines in 90 days |
 | packs | data | 0 / 0 | 6 / 1,829 | 7 / 5 (8) | Weekly | 1,000+ lines in 90 days |
 | credentials | functional | 0 / 0 | 1 / 1,227 | 4 / 5 (5) | Weekly | 1,000+ lines in 90 days |
-| kanithanj-v0 | functional | 2 / 885 | 26 / 13,095 | 0 / 0 (0) | Monthly | no import edges |
-| docs | docs | 4 / 278 | 34 / 1,880 | 0 / 0 (0) | Monthly | no import edges |
+| kanithanj-v0 | functional | 11 / 2,337 | 35 / 14,343 | 0 / 0 (0) | Monthly | no import edges |
+| docs | docs | 10 / 430 | 40 / 2,032 | 0 / 0 (0) | Monthly | no import edges |
 | network | data | 1 / 4 | 3 / 499 | 4 / 5 (5) | Monthly | quiet leaf |
 | hire-board | data | 1 / 2 | 2 / 240 | 3 / 5 (5) | Monthly | quiet leaf |
 | cv-renderer | functional | 0 / 0 | 2 / 3,061 | 0 / 0 (0) | Monthly | no import edges |
@@ -128,7 +128,7 @@ Lines are added plus deleted on main from 2026-12-01 (30 days) and 2026-10-02 (9
 
 5 nightly, 6 weekly, 8 monthly.
 
-Apart from area rows: 30 days 0 commits / 0 lines; 90 days 17 commits / 29,528 lines.
+Apart from area rows: 30 days 1 commits / 184 lines; 90 days 20 commits / 29,916 lines.
 <!-- /area-map-graph:cadence -->
 
 ## Schedule (UTC)

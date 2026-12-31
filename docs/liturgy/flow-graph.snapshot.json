@@ -1,0 +1,212 @@
+{
+  "schema_version": "graph-export.v1",
+  "id": "flowMachine",
+  "initial": "loading",
+  "states": [
+    "confirmed",
+    "confirming",
+    "failed",
+    "find",
+    "loading",
+    "matched",
+    "pack",
+    "tailored"
+  ],
+  "events": [
+    "CANCEL",
+    "CONFIRM",
+    "CONFIRM_FAILED",
+    "EDIT",
+    "MATCH_FAILED",
+    "MATCHED",
+    "PACK",
+    "POOL_FAILED",
+    "POOL_LOADED",
+    "REQUEST_CONFIRM",
+    "RETRY",
+    "TAILOR"
+  ],
+  "reachable": [
+    "confirmed",
+    "confirming",
+    "failed",
+    "find",
+    "loading",
+    "matched",
+    "pack",
+    "tailored"
+  ],
+  "terminal": [],
+  "transitions": [
+    {
+      "from": "confirmed",
+      "event": "EDIT",
+      "to": "find"
+    },
+    {
+      "from": "confirmed",
+      "event": "MATCH_FAILED",
+      "to": "find"
+    },
+    {
+      "from": "confirmed",
+      "event": "MATCHED",
+      "to": "matched"
+    },
+    {
+      "from": "confirmed",
+      "event": "PACK",
+      "to": "pack"
+    },
+    {
+      "from": "confirmed",
+      "event": "REQUEST_CONFIRM",
+      "to": "confirming"
+    },
+    {
+      "from": "confirmed",
+      "event": "TAILOR",
+      "to": "tailored"
+    },
+    {
+      "from": "confirming",
+      "event": "CANCEL",
+      "to": "matched"
+    },
+    {
+      "from": "confirming",
+      "event": "CONFIRM",
+      "to": "confirmed"
+    },
+    {
+      "from": "confirming",
+      "event": "CONFIRM_FAILED",
+      "to": "matched"
+    },
+    {
+      "from": "confirming",
+      "event": "REQUEST_CONFIRM",
+      "to": "confirming"
+    },
+    {
+      "from": "failed",
+      "event": "RETRY",
+      "to": "loading"
+    },
+    {
+      "from": "find",
+      "event": "EDIT",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "event": "MATCH_FAILED",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "event": "MATCHED",
+      "to": "matched"
+    },
+    {
+      "from": "loading",
+      "event": "POOL_FAILED",
+      "to": "failed"
+    },
+    {
+      "from": "loading",
+      "event": "POOL_LOADED",
+      "to": "find"
+    },
+    {
+      "from": "matched",
+      "event": "EDIT",
+      "to": "find"
+    },
+    {
+      "from": "matched",
+      "event": "MATCH_FAILED",
+      "to": "find"
+    },
+    {
+      "from": "matched",
+      "event": "MATCHED",
+      "to": "matched"
+    },
+    {
+      "from": "matched",
+      "event": "PACK",
+      "to": "pack"
+    },
+    {
+      "from": "matched",
+      "event": "REQUEST_CONFIRM",
+      "to": "confirming"
+    },
+    {
+      "from": "matched",
+      "event": "TAILOR",
+      "to": "tailored"
+    },
+    {
+      "from": "pack",
+      "event": "EDIT",
+      "to": "find"
+    },
+    {
+      "from": "pack",
+      "event": "MATCH_FAILED",
+      "to": "find"
+    },
+    {
+      "from": "pack",
+      "event": "MATCHED",
+      "to": "matched"
+    },
+    {
+      "from": "pack",
+      "event": "PACK",
+      "to": "pack"
+    },
+    {
+      "from": "pack",
+      "event": "REQUEST_CONFIRM",
+      "to": "confirming"
+    },
+    {
+      "from": "pack",
+      "event": "TAILOR",
+      "to": "tailored"
+    },
+    {
+      "from": "tailored",
+      "event": "EDIT",
+      "to": "find"
+    },
+    {
+      "from": "tailored",
+      "event": "MATCH_FAILED",
+      "to": "find"
+    },
+    {
+      "from": "tailored",
+      "event": "MATCHED",
+      "to": "matched"
+    },
+    {
+      "from": "tailored",
+      "event": "PACK",
+      "to": "pack"
+    },
+    {
+      "from": "tailored",
+      "event": "REQUEST_CONFIRM",
+      "to": "confirming"
+    },
+    {
+      "from": "tailored",
+      "event": "TAILOR",
+      "to": "tailored"
+    }
+  ]
+}

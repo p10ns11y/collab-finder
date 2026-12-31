@@ -26,6 +26,9 @@
     "firm-list": "node scripts/generate-firm-list.mjs",
     "backup-db": "bash scripts/backup-db.sh",
     "complexity": "bash scripts/ci-complexity.sh",
+    "liturgy": "bash scripts/liturgy-guard.sh",
+    "liturgy:snapshot": "bash scripts/liturgy-snapshot.sh",
+    "liturgy:guard": "bash scripts/liturgy-guard.sh",
     "install:local": "tauri build --no-bundle && install -m 755 src-tauri/target/release/collab-finder \"$HOME/.local/bin/kanithanj.ai\""
   },
   "devDependencies": {

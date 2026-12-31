@@ -13,6 +13,12 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - 'docs/liturgy/**'
+      - 'docs/si-workflow.md'
+      - 'scripts/liturgy*'
+      - '.mcp.json'
+      - '.grok/config.toml'
+      - '.agents/mcp_config.json'
 
 permissions:
   contents: read

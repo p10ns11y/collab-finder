@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "node scripts/tokens-css.ts && node scripts/prepare-pool.ts && tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "liturgy": "bash ../../scripts/liturgy-guard.sh",
+    "harness": "node --experimental-strip-types --disable-warning=ExperimentalWarning harness/si-mcp.ts"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.13",

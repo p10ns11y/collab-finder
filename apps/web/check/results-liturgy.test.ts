@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createActor } from 'xstate';
 import { resultsMachine } from '../src/results-machine.ts';
 
-const intent = JSON.parse(readFileSync(new URL('./results-intent.json', import.meta.url), 'utf8')) as {
+const intent = JSON.parse(readFileSync(new URL('../../../docs/liturgy/results-intent.json', import.meta.url), 'utf8')) as {
   initial: string;
   states: string[];
   transitions: Array<{ from: string; event: string; to: string }>;

@@ -16,6 +16,9 @@ pnpm run type-check
 echo "== domain verify runners"
 node scripts/run-verify.mjs
 
+echo "== liturgy"
+pnpm run liturgy
+
 echo "== seed Rust test fixtures"
 bash scripts/seed-testdata-for-ci.sh
 
