@@ -37,6 +37,33 @@ const noOverflow = async (page: Page) => {
   expect(box.y).toBe(0);
 };
 
+const sharedColumnEdges = async (page: Page) => {
+  const edges = await page.locator('[data-column]').evaluateAll(els => els.map(el => {
+    const r = el.getBoundingClientRect();
+    return { name: el.getAttribute('data-column'), l: Math.round(r.left), r: Math.round(r.right) };
+  }));
+  expect(edges.length).toBeGreaterThanOrEqual(3);
+  const left = edges[0]!.l;
+  const right = edges[0]!.r;
+  for (const edge of edges) {
+    expect(Math.abs(edge.l - left), `${edge.name} left`).toBeLessThanOrEqual(1);
+    expect(Math.abs(edge.r - right), `${edge.name} right`).toBeLessThanOrEqual(1);
+  }
+};
+
+const noDetailOverlap = async (page: Page) => {
+  const detail = await page.getByTestId('role-detail').boundingBox();
+  expect(detail).toBeTruthy();
+  const cards = await page.getByTestId('role-open').evaluateAll(els => els.map(el => {
+    const r = el.getBoundingClientRect();
+    return { t: r.top, l: r.left, b: r.bottom, r: r.right, name: (el.textContent ?? '').trim().slice(0, 40) };
+  }));
+  for (const card of cards) {
+    const hit = detail!.x < card.r - 1 && detail!.x + detail!.width > card.l + 1 && detail!.y < card.b - 1 && detail!.y + detail!.height > card.t + 1;
+    expect(hit, `detail overlaps ${card.name}`).toBe(false);
+  }
+};
+
 const noOverlap = async (page: Page) => {
   const boxes = await page.getByTestId('reveal').locator('button, a, textarea, input').evaluateAll(els =>
     els.filter(el => (el as HTMLElement).offsetParent !== null).map(el => {
@@ -62,8 +89,10 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
     await expect(question).toBeVisible();
     await expect(question).toBeInViewport({ ratio: 1 });
     await expect(find).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('link', { name: 'Show all options' })).toBeVisible();
     await noOverflow(page);
     await noOverlap(page);
+    await sharedColumnEdges(page);
 
     await page.getByTestId('free-text').fill(DESCRIPTION);
     await find.click();
@@ -77,8 +106,10 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('score-trace')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Open posting' })).toBeVisible();
+    await noDetailOverlap(page);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('score-trace')).toHaveCount(0);
+    await sharedColumnEdges(page);
 
     const sample = await page.evaluate(() => {
       const text = document.querySelector('h2');
@@ -104,3 +135,32 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
     expect(name).toBeTruthy();
   });
 }
+
+test('rounding line is hidden when the rounding step is zero', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.getByTestId('free-text').fill('Senior full-stack engineer, TypeScript and React, 8 years');
+  await page.getByTestId('find-roles').click();
+  await expect(page.getByTestId('best-roles')).toBeVisible();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const cards = page.getByTestId('role-open');
+  const n = await cards.count();
+  let sawZero = false;
+  let sawStep = false;
+  for (let i = 0; i < n; i++) {
+    await cards.nth(i).click();
+    const detail = page.getByTestId('role-detail');
+    await expect(detail).toBeVisible();
+    const rounding = Number(await detail.getAttribute('data-rounding'));
+    if (rounding === 0) {
+      await expect(page.getByTestId('trace-rounding')).toHaveCount(0);
+      sawZero = true;
+    } else {
+      await expect(page.getByTestId('trace-rounding')).toBeVisible();
+      sawStep = true;
+    }
+    await page.keyboard.press('Escape');
+    if (sawZero && sawStep) break;
+  }
+  expect(sawZero).toBe(true);
+});

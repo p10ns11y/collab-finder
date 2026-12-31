@@ -4,14 +4,13 @@ import { cn } from '../../lib/utils.ts';
 import { Button } from './button.tsx';
 
 export function LayoutPopover({
-  open, onOpenChange, title, trigger, children, flow = false,
+  open, onOpenChange, title, trigger, children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   trigger: ReactNode;
   children: ReactNode;
-  flow?: boolean;
 }) {
   const narrow = useNarrow();
   const titleId = useId();
@@ -24,11 +23,11 @@ export function LayoutPopover({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onOpenChange]);
   return (
-    <div className={cn('relative', flow ? 'grid w-full gap-2' : 'inline-flex')} data-slot="layout-popover" data-presentation={narrow ? 'sheet' : 'popover'}>
+    <div className="relative inline-flex" data-slot="layout-popover" data-presentation={narrow ? 'sheet' : 'popover'}>
       {trigger}
       {open && (
         <>
-          <button type="button" aria-label="Close" className="fixed inset-0 z-40 bg-text/20" onClick={() => onOpenChange(false)} />
+          {narrow && <button type="button" aria-label="Close" className="fixed inset-0 z-40 bg-text/20" onClick={() => onOpenChange(false)} />}
           <div
             ref={panel}
             role="dialog"
@@ -36,14 +35,13 @@ export function LayoutPopover({
             aria-labelledby={titleId}
             data-presentation={narrow ? 'sheet' : 'popover'}
             className={cn(
-              'z-50 flex flex-col gap-3 bg-surface p-4 text-sm text-text shadow-md ring-1 ring-border',
+              'z-50 flex flex-col gap-3 border border-hairline bg-surface p-4 text-sm text-text shadow-md',
               narrow
                 ? 'fixed inset-x-0 bottom-0 max-h-[80vh] w-full overflow-y-auto rounded-t-lg'
-                : flow
-                  ? 'relative w-full rounded-lg'
-                  : 'absolute right-0 top-full mt-2 w-72 rounded-lg',
+                : 'absolute right-0 top-full mt-2 w-72 rounded-lg',
             )}
           >
+            {narrow && <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-pill bg-border" />}
             <div className="flex items-start justify-between gap-2">
               <h2 id={titleId} className="text-base font-semibold">{title}</h2>
               <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Close</Button>

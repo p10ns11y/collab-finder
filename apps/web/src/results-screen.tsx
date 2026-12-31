@@ -5,18 +5,16 @@ import {
   type HiddenRow, type MatchProfile, type MatchResult, type MatchRow, type PublicPool, type VisitorError,
 } from '../../../packages/core/src/index.ts';
 import { resultsMachine } from './results-machine.ts';
-import { Alert, Button, FilterBar, Input, LayoutPopover, Stack, Textarea } from './ui/index.ts';
+import { Alert, Badge, Button, Input, LayoutPopover, Stack, Textarea } from './ui/index.ts';
 
 const ranked = (result: MatchResult): MatchRow[] => [...result.groups.fitsNow, ...result.groups.stepTowardGoal, ...result.groups.stretch];
 
 const nextStep = (row: MatchRow): string =>
   row.status === 'open' ? 'Open the posting and check the details before you apply.' : 'The posting status is unknown. Open it and confirm it is still open.';
 
-const reasonLabel = (row: HiddenRow): string => {
-  if (row.reason === 'onsite-excluded-city') return row.detail;
-  if (row.reason === 'no-sponsorship') return row.detail;
-  return row.detail;
-};
+const reasonLabel = (row: HiddenRow): string => row.detail;
+
+const points = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
 const errorText = (e: VisitorError): string => {
   const r = recover(e);
@@ -25,6 +23,47 @@ const errorText = (e: VisitorError): string => {
   if (e.kind === 'ZeroResults') return 'No roles match that description yet.';
   return 'msg' in r ? r.msg : 'Please check your input.';
 };
+
+function RoleDetail({ row, onClose }: { row: MatchRow; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="role-detail mt-2" data-testid="role-detail" data-rounding={row.trace.rounding}>
+      <div>
+        <div className="rounded-lg border border-hairline bg-surface p-4 shadow-sm">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="text-base font-semibold">{row.title}</h3>
+            <Button type="button" variant="ghost" size="sm" onClick={onClose}>Close</Button>
+          </div>
+          <p className="mt-3 text-sm text-text-muted">Points added and removed</p>
+          <ul className="mt-2 grid gap-1" data-testid="score-trace">
+            {row.trace.steps.map(s => (
+              <li key={s.factor} className="flex justify-between gap-3 text-sm">
+                <span>{s.detail}</span>
+                <span className="tabular-nums text-right">{points(s.points)}</span>
+              </li>
+            ))}
+            {row.trace.rounding !== 0 && (
+              <li className="flex justify-between gap-3 text-sm" data-testid="trace-rounding">
+                <span>Rounding to steps of five</span>
+                <span className="tabular-nums text-right">{points(row.trace.rounding)}</span>
+              </li>
+            )}
+            <li className="mt-1 flex justify-between gap-3 border-t border-hairline pt-2 text-sm font-semibold" data-testid="trace-shown">
+              <span>Shown score</span>
+              <span className="tabular-nums text-right">{row.trace.shown}</span>
+            </li>
+          </ul>
+          <p className="mt-3 text-sm" data-testid="next-step">{nextStep(row)}</p>
+          <a className="mt-2 inline-flex min-h-11 items-center text-sm underline" href={row.url} target="_blank" rel="noopener noreferrer">Open posting</a>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const actor = useMemo(() => createActor(resultsMachine).start(), []);
@@ -67,15 +106,11 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const shown = more ? rows : rows.slice(0, 3);
   const askCities = rows.some(r => r.remote === 'onsite') || (result?.hidden.some(h => h.reason === 'onsite-excluded-city') ?? false);
   const askSponsor = rows.some(r => r.region !== null && r.region !== 'remote-anywhere') || (result?.warnings.some(w => w.kind === 'SponsorshipUnknown') ?? false) || (result?.hidden.some(h => h.reason === 'no-sponsorship') ?? false);
-  const activeFilters = (cities.trim() ? 1 : 0) + (needsSponsorship ? 1 : 0);
 
   return (
-    <section aria-labelledby="q-work" className="grid max-w-3xl gap-6" data-testid="reveal" data-step={String(step)}>
+    <section aria-labelledby="q-work" className="grid w-full gap-6" data-testid="reveal" data-column="main" data-step={String(step)}>
       <Stack gap={4}>
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="q-work" className="text-xl font-semibold tracking-tight text-balance sm:text-3xl">What work have you been doing?</h2>
-          <a className="shrink-0 text-sm text-text-muted underline" href="#all">Show all options</a>
-        </div>
+        <h2 id="q-work" className="text-xl font-semibold tracking-tight text-balance sm:text-3xl">What work have you been doing?</h2>
         <label className="grid gap-2 text-sm text-text-muted">
           A few lines is enough. This stays in this tab.
           <Textarea value={description} maxLength={MAX_CHARS + 200} rows={3} className="min-h-24" onChange={e => setDescription(e.target.value)}
@@ -87,8 +122,9 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             <Button type="button" variant="outline" size="sm" className="ml-2" onClick={() => setDescription(d => redactPii(d))}>Remove them</Button>
           </Alert>
         )}
-        <div>
+        <div className="grid justify-items-start gap-3">
           <Button type="button" data-testid="find-roles" onClick={() => run()} disabled={pii.length > 0}>Find roles</Button>
+          <a className="text-sm text-text-muted underline" href="#all">Show all options</a>
         </div>
         {error && <Alert tone="trap" data-testid="out-of-scope">{error}</Alert>}
       </Stack>
@@ -104,7 +140,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                 title="Place and work rights"
                 trigger={<Button type="button" variant="outline" data-testid="open-filters" onClick={() => { setFiltersOpen(true); actor.send({ type: 'OPEN_FILTERS' }); }}>Place and work rights</Button>}
               >
-                <FilterBar activeCount={activeFilters}>
+                <div className="grid gap-3">
                   {askCities && (
                     <label className="grid w-full gap-1 text-sm">
                       Cities you can work on-site
@@ -123,8 +159,8 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                       </label>
                     </>
                   )}
-                </FilterBar>
-                <Button type="button" onClick={() => { run(); setFiltersOpen(false); actor.send({ type: 'CLOSE' }); }}>Apply</Button>
+                </div>
+                <Button type="button" variant="outline" onClick={() => { run(); setFiltersOpen(false); actor.send({ type: 'CLOSE' }); }}>Apply</Button>
               </LayoutPopover>
             )}
           </div>
@@ -135,42 +171,17 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           ))}
           <ul className="grid gap-3" data-testid="best-roles">
             {shown.map(row => (
-              <li key={row.id}>
-                <LayoutPopover
-                  flow
-                  open={openId === row.id}
-                  onOpenChange={open => { setOpenId(open ? row.id : null); actor.send(open ? { type: 'OPEN_ROLE', id: row.id } : { type: 'CLOSE' }); }}
-                  title={row.title}
-                  trigger={(
-                    <button type="button" data-posting-id={row.id} data-testid="role-open" aria-expanded={openId === row.id}
-                      className="reveal w-full rounded-lg border border-border bg-surface p-4 text-left shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent"
-                      onClick={() => { const open = openId !== row.id; setOpenId(open ? row.id : null); actor.send(open ? { type: 'OPEN_ROLE', id: row.id } : { type: 'CLOSE' }); }}>
-                      <span className="block text-base font-semibold">{row.title}</span>
-                      <span className="mt-1 block text-sm text-text-muted">{row.company}{row.location ? ` · ${row.location}` : ''}</span>
-                      <span className="mt-2 block text-sm">Score {row.score}</span>
-                    </button>
-                  )}
-                >
-                  <p className="text-sm text-text-muted">Points added and removed</p>
-                  <ul className="grid gap-1" data-testid="score-trace">
-                    {row.trace.steps.map(s => (
-                      <li key={s.factor} className="flex justify-between gap-3 text-sm">
-                        <span>{s.detail}</span>
-                        <span className="tabular-nums">{s.points > 0 ? `+${s.points}` : s.points}</span>
-                      </li>
-                    ))}
-                    <li className="flex justify-between gap-3 text-sm">
-                      <span>Rounding to steps of five</span>
-                      <span className="tabular-nums">{row.trace.rounding > 0 ? `+${row.trace.rounding}` : row.trace.rounding}</span>
-                    </li>
-                    <li className="flex justify-between gap-3 text-sm font-semibold">
-                      <span>Shown score</span>
-                      <span className="tabular-nums">{row.trace.shown}</span>
-                    </li>
-                  </ul>
-                  <p className="text-sm" data-testid="next-step">{nextStep(row)}</p>
-                  <a className="inline-flex min-h-11 items-center text-sm underline" href={row.url} target="_blank" rel="noopener noreferrer">Open posting</a>
-                </LayoutPopover>
+              <li key={row.id} className="grid gap-0">
+                <button type="button" data-posting-id={row.id} data-testid="role-open" aria-expanded={openId === row.id}
+                  className="reveal flex w-full items-start justify-between gap-3 rounded-lg border border-hairline bg-surface p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-accent"
+                  onClick={() => { const open = openId !== row.id; setOpenId(open ? row.id : null); actor.send(open ? { type: 'OPEN_ROLE', id: row.id } : { type: 'CLOSE' }); }}>
+                  <span>
+                    <span className="block text-base font-semibold">{row.title}</span>
+                    <span className="mt-1 block text-sm text-text-muted">{row.company}{row.location ? ` · ${row.location}` : ''}</span>
+                  </span>
+                  <Badge className="shrink-0 tabular-nums"><span className="sr-only">Score </span>{row.score}</Badge>
+                </button>
+                {openId === row.id && <RoleDetail row={row} onClose={() => { setOpenId(null); actor.send({ type: 'CLOSE' }); }} />}
               </li>
             ))}
           </ul>
