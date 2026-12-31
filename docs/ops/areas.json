@@ -269,7 +269,11 @@
         "skills-lock.json",
         "LICENSE",
         "pnpm-workspace.yaml",
-        "apps/desktop/package.json"
+        "apps/desktop/package.json",
+        "tools/acp-bridge/**"
+      ],
+      "exclude": [
+        "tools/acp-bridge/**/*.md"
       ]
     },
     {
@@ -277,7 +281,8 @@
       "include": [
         "packages/**",
         "apps/web/**",
-        "spec/**"
+        "spec/**",
+        "tests/**"
       ],
       "exclude": [
         "**/*.md"

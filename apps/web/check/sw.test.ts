@@ -35,6 +35,7 @@ const memoryCaches = () => {
 };
 
 type FakeClient = {
+  id: string;
   url: string;
   navigated: string[];
   notices: unknown[];
@@ -42,8 +43,10 @@ type FakeClient = {
   navigate: (url: string) => Promise<FakeClient>;
 };
 
+let clientSeq = 0;
 const fakeClient = (opts: { url?: string; reply?: { build: string; unsaved: boolean } | null; delayMs?: number }): FakeClient => {
   const client: FakeClient = {
+    id: `client-${++clientSeq}`,
     url: opts.url ?? `${ORIGIN}/`,
     navigated: [],
     notices: [],
@@ -94,6 +97,7 @@ const loadWorker = (source: string, fetchImpl: typeof fetch, windows: FakeClient
     listeners.get(type)?.({ waitUntil: (p: Promise<unknown>) => { pending = Promise.resolve(p); } });
     await pending;
   };
+  const settleRefresh = async (ms = 800) => { await new Promise(resolve => setTimeout(resolve, ms)); };
   const navigate = async (path: string) => {
     let responded: Promise<Response> | undefined;
     listeners.get('fetch')?.({
@@ -112,7 +116,7 @@ const loadWorker = (source: string, fetchImpl: typeof fetch, windows: FakeClient
     assert.ok(responded);
     return responded;
   };
-  return { caches, state, wait, navigate, get };
+  return { caches, state, wait, settleRefresh, navigate, get };
 };
 
 const swSource = () => readFileSync(here('../dist/sw.js'), 'utf8');
@@ -151,6 +155,7 @@ test('install skipWaiting, activate claims, and every cache except the current o
   await worker.wait('install');
   assert.equal(worker.state.skipped, true);
   await worker.wait('activate');
+  await worker.settleRefresh(20);
   assert.equal(worker.state.claimed, true);
   const keys = await worker.caches.keys();
   assert.equal(keys.includes(current), true);
@@ -172,6 +177,7 @@ test('navigations hit the network first and use the cache only when fetch reject
   const worker = loadWorker(sw, fetchImpl);
   await worker.wait('install');
   await worker.wait('activate');
+  await worker.settleRefresh(20);
   const cache = await worker.caches.open(current);
   await cache.put('/', basic('stale:/', 'text/html'));
   calls.length = 0;
@@ -208,20 +214,45 @@ test('hashed static assets stay cache-first', async () => {
   const worker = loadWorker(sw, fetchImpl);
   await worker.wait('install');
   await worker.wait('activate');
+  await worker.settleRefresh(20);
   calls.length = 0;
   const hit = await worker.get(hashed);
   assert.equal(await hit.text(), `fresh:${hashed}`);
   assert.deepEqual(calls, []);
 });
 
-test('activate navigates a window that does not answer the handshake once onto the new build', async () => {
+test('activate claims and returns without waiting for the handshake or navigation', async () => {
+  const sw = swSource();
+  const stale = fakeClient({ reply: null });
+  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [stale]);
+  await worker.wait('install');
+  const started = Date.now();
+  await worker.wait('activate');
+  assert.equal(worker.state.claimed, true);
+  assert.ok(Date.now() - started < 200);
+  assert.deepEqual(stale.navigated, []);
+});
+
+test('after activate a window that does not answer the handshake is left alone', async () => {
   const sw = swSource();
   const stale = fakeClient({ reply: null });
   const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [stale]);
   await worker.wait('install');
   await worker.wait('activate');
-  assert.deepEqual(stale.navigated, [stale.url]);
+  await worker.settleRefresh();
+  assert.deepEqual(stale.navigated, []);
   assert.deepEqual(stale.notices, []);
+});
+
+test('after activate a window that answers unsaved false on another build is navigated once', async () => {
+  const sw = swSource();
+  const clean = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: false } });
+  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [clean]);
+  await worker.wait('install');
+  await worker.wait('activate');
+  await worker.settleRefresh();
+  assert.deepEqual(clean.navigated, [clean.url]);
+  assert.deepEqual(clean.notices, []);
 });
 
 test('activate never navigates a window that is already on the current build', async () => {
@@ -230,6 +261,7 @@ test('activate never navigates a window that is already on the current build', a
   const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [current]);
   await worker.wait('install');
   await worker.wait('activate');
+  await worker.settleRefresh();
   assert.deepEqual(current.navigated, []);
   assert.deepEqual(current.notices, []);
 });
@@ -240,17 +272,19 @@ test('activate skips a window with unsaved input and asks it to show the Refresh
   const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [dirty]);
   await worker.wait('install');
   await worker.wait('activate');
+  await worker.settleRefresh();
   assert.deepEqual(dirty.navigated, []);
   assert.equal(dirty.notices.length, 1);
 });
 
-test('activate waits about 500 ms for a late handshake so unsaved input is not navigated', async () => {
+test('a late unsaved handshake after the timeout cancels navigation and shows the Refresh notice', async () => {
   const sw = swSource();
   assert.match(sw, /const HELLO_MS = 500;/);
-  const late = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: true }, delayMs: 120 });
+  const late = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: true }, delayMs: 560 });
   const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [late]);
   await worker.wait('install');
   await worker.wait('activate');
+  await worker.settleRefresh(900);
   assert.deepEqual(late.navigated, []);
   assert.equal(late.notices.length, 1);
 });

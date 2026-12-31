@@ -9,7 +9,7 @@
     "build:deploy": "node scripts/deploy-build.ts",
     "preview": "vite preview --port 4173 --strictPort",
     "test:e2e": "playwright test",
-    "liturgy": "bash ../../scripts/liturgy-guard.sh",
+    "liturgy": "bash ../../scripts/liturgy-guard-liturgy.sh",
     "harness": "node --experimental-strip-types --disable-warning=ExperimentalWarning harness/si-mcp.ts"
   },
   "dependencies": {
