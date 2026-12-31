@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph clients["Client Interfaces"]
+    desktop_ui["Desktop Shell"]
+    web_ui["Public Web Site"]
+  end
+  subgraph core_backend["Matching & Tauri Core"]
+    matching_core["Matching Core"]
+    tauri_reactor["Tauri Reactor"]
+  end
+  subgraph storage_external["Local State & External APIs"]
+    local_store["SQLite & Keyring"]
+    external_apis["X, xAI & Job Feeds"]
+  end
+  web_ui ==>|"Local Match"| matching_core
+  desktop_ui ==>|"Tauri IPC"| tauri_reactor
+  tauri_reactor ==>|"SQLite & Packs"| local_store
+  tauri_reactor ==>|"HTTPS / TLS"| external_apis
+

@@ -5,7 +5,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { scanDir } from './ci-client-leak.mjs'
+import { BUNDLED_CATALOG } from '../apps/web/tests/fixtures/direction-catalog.fixture.ts'
+import { catalogDistinctiveStrings, scanDir } from './ci-client-leak.mjs'
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'ci-client-leak.mjs')
 
@@ -73,4 +74,18 @@ test('standing-answers.local.json reference fails', () => {
 
 test('missing build dir fails', () => {
   assert.equal(run(join(tmpdir(), 'client-leak-missing-dir')).status, 1)
+})
+
+test('sample catalog titles, organisations and names from the fixture fail when present in a build', () => {
+  const strings = catalogDistinctiveStrings()
+  assert.equal(BUNDLED_CATALOG.length, 11)
+  for (const entry of BUNDLED_CATALOG) {
+    assert.ok(strings.includes(entry.move.title))
+    if ('organisation' in entry.move) assert.ok(strings.includes(entry.move.organisation))
+    if ('provider' in entry.move) assert.ok(strings.includes(entry.move.provider))
+  }
+  const leaked = BUNDLED_CATALOG[0].move.title
+  const dir = fakeBuild({ 'assets/index-abc.js': `const e={title:${JSON.stringify(leaked)}};export{e as default};` })
+  assert.match(scanDir(dir).map((f) => f.marker).join('\n'), /sample catalog entry/)
+  assert.equal(run(dir).status, 1)
 })

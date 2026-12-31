@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "id": "collab-finder-architecture",
+  "title": "Collab Finder Workspace Architecture",
+  "type": "architecture",
+  "preset": "editorial",
+  "groups": [
+    {
+      "id": "clients",
+      "label": "Client Interfaces",
+      "role": "frontend"
+    },
+    {
+      "id": "core-backend",
+      "label": "Matching & Tauri Core",
+      "role": "backend"
+    },
+    {
+      "id": "storage-external",
+      "label": "Local State & External APIs",
+      "role": "database"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "desktop-ui",
+      "label": "Desktop Shell",
+      "sublabel": "apps/desktop/src/App.tsx",
+      "role": "frontend",
+      "group": "clients",
+      "summary": "React 19 and XState v5 Tauri UI for discovery, evaluation, and application prep",
+      "cite": {
+        "path": "apps/desktop/src/App.tsx"
+      },
+      "rank": 0
+    },
+    {
+      "id": "web-ui",
+      "label": "Public Web Site",
+      "sublabel": "apps/web/index.html",
+      "role": "frontend",
+      "group": "clients",
+      "summary": "Browser-side kanithanj.ai matcher with read-only WebMCP connectors and /compare",
+      "cite": {
+        "path": "apps/web/index.html"
+      },
+      "rank": 0
+    },
+    {
+      "id": "matching-core",
+      "label": "Matching Core",
+      "sublabel": "packages/core/package.json",
+      "role": "backend",
+      "group": "core-backend",
+      "summary": "Deterministic, offline-safe TypeScript job matcher using Effect and Zod",
+      "cite": {
+        "path": "packages/core/package.json"
+      },
+      "rank": 1
+    },
+    {
+      "id": "tauri-reactor",
+      "label": "Tauri Reactor",
+      "sublabel": "src-tauri/src/finder_reactor.rs",
+      "role": "backend",
+      "group": "core-backend",
+      "summary": "Rust IPC commands, opportunity reactor loop, and guarded application pack prep",
+      "cite": {
+        "path": "src-tauri/src/finder_reactor.rs"
+      },
+      "rank": 1
+    },
+    {
+      "id": "local-store",
+      "label": "SQLite & Keyring",
+      "sublabel": "src-tauri/src/db.rs",
+      "role": "database",
+      "group": "storage-external",
+      "summary": "Local SQLite records, golden firm facts, CV packs, and OS keyring credentials",
+      "cite": {
+        "path": "src-tauri/src/db.rs"
+      },
+      "rank": 2
+    },
+    {
+      "id": "external-apis",
+      "label": "X, xAI & Job Feeds",
+      "sublabel": "src-tauri/src/xai.rs",
+      "role": "external",
+      "group": "storage-external",
+      "summary": "External X API search, Platsbanken listings, and xAI evaluation endpoints",
+      "cite": {
+        "path": "src-tauri/src/xai.rs"
+      },
+      "rank": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "web-ui",
+      "to": "matching-core",
+      "label": "Local Match",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "desktop-ui",
+      "to": "tauri-reactor",
+      "label": "Tauri IPC",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "tauri-reactor",
+      "to": "local-store",
+      "label": "SQLite & Packs",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "tauri-reactor",
+      "to": "external-apis",
+      "label": "HTTPS / TLS",
+      "kind": "emphasis"
+    }
+  ],
+  "citations": [
+    {
+      "id": "c1",
+      "path": "package.json"
+    },
+    {
+      "id": "c2",
+      "path": "apps/desktop/src/App.tsx"
+    },
+    {
+      "id": "c3",
+      "path": "apps/web/index.html"
+    },
+    {
+      "id": "c4",
+      "path": "packages/core/package.json"
+    },
+    {
+      "id": "c5",
+      "path": "src-tauri/src/finder_reactor.rs"
+    },
+    {
+      "id": "c6",
+      "path": "src-tauri/src/db.rs"
+    },
+    {
+      "id": "c7",
+      "path": "src-tauri/src/xai.rs"
+    }
+  ]
+}

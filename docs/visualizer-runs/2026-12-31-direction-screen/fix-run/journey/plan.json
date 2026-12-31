@@ -1,0 +1,30 @@
+{
+  "title": "Collab Finder",
+  "goalSummary": "A pnpm monorepo for kanithanj.ai (collab-finder) that delivers deterministic job matching, firm durability facts, and opportunity preparation workflows. It combines a Tauri v2 desktop app (React + Rust/SQLite with X and xAI integrations), a browser-only public web matcher, and a shared core matching package.",
+  "plan": [
+    {
+      "id": "step-1",
+      "title": "Survey workspace structure",
+      "detail": "Found a pnpm workspace with apps/desktop (React 19 + Vite 5 + Tailwind 4 + XState 5), apps/web (React 19 + Vite 7 + Tailwind 4 + UI SDK + WebMCP polyfill), packages/core (deterministic matcher using Zod, Effect, neverthrow, ts-pattern), and",
+      "status": "done"
+    },
+    {
+      "id": "step-2",
+      "title": "Map runtime connections",
+      "detail": "apps/desktop connects its React shell to Rust IPC modules (db, x_search, xai, platsbanken, mission_firms, network_graph, operator_pack, and CV prep), while apps/web runs local in-browser matching via packages/core against a prepared public ",
+      "status": "done"
+    },
+    {
+      "id": "step-3",
+      "title": "Confirm preview and verification",
+      "detail": "Desktop frontend previews with pnpm dev (127.0.0.1:5173) or pnpm tauri dev for the full native shell; the public site runs via pnpm --filter @kanithanj/web dev or preview (port 4173). Checks run via pnpm type-check, pnpm verify, pnpm --filt",
+      "status": "done"
+    },
+    {
+      "id": "step-4",
+      "title": "Ready for in-place edits",
+      "detail": "Codebase snapshot is mapped without modifying files or operator runtime data, ready to apply targeted changes and run the matching verification suite.",
+      "status": "done"
+    }
+  ]
+}

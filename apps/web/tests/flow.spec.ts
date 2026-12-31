@@ -391,11 +391,11 @@ const cyanAnything = (page: Page) => page.evaluate(() => {
     .map(el => (el.textContent ?? '').trim() || el.tagName);
 });
 
-test('design r4: first load asks one question, Find roles is the one accent action, no safety copy, text holds contrast while it rises', async ({ page }) => {
+test('design r4: first load asks one question, Find directions is the one accent action, no safety copy, text holds contrast while it rises', async ({ page }) => {
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'What work have you been doing?' })).toBeVisible();
-  await expect.poll(() => cyanActions(page)).toEqual(['Find roles']);
+  await expect.poll(() => cyanActions(page)).toEqual(['Find directions']);
   await page.getByTestId('free-text').fill(DESCRIPTION);
   await page.getByTestId('find-roles').click();
   await expect(page.getByTestId('best-roles')).toBeVisible();

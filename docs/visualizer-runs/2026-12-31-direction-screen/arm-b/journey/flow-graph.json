@@ -1,0 +1,94 @@
+{
+  "nodes": [
+    {
+      "id": "f1",
+      "label": "Provide profile or role",
+      "sublabel": "Web form or Desktop Discover",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "User enters skills and goals in the browser matcher or pastes a job URL or description in the desktop Discover screen."
+    },
+    {
+      "id": "f2",
+      "label": "Match roles locally",
+      "sublabel": "Deterministic rules + PII check",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "state",
+      "detail": "Browser-safe rules score roles against public job facts with zero network calls and stop matching if personal details appear in web inputs."
+    },
+    {
+      "id": "f3",
+      "label": "Evaluate fit via xAI",
+      "sublabel": "Tauri IPC -> xAI API",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "guarded",
+      "dimensionLayer": "runtime",
+      "detail": "Desktop backend pairs the role with the local CV packet, calls xAI using keyring credentials, and records fit output in SQLite."
+    },
+    {
+      "id": "f4",
+      "label": "Confirm apply pack",
+      "sublabel": "Explicit user check",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "guarded",
+      "dimensionLayer": "ui",
+      "detail": "User inspects the tailored pack and checklist; neither desktop guards nor WebMCP tools auto-submit applications or alter CV facts without approval."
+    },
+    {
+      "id": "f5",
+      "label": "Generate apply CV",
+      "sublabel": "Local pack output",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "runtime",
+      "detail": "Confirmed preparation builds a role-specific apply CV and writes the application pack to local storage for manual submission."
+    }
+  ],
+  "edges": [
+    {
+      "id": "fe_1",
+      "from": "f1",
+      "to": "f2",
+      "label": "run rules",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_2",
+      "from": "f2",
+      "to": "f3",
+      "label": "evaluate target",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_3",
+      "from": "f3",
+      "to": "f4",
+      "label": "prepare pack",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_4",
+      "from": "f4",
+      "to": "f5",
+      "label": "confirm export",
+      "kind": "emphasis"
+    }
+  ]
+}

@@ -1,260 +1,691 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createActor } from 'xstate';
+import { findPii, MAX_CHARS, MIN_CHARS, redactPii, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
+import { addConnector, EMPTY_REGISTRY, UNCHECKED_SALARY, type ConnectorRegistry } from './connector-registry.ts';
+import { createConnectorRegistry, runtimeConnectors } from './connectors.ts';
+import { KIND_PLURAL } from './direction-catalog.ts';
 import {
-  findPii, match, MAX_CHARS, MIN_CHARS, OUT_OF_SCOPE_MSG, recover, redactPii, STALE_DAYS,
-  type HiddenRow, type MatchProfile, type MatchResult, type MatchRow, type PublicPool, type VisitorError,
-} from '../../../packages/core/src/index.ts';
-import { resultsMachine } from './results-machine.ts';
-import { directionMachine } from './direction-machine.ts';
-import { pointWithoutConnectors } from './direction-local.ts';
+  buildDirection,
+  dwellLabel,
+  parsePastedMove,
+  type ContextualPrompt,
+  type DirectionMove,
+} from './direction-data.ts';
+import {
+  createDirectionMachine,
+  DESTINATION_KINDS,
+  stateKeyOf,
+  type DestinationKind,
+  type MoveRecord,
+} from './direction-machine.ts';
+import { MoveRowCard } from './direction-move-card.tsx';
+import { AboutMeDialog, FlaggedSection, StageLine } from './direction-stage.tsx';
+import { DirectionTracking } from './direction-tracking.tsx';
 import { UncheckedLines } from './unchecked-lines.tsx';
-import { Alert, Badge, Button, Input, LayoutPopover, Stack, Textarea } from './ui/index.ts';
+import {
+  deleteTrackedRecords,
+  EMPTY_ABOUT_ME,
+  enableTracking,
+  isTrackingOptedIn,
+  readSavedAboutMe,
+  readTrackedMoves,
+  saveAboutMeIfOptedIn,
+  saveTrackedMove,
+  type AboutMe,
+  type TrackedMove,
+  type TrackOutcome,
+} from './tracking-store.ts';
+import { Alert, Button, Input, Select, Stack, Textarea } from './ui/index.ts';
 
-const ranked = (result: MatchResult): MatchRow[] => [...result.groups.fitsNow, ...result.groups.stepTowardGoal, ...result.groups.stretch];
+const TYPE_VIEWS: ReadonlyArray<{ value: DestinationKind | 'all'; label: string }> = [
+  { value: 'all', label: 'All' },
+  ...DESTINATION_KINDS.map(kind => ({ value: kind, label: KIND_PLURAL[kind] })),
+];
 
-const postedDates = (pool: PublicPool, rows: ReadonlyArray<MatchRow>): string[] => {
-  const byId = new Map(pool.rows.map(row => [row.id, row.posted_at]));
-  return [...new Set(rows.flatMap(row => {
-    const posted = byId.get(row.id);
-    return posted ? [posted.slice(0, 10)] : [];
-  }))].sort();
+const withViewTransition = (fn: () => void) => {
+  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (!reduced && typeof doc.startViewTransition === 'function') doc.startViewTransition(fn);
+  else fn();
 };
 
-const freshnessLine = (pool: PublicPool, result: MatchResult, shown: ReadonlyArray<MatchRow>): string => {
+const freshnessLine = (pool: PublicPool, shownMoves: ReadonlyArray<DirectionMove>): string => {
   const checked = pool.checkedRange.to.slice(0, 10);
-  const posted = postedDates(pool, shown);
+  const byId = new Map(pool.rows.map(row => [row.id, row.posted_at]));
+  const poolPosted = [...new Set(shownMoves.flatMap(move => {
+    const p = byId.get(move.id);
+    return p ? [p.slice(0, 10)] : [];
+  }))].sort();
+  const posted = poolPosted.length > 0
+    ? poolPosted
+    : [...new Set(shownMoves.flatMap(move => (move.postedAt ? [move.postedAt.slice(0, 10)] : [])))].sort();
   const postedText = posted.length === 0
     ? 'Posted date unknown.'
     : posted.length === 1
       ? `Posted ${posted[0]}.`
       : `Posted ${posted[0]} to ${posted[posted.length - 1]}.`;
-  const stale = result.warnings.find(w => w.kind === 'PoolStale');
-  const staleText = stale?.kind === 'PoolStale'
-    ? ` Older than ${STALE_DAYS} days (${stale.ageDays} days ago); some roles may have closed since. Check the posting.`
+  const ageDays = Math.max(0, Math.floor((Date.now() - Date.parse(pool.checkedRange.to)) / 864e5));
+  const staleText = ageDays > STALE_DAYS
+    ? ` Stale data. Older than ${STALE_DAYS} days (${ageDays} days ago); some roles may have closed since. Check the posting.`
     : '';
   return `Last checked ${checked}. ${postedText}${staleText}`;
 };
 
-const nextStep = (row: MatchRow): string =>
-  row.status === 'open' ? 'Open the posting and check the details before you apply.' : 'The posting status is unknown. Open it and confirm it is still open.';
-
-const reasonLabel = (row: HiddenRow): string => row.detail;
-
-const points = (n: number): string => (n > 0 ? `+${n}` : String(n));
-
-const errorText = (e: VisitorError): string => {
-  const r = recover(e);
-  if (e.kind === 'PiiDetected') return 'This looks like personal details. Matching does not need them.';
-  if (e.kind === 'OutOfScope') return OUT_OF_SCOPE_MSG;
-  if (e.kind === 'ZeroResults') return 'No roles match that description yet.';
-  return 'msg' in r ? r.msg : 'Please check your input.';
+const nextActionText = (stateKey: string, move: DirectionMove | null): string => {
+  if (stateKey === 'alternatives') return 'Next action: pick a move below to keep going.';
+  if (stateKey === 'results') return 'Next action: open a move below to check fit and gaps.';
+  if (stateKey.startsWith('destinationOpen')) return 'Next action: prepare the pack inside the opened move.';
+  if (stateKey === 'packPreview') return 'Next action: copy fields, then review and approve.';
+  if (stateKey === 'awaitingApproval') return 'Next action: confirm your approval in the dialog.';
+  if (stateKey === 'approved') return `Next action: ${move ? move.handoffLabel : 'Open the destination form. You press Submit.'}`;
+  if (stateKey === 'moved' || stateKey === 'needsCheck') return 'Next action: check whether you received confirmation.';
+  return 'Next action: record outcomes as replies arrive.';
 };
 
-function RoleCard({ row, open, onToggle }: { row: MatchRow; open: boolean; onToggle: () => void }) {
-  const panelId = `role-panel-${row.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onToggle(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onToggle]);
-  return (
-    <article className="reveal rounded-lg border border-hairline bg-surface shadow-sm">
-      <button type="button" data-posting-id={row.id} data-testid="role-open" aria-expanded={open} aria-controls={panelId}
-        className="flex w-full items-start justify-between gap-3 p-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
-        onClick={onToggle}>
-        <span>
-          <span className="block text-base font-semibold">{row.title}</span>
-          <span className="mt-1 block text-sm text-text-muted">{row.company}{row.location ? ` · ${row.location}` : ''}</span>
-        </span>
-        <span className="flex shrink-0 items-center gap-2">
-          <Badge className="tabular-nums"><span className="sr-only">Score </span>{row.score}</Badge>
-          <svg aria-hidden="true" viewBox="0 0 16 16" className={`size-4 text-text-muted ${open ? 'rotate-180' : ''}`}>
-            <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        </span>
-      </button>
-      <div id={panelId} className="role-detail" data-open={open} inert={!open} data-testid={open ? 'role-detail' : undefined} data-rounding={open ? row.trace.rounding : undefined}>
-        {open && (
-          <div className="px-4 pb-4">
-            <p className="text-sm text-text-muted">Points added and removed</p>
-            <ul className="mt-2 grid gap-1" data-testid="score-trace">
-              {row.trace.steps.map(s => (
-                <li key={s.factor} className="flex justify-between gap-3 text-sm">
-                  <span>{s.detail}</span>
-                  <span className="tabular-nums text-right">{points(s.points)}</span>
-                </li>
-              ))}
-              {row.trace.rounding !== 0 && (
-                <li className="flex justify-between gap-3 text-sm" data-testid="trace-rounding">
-                  <span>Rounding to steps of five</span>
-                  <span className="tabular-nums text-right">{points(row.trace.rounding)}</span>
-                </li>
-              )}
-              <li className="mt-1 flex justify-between gap-3 border-t border-hairline pt-2 text-sm font-semibold" data-testid="trace-shown">
-                <span>Shown score</span>
-                <span className="tabular-nums text-right">{row.trace.shown}</span>
-              </li>
-            </ul>
-            <p className="mt-3 text-sm" data-testid="next-step">{nextStep(row)}</p>
-            <a className="mt-2 inline-flex min-h-11 items-center text-sm underline" href={row.url} target="_blank" rel="noopener noreferrer">Open posting</a>
-          </div>
-        )}
-      </div>
-    </article>
+const machineRegistry = (): ConnectorRegistry =>
+  runtimeConnectors().reduce(
+    (reg, c) => addConnector(reg, {
+      id: c.id,
+      kind: c.kind,
+      transport: 'webmcp',
+      capabilities: c.capabilities,
+      destinationKinds: c.destinationKinds,
+      asOf: c.asOf,
+      reads: c.reads,
+      writes: [],
+    }),
+    EMPTY_REGISTRY,
   );
-}
+
+const makeActor = () => createActor(createDirectionMachine(machineRegistry()));
+
+const splitCsv = (s: string): string[] => s.split(',').map(v => v.trim()).filter(Boolean);
+
+const scrollTopInstant = () => {
+  if (typeof window !== 'undefined') window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+};
+
+const machineMoveList = (
+  active: ReadonlyArray<DirectionMove>,
+  alternatives: ReadonlyArray<DirectionMove>,
+  flagged: ReadonlyArray<DirectionMove>,
+  marketUsable: boolean,
+): ReadonlyArray<DirectionMove> => {
+  const base = marketUsable && active.length > 0 ? active : alternatives;
+  const byId = new Map<string, DirectionMove>();
+  for (const m of [...base, ...flagged]) byId.set(m.id, m);
+  return [...byId.values()];
+};
+
+const CONNECTOR_BACKED_KINDS: ReadonlySet<DestinationKind> = new Set(['project', 'collaboration', 'person']);
+
+const alternativesLeadText = (shown: DestinationKind | 'all'): string => {
+  if (shown === 'all') {
+    return 'No matching roles are available from the current source. Here are real alternatives built from your own words and the job pool.';
+  }
+  const hasSource = !CONNECTOR_BACKED_KINDS.has(shown)
+    || runtimeConnectors().some(c => c.destinationKinds.includes(shown));
+  if (!hasSource) {
+    return `No source connected yet for ${KIND_PLURAL[shown].toLowerCase()}. Here are real alternatives built from your own words and the job pool.`;
+  }
+  return `No ${KIND_PLURAL[shown].toLowerCase()} are available right now. Here are real alternatives built from your own words and the job pool.`;
+};
+
+const alternativesUncheckedLines = (
+  shown: DestinationKind | 'all',
+  lines: ReadonlyArray<string>,
+): ReadonlyArray<string> => {
+  if (!alternativesLeadText(shown).startsWith('No source connected yet for ')) return lines;
+  return lines.filter(line => line === UNCHECKED_SALARY || !line.startsWith('Not checked: no source connected for '));
+};
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
-  const actor = useMemo(() => createActor(resultsMachine).start(), []);
-  const direction = useMemo(() => createActor(directionMachine).start(), []);
-  const [step, setStep] = useState(actor.getSnapshot().value);
-  const [unchecked, setUnchecked] = useState<ReadonlyArray<string>>([]);
-  useEffect(() => {
-    const sub = actor.subscribe(s => setStep(s.value));
-    return () => { sub.unsubscribe(); actor.stop(); };
-  }, [actor]);
-  useEffect(() => {
-    const sub = direction.subscribe(s => setUnchecked(s.context.unchecked));
-    return () => { sub.unsubscribe(); direction.stop(); };
-  }, [direction]);
+  const actorRef = useRef(makeActor().start());
+  const [snap, setSnap] = useState(() => actorRef.current.getSnapshot());
   const [description, setDescription] = useState('');
-  const [result, setResult] = useState<MatchResult | null>(null);
+  const [pasteText, setPasteText] = useState('');
+  const [pasteKind, setPasteKind] = useState<DestinationKind>('listing');
+  const [pastedMoves, setPastedMoves] = useState<ReadonlyArray<DirectionMove>>([]);
+  const [aboutMe, setAboutMe] = useState<AboutMe>(() => readSavedAboutMe() ?? EMPTY_ABOUT_ME);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [optedIn, setOptedIn] = useState<boolean>(() => isTrackingOptedIn());
+  const [trackedMoves, setTrackedMoves] = useState<ReadonlyArray<TrackedMove>>(() => readTrackedMoves());
+  const [keptIds, setKeptIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [droppedIds, setDroppedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [cities, setCities] = useState('');
-  const [needsSponsorship, setNeedsSponsorship] = useState(false);
-  const [authorized, setAuthorized] = useState('');
+  const [dwellText, setDwellText] = useState('');
+  const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const bindActor = useCallback((nextActor: ReturnType<typeof makeActor>) => {
+    actorRef.current.stop();
+    actorRef.current = nextActor;
+    nextActor.start();
+    setSnap(nextActor.getSnapshot());
+    return nextActor.subscribe(s => setSnap(s));
+  }, []);
+
+  useEffect(() => {
+    const sub = actorRef.current.subscribe(s => setSnap(s));
+    return () => {
+      sub.unsubscribe();
+      actorRef.current.stop();
+      if (dwellTimer.current) clearTimeout(dwellTimer.current);
+    };
+  }, []);
+
+  const stateKey = stateKeyOf(snap.value);
+  const shown = snap.context.shown;
   const pii = useMemo(() => [...new Set(findPii(description).map(s => s.pii))], [description]);
 
-  const profile = (over: Partial<MatchProfile> = {}): MatchProfile => ({
-    description,
-    cities: (over.cities ?? cities.split(',').map(s => s.trim()).filter(Boolean)),
-    needsSponsorship: over.needsSponsorship ?? needsSponsorship,
-    workAuthorizedIn: (over.workAuthorizedIn ?? authorized.split(',').map(s => s.trim()).filter(Boolean)),
-  });
+  const built = useMemo(() => {
+    if (description.trim().length < MIN_CHARS || pii.length > 0) return null;
+    return buildDirection({
+      description,
+      pool,
+      aboutMe,
+      trackedMoves,
+      keptIds,
+      droppedIds,
+      pastedMoves,
+    });
+  }, [description, pii.length, pool, aboutMe, trackedMoves, keptIds, droppedIds, pastedMoves]);
 
-  const run = (over: Partial<MatchProfile> = {}) => {
-    const ask = profile(over);
-    if (ask.description.trim().length < MIN_CHARS) { setError(`At least ${MIN_CHARS} characters.`); return; }
-    const r = match(ask, pool, { limit: pool.rows.length });
-    const drive = () => {
-      if (direction.getSnapshot().can({ type: 'EDIT' })) direction.send({ type: 'EDIT' });
-      direction.send({ type: 'DESCRIBE', text: ask.description });
-      const pointed = pointWithoutConnectors({ description: ask.description, pool, now: new Date() });
-      direction.send({ type: 'POINTED', destinations: pointed.destinations, marketUsable: pointed.marketUsable, moves: pointed.moves });
-    };
-    if (r.isErr()) {
-      setResult(null);
-      setError(errorText(r.error));
-      if (r.error.kind === 'ZeroResults') drive();
+  const resetToResults = useCallback((
+    moves: ReadonlyArray<DirectionMove>,
+    alternatives: ReadonlyArray<DirectionMove>,
+    flaggedMoves: ReadonlyArray<DirectionMove>,
+    marketUsable: boolean,
+    viewKind: DestinationKind | 'all' = 'all',
+  ) => {
+    const fresh = makeActor();
+    bindActor(fresh);
+    fresh.send({ type: 'DESCRIBE', text: description });
+    fresh.send({
+      type: 'POINTED',
+      destinations: moves.length,
+      marketUsable,
+      moves: machineMoveList(moves, alternatives, flaggedMoves, marketUsable),
+    });
+    if (viewKind !== 'all') fresh.send({ type: 'SHOW_TYPE', kind: viewKind });
+    setOpenId(null);
+  }, [bindActor, description]);
+
+  const run = (overrideAbout?: AboutMe) => {
+    if (description.trim().length < MIN_CHARS) {
+      setError(`At least ${MIN_CHARS} characters.`);
+      return;
+    }
+    if (pii.length > 0) {
+      setError('This looks like personal details. Matching does not need them.');
+      return;
+    }
+    const nextBuilt = buildDirection({
+      description,
+      pool,
+      aboutMe: overrideAbout ?? aboutMe,
+      trackedMoves,
+      keptIds,
+      droppedIds,
+      pastedMoves,
+    });
+    if (nextBuilt.error) {
+      setError(nextBuilt.error);
       return;
     }
     setError(null);
-    setResult(r.value);
     setMore(false);
     setOpenId(null);
-    actor.send({ type: 'MATCHED' });
-    drive();
+    const a = actorRef.current;
+    const allKnown = machineMoveList(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable);
+    if (stateKeyOf(a.getSnapshot().value) === 'ask') {
+      a.send({ type: 'DESCRIBE', text: description });
+      a.send({ type: 'POINTED', destinations: nextBuilt.activeMoves.length, marketUsable: nextBuilt.marketUsable, moves: allKnown });
+    } else {
+      resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+    }
+    scrollTopInstant();
   };
 
-  const rows = result ? ranked(result) : [];
-  const shown = more ? rows : rows.slice(0, 3);
-  const askCities = rows.some(r => r.remote === 'onsite') || (result?.hidden.some(h => h.reason === 'onsite-excluded-city') ?? false);
-  const askSponsor = rows.some(r => r.region !== null && r.region !== 'remote-anywhere') || (result?.warnings.some(w => w.kind === 'SponsorshipUnknown') ?? false) || (result?.hidden.some(h => h.reason === 'no-sponsorship') ?? false);
+  const handleAddPaste = () => {
+    const added = parsePastedMove(pasteText, pasteKind, pool.checkedRange.to);
+    if (!added) return;
+    setPastedMoves(prev => [...prev.filter(m => m.id !== added.id), added]);
+    setPasteText('');
+  };
+
+  const handleChange = () => {
+    setOpenId(null);
+    setDwellText('');
+    const a = actorRef.current;
+    const cur = stateKeyOf(a.getSnapshot().value);
+    if (cur === 'results' || cur === 'alternatives') {
+      a.send({ type: 'EDIT' });
+    } else {
+      const fresh = makeActor();
+      bindActor(fresh);
+    }
+    scrollTopInstant();
+  };
+
+  const ensureListState = useCallback(() => {
+    const a = actorRef.current;
+    const cur = stateKeyOf(a.getSnapshot().value);
+    if (cur === 'results' || cur === 'alternatives') return;
+    if (cur.startsWith('destinationOpen') || cur === 'dropped') {
+      a.send({ type: 'BACK' });
+      return;
+    }
+    if (cur === 'packPreview') {
+      a.send({ type: 'HE_REVIEWS' });
+      a.send({ type: 'HE_SKIPS' });
+      a.send({ type: 'BACK' });
+      return;
+    }
+    if (cur === 'awaitingApproval') {
+      a.send({ type: 'HE_SKIPS' });
+      a.send({ type: 'BACK' });
+      return;
+    }
+    if (built) resetToResults(built.activeMoves, built.alternatives, built.flaggedMoves, built.marketUsable, shown);
+  }, [built, resetToResults, shown]);
+
+  const handleSelectType = (kind: DestinationKind | 'all') => {
+    setOpenId(null);
+    setMore(false);
+    ensureListState();
+    actorRef.current.send({ type: 'SHOW_TYPE', kind });
+  };
+
+  const handleToggleMove = useCallback((move: DirectionMove) => {
+    withViewTransition(() => {
+      if (openId === move.id) {
+        ensureListState();
+        setOpenId(null);
+        return;
+      }
+      ensureListState();
+      actorRef.current.send({ type: 'PICK', id: move.id, kind: move.kind });
+      actorRef.current.send({ type: 'SCREEN_PASS' });
+      setOpenId(move.id);
+    });
+  }, [ensureListState, openId]);
+
+  const handleKeepFlagged = (move: DirectionMove) => {
+    const nextKept = new Set([...keptIds, move.id]);
+    setKeptIds(nextKept);
+    withViewTransition(() => {
+      ensureListState();
+      actorRef.current.send({ type: 'PICK', id: move.id, kind: move.kind });
+      actorRef.current.send({ type: 'SCREEN_FLAG', reason: move.flagReason ?? 'flagged' });
+      actorRef.current.send({ type: 'HE_KEEPS' });
+      setOpenId(move.id);
+    });
+  };
+
+  const handleDropFlagged = (move: DirectionMove) => {
+    setDroppedIds(prev => new Set([...prev, move.id]));
+    ensureListState();
+    actorRef.current.send({ type: 'PICK', id: move.id, kind: move.kind });
+    actorRef.current.send({ type: 'SCREEN_FLAG', reason: move.flagReason ?? 'flagged' });
+    actorRef.current.send({ type: 'HE_DROPS' });
+  };
+
+  const handleContextAnswer = (kind: ContextualPrompt['kind'], value: string) => {
+    const values = splitCsv(value);
+    const next: AboutMe = kind === 'place'
+      ? { ...aboutMe, cities: [...new Set([...aboutMe.cities, ...values])] }
+      : kind === 'workRights'
+        ? { ...aboutMe, workAuthorizedIn: [...new Set([...aboutMe.workAuthorizedIn, ...values])], workRightsAnswered: true }
+        : { ...aboutMe, languages: [...new Set([...aboutMe.languages, ...values])] };
+    setAboutMe(next);
+    saveAboutMeIfOptedIn(next);
+  };
+
+  const handleSaveAboutMe = (next: AboutMe) => {
+    setAboutMe(next);
+    saveAboutMeIfOptedIn(next);
+    if (stateKey !== 'ask') {
+      const nextBuilt = buildDirection({ description, pool, aboutMe: next, trackedMoves, keptIds, droppedIds, pastedMoves });
+      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+    }
+  };
+
+  const handlePrepare = (move: DirectionMove) => {
+    const a = actorRef.current;
+    a.send({ type: 'PREPARE' });
+    const reg = createConnectorRegistry(runtimeConnectors());
+    const research = reg.queryResearch(move);
+    a.send({ type: 'RESEARCHED', unchecked: research.unchecked });
+    a.send({ type: 'DRAFTED' });
+  };
+
+  const handleEditPack = () => {
+    const a = actorRef.current;
+    const cur = stateKeyOf(a.getSnapshot().value);
+    if (cur === 'packPreview') {
+      a.send({ type: 'HE_EDITS' });
+      a.send({ type: 'DRAFTED' });
+    } else if (cur === 'approved' || cur === 'awaitingApproval') {
+      a.send({ type: 'HE_CHANGES' });
+    }
+  };
+
+  const upsertTracked = (move: DirectionMove, outcome: TrackOutcome, record: MoveRecord, feedback?: string) => {
+    const item: TrackedMove = {
+      id: move.id,
+      kind: move.kind,
+      title: move.title,
+      organisation: move.organisationName,
+      url: move.actionUrl,
+      outcome,
+      recordedBy: record,
+      updatedAt: new Date().toISOString(),
+      ...(feedback ? { feedback } : {}),
+    };
+    setTrackedMoves(prev => [...prev.filter(r => r.id !== item.id), item]);
+    if (optedIn) saveTrackedMove(item);
+  };
+
+  const handleDwell = (move: DirectionMove) => {
+    if (dwellTimer.current) clearTimeout(dwellTimer.current);
+    dwellTimer.current = setTimeout(() => {
+      setDwellText(dwellLabel(move.postedAt, move.checkedAt));
+    }, 150);
+  };
+
+  const handleLeave = () => {
+    if (dwellTimer.current) clearTimeout(dwellTimer.current);
+    setDwellText('');
+  };
+
+  const moveById = useMemo(() => {
+    const map = new Map<string, DirectionMove>();
+    if (!built) return map;
+    for (const m of [...built.activeMoves, ...built.alternatives, ...built.flaggedMoves]) {
+      map.set(m.id, m);
+    }
+    return map;
+  }, [built]);
+
+  const flaggedIdSet = useMemo(() => new Set((built?.flaggedMoves ?? []).map(m => m.id)), [built]);
+
+  const machineMoves = useMemo(
+    () => snap.context.moves
+      .filter(m => !flaggedIdSet.has(m.id))
+      .map(m => moveById.get(m.id))
+      .filter((m): m is DirectionMove => m !== undefined),
+    [snap.context.moves, flaggedIdSet, moveById],
+  );
+
+  const filteredMoves = shown === 'all' ? machineMoves : machineMoves.filter(m => m.kind === shown);
+  const altFromMachine = machineMoves.filter(m => (shown === 'all' ? m.kind !== 'listing' : m.kind !== shown));
+  const displayedMoves = stateKey === 'alternatives'
+    ? (altFromMachine.length > 0 ? altFromMachine : (built?.alternatives ?? []))
+    : filteredMoves;
+  const fallbackMoves = displayedMoves.length > 0 ? displayedMoves : (built?.alternatives ?? []);
+  const initialCount = 6;
+  const visibleMoves = more ? fallbackMoves : fallbackMoves.slice(0, initialCount);
+  const openedMove = visibleMoves.find(m => m.id === openId) ?? machineMoves.find(m => m.id === openId) ?? (openId ? moveById.get(openId) ?? null : null);
 
   return (
-    <section aria-labelledby="q-work" className="grid w-full gap-6" data-testid="reveal" data-column="main" data-step={String(step)}>
-      <Stack gap={4}>
-        <h2 id="q-work" className="text-xl font-semibold tracking-tight text-balance sm:text-3xl">What work have you been doing?</h2>
-        <label className="grid gap-2 text-sm text-text-muted">
-          A few lines is enough. This stays in this tab.
-          <Textarea value={description} maxLength={MAX_CHARS + 200} rows={3} className="min-h-24" onChange={e => setDescription(e.target.value)}
-            placeholder="e.g. Senior backend engineer, Go and Postgres, distributed systems" autoComplete="off" spellCheck data-testid="free-text" />
-        </label>
-        {pii.length > 0 && (
-          <Alert tone="warn" role="alert" data-testid="pii-warning">
-            This looks like personal details ({pii.join(', ')}). Matching does not need it.
-            <Button type="button" variant="outline" size="sm" className="ml-2" onClick={() => setDescription(d => redactPii(d))}>Remove them</Button>
-          </Alert>
-        )}
-        <div className="grid justify-items-start gap-3">
-          <Button type="button" data-testid="find-roles" onClick={() => run()} disabled={pii.length > 0}>Find roles</Button>
-          <a className="text-sm text-text-muted underline" href="#all">Show all options</a>
-        </div>
-        {error && <Alert tone="trap" data-testid="out-of-scope">{error}</Alert>}
-      </Stack>
+    <section
+      aria-labelledby={stateKey === 'ask' ? 'q-work' : 'direction-heading'}
+      className="grid w-full min-w-0 gap-4"
+      data-testid="reveal"
+      data-column="main"
+      data-step={stateKey}
+    >
+      <StageLine stateKey={stateKey} />
 
-      {result && (
-        <div className="reveal grid gap-4" data-testid="results">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold">Three roles that fit</h2>
-            {(askCities || askSponsor) && (
-              <LayoutPopover
-                open={filtersOpen}
-                onOpenChange={open => { setFiltersOpen(open); actor.send({ type: open ? 'OPEN_FILTERS' : 'CLOSE' }); }}
-                title="Place and work rights"
-                trigger={<Button type="button" variant="outline" data-testid="open-filters" onClick={() => { setFiltersOpen(true); actor.send({ type: 'OPEN_FILTERS' }); }}>Place and work rights</Button>}
-              >
-                <div className="grid gap-3">
-                  {askCities && (
-                    <label className="grid w-full gap-1 text-sm">
-                      Cities you can work on-site
-                      <Input value={cities} onChange={e => setCities(e.target.value)} placeholder="e.g. Gothenburg" autoComplete="off" data-testid="cities" />
-                    </label>
-                  )}
-                  {askSponsor && (
-                    <>
-                      <label className="flex min-h-11 items-center gap-2 text-sm">
-                        <input type="checkbox" className="size-4 accent-text" checked={needsSponsorship} onChange={e => setNeedsSponsorship(e.target.checked)} data-testid="needs-sponsorship" />
-                        I need visa sponsorship
-                      </label>
-                      <label className="grid w-full gap-1 text-sm">
-                        Countries where you can work now
-                        <Input value={authorized} onChange={e => setAuthorized(e.target.value)} placeholder="e.g. SE, EU" autoComplete="off" data-testid="work-rights" />
-                      </label>
-                    </>
-                  )}
-                </div>
-                <Button type="button" variant="outline" onClick={() => { run(); setFiltersOpen(false); actor.send({ type: 'CLOSE' }); }}>Apply</Button>
-              </LayoutPopover>
-            )}
+      {stateKey === 'ask' ? (
+        <Stack gap={4}>
+          <h2 id="q-work" className="text-xl font-semibold tracking-tight text-balance sm:text-3xl">
+            What work have you been doing?
+          </h2>
+          <label className="grid gap-2 text-sm text-text-muted">
+            A few lines is enough. This stays in this tab.
+            <Textarea
+              value={description}
+              maxLength={MAX_CHARS + 200}
+              rows={3}
+              className="min-h-24"
+              onChange={e => setDescription(e.target.value)}
+              placeholder="e.g. Senior backend engineer, Go and Postgres, distributed systems"
+              autoComplete="off"
+              spellCheck
+              data-testid="free-text"
+            />
+          </label>
+          <details className="rounded-md border border-border bg-surface px-3 py-2">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-text">
+              Paste a link or add your own move (optional)
+            </summary>
+            <div className="mt-2 grid gap-3 pb-2">
+              <label className="grid gap-1 text-xs text-text-muted">
+                Move type
+                <Select value={pasteKind} onChange={e => setPasteKind(e.target.value as DestinationKind)}>
+                  {DESTINATION_KINDS.map(k => <option key={k} value={k}>{KIND_PLURAL[k]}</option>)}
+                </Select>
+              </label>
+              <label className="grid gap-1 text-xs text-text-muted">
+                Link or short description
+                <Input
+                  value={pasteText}
+                  onChange={e => setPasteText(e.target.value)}
+                  placeholder="https://... or open-source project name"
+                  autoComplete="off"
+                  data-testid="paste-move-input"
+                />
+              </label>
+              <div>
+                <Button type="button" variant="outline" size="sm" data-testid="add-pasted-move" onClick={handleAddPaste}>
+                  Add to moves
+                </Button>
+              </div>
+              {pastedMoves.length > 0 && (
+                <p className="text-xs text-text-muted">Added {pastedMoves.length} move(s).</p>
+              )}
+            </div>
+          </details>
+          {pii.length > 0 && (
+            <Alert tone="warn" role="alert" data-testid="pii-warning">
+              This looks like personal details ({pii.join(', ')}). Matching does not need it.
+              <Button type="button" variant="outline" size="sm" className="ml-2" onClick={() => setDescription(d => redactPii(d))}>
+                Remove them
+              </Button>
+            </Alert>
+          )}
+          <div className="flex flex-wrap items-center gap-4">
+            <Button type="button" data-testid="find-roles" onClick={() => run()} disabled={pii.length > 0}>
+              Find directions
+            </Button>
+            <a className="inline-flex min-h-11 items-center text-sm text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="#all">
+              Show all options
+            </a>
           </div>
-          <p className="text-sm text-text-muted" data-testid="results-freshness">{freshnessLine(pool, result, shown)}</p>
-          {result.warnings.filter(w => w.kind === 'SponsorshipUnknown' || w.kind === 'LocationUnknown').map(w => (
-            <Alert key={w.kind} tone="warn" data-testid={w.kind === 'SponsorshipUnknown' ? 'warn-sponsorship' : 'warn-location'}>
-              {w.kind === 'SponsorshipUnknown' ? 'Some postings do not say whether they sponsor a visa. They stay in the list.' : 'Some on-site postings do not name a city. They stay in the list.'}
+          {error && <Alert tone="trap" data-testid="out-of-scope">{error}</Alert>}
+        </Stack>
+      ) : built ? (
+        <div className="grid min-w-0 gap-4" data-testid="results">
+          <div className="grid min-w-0 gap-1.5 border-b border-hairline pb-3" data-testid="direction-header">
+            <p className="text-xs text-text-muted">Where your work points</p>
+            <h2
+              id="direction-heading"
+              data-testid="direction-sentence"
+              className="reveal text-xl font-semibold tracking-tight text-balance sm:text-3xl"
+            >
+              {built.directionSentence}
+            </h2>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
+              <span className="break-words">{built.wordsLine}</span>
+              <button
+                type="button"
+                data-testid="change-direction"
+                onClick={handleChange}
+                className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-accent underline focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                Change
+              </button>
+              <button
+                type="button"
+                data-testid="about-me-trigger"
+                onClick={() => setAboutOpen(true)}
+                className="inline-flex min-h-11 cursor-pointer items-center text-sm text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                About me
+              </button>
+            </div>
+            <p className="flex min-h-11 items-center text-sm font-semibold text-text" data-testid="next-action">
+              {nextActionText(stateKey, openedMove)}
+            </p>
+          </div>
+
+          <div role="group" aria-label="Move types" className="chip-rail w-full min-w-0" data-testid="move-type-views">
+            {TYPE_VIEWS.map(view => {
+              const active = shown === view.value;
+              return (
+                <button
+                  key={view.value}
+                  type="button"
+                  aria-pressed={active}
+                  data-testid={`view-${view.value}`}
+                  onClick={() => handleSelectType(view.value)}
+                  className={
+                    active
+                      ? 'inline-flex min-h-11 cursor-pointer items-center rounded-pill border border-text bg-surface-alt px-3 text-sm font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+                      : 'inline-flex min-h-11 cursor-pointer items-center rounded-pill border border-border bg-surface px-3 text-sm text-text hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+                  }
+                >
+                  {view.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="text-sm text-text-muted" data-testid="results-freshness">{freshnessLine(pool, visibleMoves)}</p>
+
+          <p className="min-h-4 text-xs text-text-muted" aria-live="polite" data-testid="dwell-status">
+            {dwellText}
+          </p>
+
+          {stateKey === 'alternatives' && (
+            <Alert tone="info" data-testid="alternatives-panel" className="grid gap-2">
+              <p>{alternativesLeadText(shown)}</p>
+              <UncheckedLines lines={alternativesUncheckedLines(shown, snap.context.unchecked)} className="grid gap-1 text-sm text-current" />
+            </Alert>
+          )}
+
+          {built.connectorFailures.map(f => (
+            <Alert key={f.connectorId} tone="warn" data-testid="connector-warning">
+              {f.connectorName} unavailable: {f.reason}.
             </Alert>
           ))}
-          <ul className="grid gap-3" data-testid="best-roles">
-            {shown.map(row => (
-              <li key={row.id}>
-                <RoleCard row={row} open={openId === row.id} onToggle={() => {
-                  const open = openId !== row.id;
-                  setOpenId(open ? row.id : null);
-                  actor.send(open ? { type: 'OPEN_ROLE', id: row.id } : { type: 'CLOSE' });
-                }} />
-              </li>
-            ))}
-          </ul>
-          {!more && rows.length > 3 && (
-            <div><Button type="button" variant="outline" data-testid="show-more" onClick={() => { setMore(true); actor.send({ type: 'SHOW_MORE' }); }}>Show more</Button></div>
-          )}
-          {result.hidden.length > 0 && (
-            <div data-testid="hidden-roles">
-              <h3 className="text-base font-semibold">Hidden roles</h3>
-              <ul className="mt-2 grid gap-2">
-                {result.hidden.map(h => (
-                  <li key={h.id} className="text-sm text-text-muted" data-reason={h.reason}>{h.title} at {h.company}: {reasonLabel(h)}</li>
-                ))}
-              </ul>
+
+          <div className="grid gap-3">
+            <h3 className="text-base font-semibold text-text">
+              {stateKey === 'alternatives'
+                ? 'Alternative moves that keep you moving'
+                : shown === 'all'
+                  ? 'Directions that move you there'
+                  : KIND_PLURAL[shown]}
+            </h3>
+            <ul className="grid gap-3" data-testid="best-roles">
+              {visibleMoves.map(move => (
+                <li key={move.id} className="min-w-0">
+                  <MoveRowCard
+                    move={move}
+                    open={openId === move.id}
+                    description={description}
+                    aboutMe={aboutMe}
+                    stateKey={stateKey}
+                    approvedVersion={snap.context.approvedVersion}
+                    version={snap.context.version}
+                    unchecked={snap.context.unchecked}
+                    onToggle={() => handleToggleMove(move)}
+                    onDwell={handleDwell}
+                    onLeave={handleLeave}
+                    onContextAnswer={handleContextAnswer}
+                    onPrepare={() => handlePrepare(move)}
+                    onEditPack={handleEditPack}
+                    onReviewPack={() => actorRef.current.send({ type: 'HE_REVIEWS' })}
+                    onApprovePack={() => actorRef.current.send({ type: 'HE_APPROVES' })}
+                    onCancelReview={() => actorRef.current.send({ type: 'HE_CHANGES' })}
+                    onSkipPack={() => {
+                      actorRef.current.send({ type: 'HE_SKIPS' });
+                      actorRef.current.send({ type: 'BACK' });
+                      setOpenId(null);
+                    }}
+                    onMoved={(record: MoveRecord) => {
+                      actorRef.current.send({ type: 'HE_MOVED', record });
+                      upsertTracked(move, 'moved', record);
+                    }}
+                    onConfirmationSeen={() => {
+                      actorRef.current.send({ type: 'CONFIRMATION_SEEN' });
+                      upsertTracked(move, 'watching', snap.context.record ?? 'personWord');
+                    }}
+                    onNoConfirmation={() => {
+                      actorRef.current.send({ type: 'NO_CONFIRMATION' });
+                      upsertTracked(move, 'needsCheck', snap.context.record ?? 'personWord');
+                    }}
+                    onConfirmWentThrough={() => {
+                      actorRef.current.send({ type: 'HE_CONFIRMS' });
+                      upsertTracked(move, 'watching', snap.context.record ?? 'personWord');
+                    }}
+                    onOutcome={outcome => {
+                      const map = { declined: 'DECLINE_SEEN', nextStage: 'NEXT_STAGE_SEEN', waiting: 'NO_REPLY' } as const;
+                      actorRef.current.send({ type: map[outcome] });
+                      upsertTracked(move, outcome, snap.context.record ?? 'personWord');
+                    }}
+                    onFeedbackRecorded={feedback => {
+                      actorRef.current.send({ type: 'FEEDBACK_RECORDED' });
+                      upsertTracked(move, 'captured', snap.context.record ?? 'personWord', feedback);
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+            {!more && fallbackMoves.length > initialCount && (
+              <div>
+                <Button type="button" variant="outline" data-testid="show-more" onClick={() => setMore(true)}>
+                  Show more ({fallbackMoves.length - initialCount} more)
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <FlaggedSection flagged={built.flaggedMoves} onKeep={handleKeepFlagged} onDrop={handleDropFlagged} />
+
+          {built.poolStaleWarning && (
+            <div className="rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-text" data-testid="stale-warning">
+              {built.poolStaleWarning}
             </div>
           )}
+
+          <DirectionTracking
+            optedIn={optedIn}
+            records={trackedMoves}
+            onOptIn={() => {
+              enableTracking(trackedMoves, aboutMe);
+              setOptedIn(true);
+            }}
+            onDelete={() => {
+              deleteTrackedRecords();
+              setTrackedMoves([]);
+              setOptedIn(false);
+            }}
+          />
+
+          <AboutMeDialog
+            open={aboutOpen}
+            aboutMe={aboutMe}
+            onClose={() => setAboutOpen(false)}
+            onSave={handleSaveAboutMe}
+          />
+          {stateKey !== 'alternatives' && <UncheckedLines lines={snap.context.unchecked} />}
         </div>
-      )}
-      <UncheckedLines lines={unchecked} />
+      ) : null}
     </section>
   );
 }

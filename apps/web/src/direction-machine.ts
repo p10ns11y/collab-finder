@@ -137,7 +137,7 @@ export const AUTOMATED_EVENTS: ReadonlyArray<DirectionEventType> = [
   'SHOW_TYPE',
 ];
 
-type Ctx = {
+export type DirectionContext = {
   kind: DestinationKind | null;
   id: string | null;
   version: number;
@@ -149,6 +149,8 @@ type Ctx = {
   shown: DestinationKind | 'all';
   registry: ConnectorRegistry;
 };
+
+type Ctx = DirectionContext;
 
 const capabilityOf = (state: string): ConnectorCapability | null => {
   if (state === 'pointing' || state === 'results' || state === 'alternatives') return 'pointing';
@@ -354,3 +356,15 @@ export const createDirectionMachine = (registry: ConnectorRegistry = EMPTY_REGIS
 });
 
 export const directionMachine = createDirectionMachine();
+
+export function stateKeyOf(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (entries.length === 1) {
+      const [k, v] = entries[0]!;
+      return `${k}.${stateKeyOf(v)}`;
+    }
+  }
+  return String(value);
+}

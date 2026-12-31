@@ -73,7 +73,7 @@ function PackPanel({ pack, outline, phase }: { pack: ApplyPack; outline: CvOutli
   const lead = outline?.roleId === pack.roleId ? outline.lead : '';
   const where = [pack.company, pack.location].filter(Boolean).join(' · ');
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (phase === 'confirmed') heading.current?.focus(); }, [phase]);
+  useEffect(() => { if (phase === 'confirmed') heading.current?.focus({ preventScroll: true }); }, [phase]);
   return (
     <Card className="p-0" data-testid="apply-pack" data-phase={phase}>
       <header className="flex flex-wrap items-end justify-between gap-6 border-b border-border p-6 md:p-10">

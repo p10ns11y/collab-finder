@@ -2,8 +2,9 @@
 @import './tokens.css';
 
 @layer base {
-  html { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); }
-  body { margin: 0; background: var(--color-bg); }
+  :root { color-scheme: light; }
+  html { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); color-scheme: light; scrollbar-gutter: stable; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); }
 }
 
 @layer components {
@@ -13,10 +14,45 @@
   .reveal-late { animation-delay: 120ms; }
   .pop { display: inline-block; animation: pop 360ms ease-out both; }
   .role-detail { overflow: hidden; max-height: 0; transition: max-height 180ms ease-out; }
-  .role-detail[data-open='true'] { max-height: 48rem; }
+  .role-detail[data-open='true'] { max-height: 160rem; }
+  .handoff-ring { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent); }
+  .chip-rail {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-block: 4px;
+    padding-inline: 2px 1.75rem;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent 100%);
+  }
+  .chip-rail::-webkit-scrollbar { display: none; }
+  .chip-rail > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 1024px) {
+    .chip-rail {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      scroll-snap-type: none;
+      padding-inline: 2px;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .reveal, .pop { animation: none; }
     .role-detail { transition: none; }
+    ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   }
-  form:tool-form-active { outline: light-dark(#0f5c50, #7dcebb) dashed 1px; outline-offset: 4px; }
+  form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }
+}
+
+@media (pointer: coarse) {
+  a, button, summary, select, input[type='checkbox'], input[type='radio'] { min-height: 44px; }
 }

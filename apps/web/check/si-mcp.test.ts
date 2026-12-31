@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { HARNESS_TOOLS, PERSON_ONLY_EVENTS } from '../harness/si-session.ts';
 import { PAGE_TOOLS } from '../src/tool-catalog.ts';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
@@ -129,6 +131,64 @@ test('scripted MCP client prepares a pack and apply stays behind consent', async
     assert.equal(done['step'], 'postingOpened');
     assert.equal(done['applied'], false);
     assert.equal(done['sent'], false);
+  } finally {
+    client.close();
+  }
+});
+
+test('harness MCP tools and WebMCP tools can ask for approval but can never send HE_APPROVES or HE_MOVED', async () => {
+  assert.deepEqual([...PERSON_ONLY_EVENTS], ['HE_APPROVES', 'HE_MOVED']);
+  const webmcpSource = readFileSync(new URL('../src/webmcp.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(webmcpSource, /\bHE_APPROVES\b|\bHE_MOVED\b/);
+  for (const tool of [...HARNESS_TOOLS, ...PAGE_TOOLS]) {
+    assert.doesNotMatch(tool.name, /approve|submit|send_move|he_approves|he_moved/i);
+  }
+
+  const client = startClient();
+  try {
+    await client.call('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'si-mcp-approval-test', version: '0' } });
+    const listed = await client.call('tools/list');
+    const tools = (listed.result?.['tools'] as Array<{ name: string }>) ?? [];
+    assert.ok(tools.length === HARNESS_TOOLS.length);
+    for (const tool of tools) {
+      assert.doesNotMatch(tool.name, /approve|submit|he_approves|he_moved/i);
+    }
+
+    const started = await client.tool('start_flow', { machine: 'direction' });
+    assert.equal(started['step'], 'ask');
+    await client.tool('send_flow_event', { type: 'DESCRIBE', text: 'Senior backend engineer, Go and Postgres, distributed systems' });
+    const pointed = await client.tool('send_flow_event', { type: 'POINTED' });
+    assert.ok(pointed['step'] === 'results' || pointed['step'] === 'alternatives');
+    await client.tool('send_flow_event', { type: 'PICK' });
+    await client.tool('send_flow_event', { type: 'SCREEN_PASS' });
+    await client.tool('send_flow_event', { type: 'PREPARE' });
+    await client.tool('send_flow_event', { type: 'RESEARCHED' });
+    await client.tool('send_flow_event', { type: 'DRAFTED' });
+    const awaiting = await client.tool('send_flow_event', { type: 'HE_REVIEWS' });
+    assert.equal(awaiting['step'], 'awaitingApproval');
+    assert.equal(awaiting['confirming'], true);
+    const nextEvents = awaiting['nextEvents'] as string[];
+    assert.equal(nextEvents.includes('HE_APPROVES'), false);
+    assert.equal(nextEvents.includes('HE_MOVED'), false);
+
+    for (const attempt of [
+      { type: 'HE_APPROVES' },
+      { type: 'HE_APPROVES', approval: 'agent-self-approve' },
+      { type: 'HE_MOVED', record: 'personWord' },
+      { type: 'HE_MOVED', record: 'destinationConfirmation' },
+    ]) {
+      const reply = await client.tool('send_flow_event', attempt);
+      assert.equal(reply['refused'], true);
+      assert.equal(typeof reply['error'], 'string');
+      assert.equal(reply['step'], 'awaitingApproval');
+    }
+
+    const after = await client.tool('read_flow_state');
+    assert.equal(after['step'], 'awaitingApproval');
+    assert.notEqual(after['step'], 'approved');
+    assert.notEqual(after['step'], 'moved');
+    assert.equal(after['applied'], false);
+    assert.equal(after['sent'], false);
   } finally {
     client.close();
   }

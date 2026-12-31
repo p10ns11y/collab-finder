@@ -1,0 +1,75 @@
+{
+  "nodes": [
+    {
+      "id": "f1",
+      "label": "Load Profile & Pool",
+      "sublabel": "Local CV facts or plain-text background",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "Desktop reads local CV facts and operator packs from disk; the public web app accepts user background text against the bundled public role pool."
+    },
+    {
+      "id": "f2",
+      "label": "Discover & Match",
+      "sublabel": "Deterministic scoring or source fetch",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "state",
+      "detail": "Core matching classifies roles that fit now, move toward a goal, or stretch in-browser, while the desktop reactor queries X, Platsbanken, and firm lists."
+    },
+    {
+      "id": "f3",
+      "label": "Evaluate & Prepare",
+      "sublabel": "Optional xAI fit analysis and draft pack",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "guarded",
+      "dimensionLayer": "runtime",
+      "detail": "On desktop, the Rust backend calls xAI with the local CV packet to evaluate role fit, draft application materials, and prepare a tailored CV."
+    },
+    {
+      "id": "f4",
+      "label": "Review & Confirm",
+      "sublabel": "Explicit user confirmation step",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "User inspects the prepared pack before opening a posting; read-only connectors never submit, send, pay, or mutate external profiles automatically."
+    }
+  ],
+  "edges": [
+    {
+      "id": "fe_1",
+      "from": "f1",
+      "to": "f2",
+      "label": "submit profile",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_2",
+      "from": "f2",
+      "to": "f3",
+      "label": "select role",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_3",
+      "from": "f3",
+      "to": "f4",
+      "label": "stage pack",
+      "kind": "emphasis"
+    }
+  ]
+}

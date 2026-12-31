@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph clients["Client Surfaces"]
+    desktop_ui["Desktop Shell"]
+    web_ui["Public Web App"]
+  end
+  subgraph runtime["Core & Rust Reactor"]
+    matching_core["Matching Core"]
+    tauri_backend["Rust Reactor Backend"]
+  end
+  subgraph storage["Local State & Data"]
+    local_store["SQLite, Keyring & Facts"]
+  end
+  subgraph upstream["External APIs & Feeds"]
+    external_apis["X, xAI & Job Feeds"]
+  end
+  desktop_ui ==>|"Tauri IPC"| tauri_backend
+  web_ui ==>|"Local match"| matching_core
+  tauri_backend ==>|"SQLite & keyring"| local_store
+  tauri_backend ==>|"Guarded HTTPS"| external_apis
+  local_store ==>|"Curated pool facts"| matching_core
+

@@ -104,7 +104,7 @@ export default function ComparePage() {
     <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16" data-testid="compare-page">
       <header className="mb-6">
         <p className="text-sm font-semibold tracking-tight text-text-muted">
-          <a className={LINK_CLASS} href="/">kanithanj.ai</a>
+          <a className={`inline-flex min-h-11 items-center ${LINK_CLASS}`} href="/">kanithanj.ai</a>
         </p>
       </header>
       <main>
@@ -192,10 +192,9 @@ export default function ComparePage() {
         </section>
       </main>
       <footer className="mt-12 border-t border-border pt-4 text-xs text-text-muted">
-        <p>
-          <a className={LINK_CLASS} href="/">Back to kanithanj.ai</a>
-          {' · '}
-          <a className={LINK_CLASS} href="/privacy">Privacy and terms</a>
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a className={`inline-flex min-h-11 items-center ${LINK_CLASS}`} href="/">Back to kanithanj.ai</a>
+          <a className={`inline-flex min-h-11 items-center ${LINK_CLASS}`} href="/privacy">Privacy and terms</a>
         </p>
       </footer>
     </div>

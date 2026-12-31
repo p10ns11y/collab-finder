@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "jf-1-mybvgp0o",
+  "projectId": "8fd9a878-4ff9-4d3a-85fe-52a543f761e9",
+  "source": {
+    "kind": "folder",
+    "name": "direct",
+    "folderKind": "codebase",
+    "previewScript": "dev",
+    "previewCommand": "pnpm run dev"
+  },
+  "title": "Collab Finder Workspace",
+  "prompt": "Existing project: direct",
+  "goalSummary": "A Tauri v2 desktop application and companion public web site (kanithanj.ai) that gather deterministic firm, role, and warm-path facts to match opportunities, evaluate fit, and prepare guarded application packs.",
+  "stack": null,
+  "stage": "building",
+  "revision": 1,
+  "siHarness": "Antigravity",
+  "siTurns": 3,
+  "activeCandidateId": "",
+  "designSkillsUsed": [],
+  "verification": null,
+  "choices": [
+    {
+      "id": "choice-1",
+      "prompt": "Which part of the workspace should we focus on first?",
+      "resolvedChoice": null
+    }
+  ],
+  "sandboxRoot": "folder/direct",
+  "liveUrl": "http://127.0.0.1:5173",
+  "error": null
+}

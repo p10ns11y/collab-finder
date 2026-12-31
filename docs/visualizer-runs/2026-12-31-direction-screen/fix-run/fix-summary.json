@@ -1,0 +1,150 @@
+{
+  "harness": "agy",
+  "model": "gemini-4-neon-high",
+  "taskSha256": "233e81c198bea38c766bf03377ebd419f24040dbff946b78a1a803d104786dbc",
+  "taskBytes": 2524,
+  "startedAt": "2026-12-31T18:13:31.229Z",
+  "finishedAt": "2026-12-31T18:23:43.713Z",
+  "projectId": "f93e061a-6746-4166-9832-a5c83d654e42",
+  "title": "Collab Finder",
+  "stageTimesMs": {
+    "understanding": 19894,
+    "shaping": 25649,
+    "baselineBoot": 791,
+    "edit": 560666
+  },
+  "stageTimesSec": {
+    "understanding": 19.9,
+    "shaping": 25.6,
+    "baselineBoot": 0.8,
+    "edit": 560.7
+  },
+  "totalWallMs": 611589,
+  "totalWallSec": 611.6,
+  "siTurnsCompleted": 3,
+  "totalToolCalls": 205,
+  "acpTurns": [
+    {
+      "turn": 1,
+      "stage": "folder-understanding",
+      "durationSec": 17.8,
+      "promptChars": 43822,
+      "replyChars": 2516,
+      "imagesAttached": 0,
+      "toolCallsCount": 0,
+      "toolSamples": []
+    },
+    {
+      "turn": 2,
+      "stage": "folder-shaping",
+      "durationSec": 25.6,
+      "promptChars": 2252,
+      "replyChars": 6447,
+      "imagesAttached": 0,
+      "toolCallsCount": 0,
+      "toolSamples": []
+    },
+    {
+      "turn": 3,
+      "stage": "folder-edit",
+      "durationSec": 560.5,
+      "promptChars": 5476,
+      "replyChars": 320,
+      "imagesAttached": 0,
+      "toolCallsCount": 205,
+      "toolSamples": [
+        "execute:git status -sb && git log -n 5 --oneline && find apps/web -maxdepth 3 -not -path '*/node_modules*' -not -path '*/dist*' | sort",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "read:web/playwright.config.ts",
+        "read:web/vite.config.ts",
+        "read:check/entry-chunk-baseline.json",
+        "read:web/playwright.config.ts",
+        "read:web/vite.config.ts",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "read:check/entry-chunk-baseline.json",
+        "execute:git status -sb && git log -n 5 --oneline && find apps/web -maxdepth 3 -not -path '*/node_modules*' -not -path '*/dist*' | sort",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "read:src/App.tsx",
+        "read:src/results-screen.tsx",
+        "read:src/direction-move-card.tsx",
+        "read:src/direction-catalog.ts",
+        "read:src/direction-data.ts",
+        "read:src/direction-catalog.ts",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "read:src/results-screen.tsx",
+        "read:src/direction-move-card.tsx",
+        "read:study-direction-1231/SPEC.canvas.tsx",
+        "read:src/App.tsx",
+        "read:src/direction-machine.ts",
+        "read:src/direction-stage.tsx"
+      ]
+    }
+  ],
+  "approvals": [
+    {
+      "at": "2026-12-31T18:23:13.439Z",
+      "id": "appr-1",
+      "title": "Consent required for shell command",
+      "command": "cd apps/web && PLAYWRIGHT_PORT=4179 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium ./node_modules/.bin/playwright test --project=chromium",
+      "detail": "Command targets a path outside the app sandbox (outside_boundary).",
+      "autoApproved": false
+    }
+  ],
+  "changeHttpStatus": 200,
+  "finalState": {
+    "stage": "building",
+    "revision": 1,
+    "statusLine": "Waiting on you: Consent required for shell command (cd apps/web && PLAYWRIGHT_PORT=4179 PLAYWRIGHT_CHROMIUM_EXECUTAB). Not verified.",
+    "app": {
+      "status": "running",
+      "url": "http://127.0.0.1:5173",
+      "port": 5173,
+      "sandboxRootLabel": "folder/direct",
+      "health": "healthy",
+      "lastUpdatedAt": "2026-12-31T18:23:42.734Z"
+    },
+    "verification": null,
+    "evidence": [
+      {
+        "id": "ev-sandbox",
+        "check": "Sandboxed folder boundary",
+        "verdict": "pass",
+        "detail": "Every read and edit stays strictly inside folder/direct",
+        "at": "2026-12-31T18:13:33.560Z"
+      },
+      {
+        "id": "ev-codebase",
+        "check": "Codebase inspected",
+        "verdict": "pass",
+        "detail": "220 files scanned, 20 source files read by Antigravity",
+        "at": "2026-12-31T18:13:53.139Z"
+      },
+      {
+        "id": "ev-arch",
+        "check": "Archify-Lite IR checked",
+        "verdict": "pass",
+        "detail": "6 components, 4 connections, 2842 B / 6144 B (blueprint)",
+        "at": "2026-12-31T18:14:19.515Z"
+      },
+      {
+        "id": "ev-preview-1",
+        "check": "Folder dev server (v1)",
+        "verdict": "pass",
+        "detail": "pnpm run dev serving live at http://127.0.0.1:5173",
+        "at": "2026-12-31T18:14:20.869Z"
+      },
+      {
+        "id": "ev-waiting-consent-1798741422734",
+        "check": "Waiting on person (consent required)",
+        "verdict": "pending",
+        "detail": "SI turn ended while waiting on your consent for \"Consent required for shell command\". Live verification was not run.",
+        "at": "2026-12-31T18:23:42.734Z"
+      }
+    ],
+    "architectureNodes": 6,
+    "architecturePreset": "blueprint",
+    "decisionsCount": 4
+  },
+  "dataDir": "~/dev/agentic-reactor/study-direction-1231/visualizer-data",
+  "acpRecordPath": "~/dev/agentic-reactor/study-direction-1231/logs/fix-acp.jsonl"
+}

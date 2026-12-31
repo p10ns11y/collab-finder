@@ -1,0 +1,1135 @@
+{
+  "arm": "arm-b",
+  "distDarkFindings": [],
+  "tokensJson": {
+    "hasDarkGroup": true,
+    "keys": [
+      "color",
+      "dark",
+      "role",
+      "space",
+      "radius",
+      "type",
+      "stroke"
+    ],
+    "darkGroup": {
+      "bg": "#141210",
+      "surface": "#1d1a17",
+      "text": "#f1ebe2",
+      "textMuted": "#b9b0a4",
+      "accent": "#7fd1bf",
+      "border": "#6f675c"
+    }
+  },
+  "viewports": {
+    "1280x800-light": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "1024x768-light": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "390x844-light": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "360x740-light": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "320x700-light": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "844x390-light": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 844,
+        "innerWidth": 844,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 844,
+        "innerWidth": 844,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "1280x800-dark-pref": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "1024x768-dark-pref": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "390x844-dark-pref": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "360x740-dark-pref": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 360,
+        "innerWidth": 360,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "320x700-dark-pref": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 13,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    },
+    "844x390-dark-pref": {
+      "opened": true,
+      "pageErrors": [],
+      "consoleErrors": [],
+      "direction": {
+        "overflow": 0,
+        "scrollWidth": 844,
+        "innerWidth": 844,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nOpen first move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · San Francisco, CA\nOwn APIs and background jobs "
+      },
+      "openedMove": {
+        "overflow": 0,
+        "scrollWidth": 844,
+        "innerWidth": 844,
+        "bodyBg": "rgb(243, 237, 228)",
+        "bodyColor": "rgb(31, 27, 22)",
+        "colorScheme": "light",
+        "smallControlsCount": 2,
+        "smallControlsSample": [
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "w": 16,
+            "h": 16
+          }
+        ],
+        "smallInputs": [
+          {
+            "tag": "input",
+            "fontSize": 14
+          },
+          {
+            "tag": "input",
+            "fontSize": 14
+          }
+        ],
+        "clickableDivs": 0,
+        "hasApplyOutside": [],
+        "hasHiddenRolesHeading": false,
+        "hasPostedUnknown": false,
+        "hasCheckedDate": true,
+        "hasFlagged": true,
+        "hasScoreBadge": false,
+        "hasAllSixKinds": false,
+        "textSample": "kanithanj.ai\nCompare with career-ops\n\n300 engineering roles at 60 tech companies, checked 2026-11-19.\n\nPrepare\n·\nFind\n·\nTailor\n·\nReview\n·\nMove\n·\nTrack\n\nWhere your work points\n\nBackend work, toward go\n\nFrom your words: Backend, Go, Postgres, Distributed systems.\n\nChange\nPrepare active move\nAll\nJob listings\nProjects\nCollaborations\nStudy paths\nPeople\nSkills\n\nPosted 43 days ago · checked 19 Nov 2026\n\nData checked 19 Nov 2026. Some items may have closed.\nNext moves toward your direction\nBackend Engineer, Data Platform\nJob listing · Posted: 18 Nov 2026 · checked 19 Nov 2026 · Larchmont Insurance · S"
+      }
+    }
+  },
+  "extraWidths": {
+    "280x700": {
+      "overflow": 0,
+      "scrollWidth": 280,
+      "innerWidth": 280
+    },
+    "3840x2160": {
+      "overflow": 0,
+      "scrollWidth": 3840,
+      "innerWidth": 3840
+    }
+  },
+  "staticControls": {
+    "before": {
+      "navOrStage": {
+        "top": 120,
+        "left": 328,
+        "width": 624,
+        "height": 16
+      },
+      "change": {
+        "top": 263.2,
+        "left": 328
+      }
+    },
+    "after": {
+      "navOrStage": {
+        "top": 120,
+        "left": 328,
+        "width": 624,
+        "height": 16
+      },
+      "change": {
+        "top": 263.2,
+        "left": 328
+      }
+    }
+  },
+  "allRouteOk": true,
+  "networkRequestsWithInput": 0,
+  "localStorageBeforeOptIn": {}
+}
