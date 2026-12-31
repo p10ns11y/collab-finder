@@ -104,6 +104,9 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
     await page.keyboard.press('Tab');
     await first.focus();
     await page.keyboard.press('Enter');
+    await expect(page.getByTestId('role-detail')).toBeVisible();
+    await expect(page.getByTestId('score-trace')).toBeHidden();
+    await page.getByTestId('score-trace-details').locator('summary').click();
     await expect(page.getByTestId('score-trace')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Open posting' })).toBeVisible();
     await expect(first).toHaveAttribute('aria-expanded', 'true');
@@ -111,22 +114,22 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
     expect(await page.getByTestId('best-roles').getByText(title, { exact: true }).count()).toBe(1);
     await noDetailOverlap(page);
     await page.keyboard.press('Escape');
-    await expect(page.getByTestId('score-trace')).toHaveCount(0);
+    await expect(page.getByTestId('role-detail')).toHaveCount(0);
     await expect(first).toHaveAttribute('aria-expanded', 'false');
     await sharedColumnEdges(page);
 
     const sample = await page.evaluate(() => {
       const text = document.querySelector('h2');
       const muted = document.querySelector('.text-text-muted');
-      const button = document.querySelector('[data-testid="find-roles"]');
-      const field = document.querySelector('textarea');
+      const button = document.querySelector('[data-testid="next-action"]');
+      const control = document.querySelector('[data-testid="change-question"]');
       const bg = getComputedStyle(document.documentElement).backgroundColor;
       return {
         text: text ? getComputedStyle(text).color : '',
         muted: muted ? getComputedStyle(muted).color : '',
         buttonBg: button ? getComputedStyle(button).backgroundColor : '',
         buttonFg: button ? getComputedStyle(button).color : '',
-        fieldBorder: field ? getComputedStyle(field).borderTopColor : '',
+        fieldBorder: control ? getComputedStyle(control).borderTopColor : '',
         bg,
       };
     });
@@ -146,6 +149,7 @@ test('rounding line is hidden when the rounding step is zero', async ({ page }) 
   await page.getByTestId('free-text').fill('Senior full-stack engineer, TypeScript and React, 8 years');
   await page.getByTestId('find-roles').click();
   await expect(page.getByTestId('best-roles')).toBeVisible();
+  await page.getByTestId('type-tab-listing').click();
   if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
   const cards = page.getByTestId('role-open');
   const n = await cards.count();
@@ -155,6 +159,7 @@ test('rounding line is hidden when the rounding step is zero', async ({ page }) 
     await cards.nth(i).click();
     const detail = page.getByTestId('role-detail');
     await expect(detail).toBeVisible();
+    await page.getByTestId('score-trace-details').locator('summary').click();
     const rounding = Number(await detail.getAttribute('data-rounding'));
     if (rounding === 0) {
       await expect(page.getByTestId('trace-rounding')).toHaveCount(0);

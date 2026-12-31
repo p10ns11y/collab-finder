@@ -35,10 +35,10 @@ export function LayoutPopover({
             aria-labelledby={titleId}
             data-presentation={narrow ? 'sheet' : 'popover'}
             className={cn(
-              'z-50 flex flex-col gap-3 border border-hairline bg-surface p-4 text-sm text-text shadow-md',
+              'z-50 flex flex-col gap-3 border border-border bg-surface p-4 text-sm text-text shadow-md',
               narrow
                 ? 'fixed inset-x-0 bottom-0 max-h-[80vh] w-full overflow-y-auto rounded-t-lg'
-                : 'absolute right-0 top-full mt-2 w-72 rounded-lg',
+                : 'absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] rounded-lg',
             )}
           >
             {narrow && <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-pill bg-border" />}

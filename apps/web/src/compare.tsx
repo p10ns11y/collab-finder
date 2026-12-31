@@ -21,7 +21,7 @@ import {
   type Status,
 } from './compare-copy.ts';
 
-const LINK_CLASS = 'underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const LINK_CLASS = 'inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 const KNOWN_LINKS: readonly { label: string; href: string }[] = [
   { label: 'career-ops', href: CAREER_OPS_URL },

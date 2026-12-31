@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { next, START } from '../src/flow.ts';
-import { buildFlowGraphExport, buildResultsGraphExport, serializeGraphExport, type GraphExport } from './liturgy-export-graph.ts';
+import { buildDirectionGraphExport, buildFlowGraphExport, buildResultsGraphExport, serializeGraphExport, type GraphExport } from './liturgy-export-graph.ts';
 
 type Intent = {
   id: string;
@@ -136,11 +136,12 @@ function seededFaults(intent: Intent, graph: GraphExport, snapshot: GraphExport)
   ];
 }
 
-function runOne(name: 'flow' | 'results') {
+function runOne(name: 'flow' | 'results' | 'direction') {
   const intent = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-intent.json`), 'utf8')) as Intent;
   const snapshot = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-graph.snapshot.json`), 'utf8')) as GraphExport;
-  const graphA = name === 'flow' ? buildFlowGraphExport() : buildResultsGraphExport();
-  const graphB = name === 'flow' ? buildFlowGraphExport() : buildResultsGraphExport();
+  const build = () => name === 'flow' ? buildFlowGraphExport() : name === 'results' ? buildResultsGraphExport() : buildDirectionGraphExport();
+  const graphA = build();
+  const graphB = build();
   const findings = [
     ...checkLiturgy(intent, graphA, snapshot),
     ...(name === 'flow' ? checkFlowInvariants() : []),
@@ -155,7 +156,7 @@ function runOne(name: 'flow' | 'results') {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const reports = [runOne('flow'), runOne('results')];
+  const reports = [runOne('flow'), runOne('results'), runOne('direction')];
   const failed: string[] = [];
   for (const report of reports) {
     console.log(`liturgy oracle=${report.graph.id} states=${report.graph.states.length} transitions=${report.graph.transitions.length} findings=${report.findings.length} deterministic=${report.deterministic}`);

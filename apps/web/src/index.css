@@ -2,8 +2,8 @@
 @import './tokens.css';
 
 @layer base {
-  html { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); }
-  body { margin: 0; background: var(--color-bg); }
+  :root, html { color-scheme: light; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); }
 }
 
 @layer components {
@@ -13,10 +13,12 @@
   .reveal-late { animation-delay: 120ms; }
   .pop { display: inline-block; animation: pop 360ms ease-out both; }
   .role-detail { overflow: hidden; max-height: 0; transition: max-height 180ms ease-out; }
-  .role-detail[data-open='true'] { max-height: 48rem; }
+  .role-detail[data-open='true'] { max-height: 120rem; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
   @media (prefers-reduced-motion: reduce) {
     .reveal, .pop { animation: none; }
     .role-detail { transition: none; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0ms; }
   }
-  form:tool-form-active { outline: light-dark(#0f5c50, #7dcebb) dashed 1px; outline-offset: 4px; }
+  form:tool-form-active { outline: var(--color-accent) dashed 1px; outline-offset: 4px; }
 }

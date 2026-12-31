@@ -660,6 +660,8 @@ test('reveal: one question first, then the three best roles, a trace, and no req
   await expect(page.getByTestId('results')).toBeVisible();
   await expect(page.getByTestId('best-roles').locator('[data-posting-id]')).toHaveCount(3);
   await page.getByTestId('role-open').first().click();
+  await expect(page.getByTestId('role-detail')).toBeVisible();
+  await page.getByTestId('score-trace-details').locator('summary').click();
   await expect(page.getByTestId('score-trace')).toBeVisible();
   await expect(page.getByTestId('next-step')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -681,7 +683,7 @@ test('after load, using the results screen makes no network requests', async ({ 
   await page.getByTestId('find-roles').click();
   await expect(page.getByTestId('results')).toBeVisible();
   await page.getByTestId('role-open').first().click();
-  await expect(page.getByTestId('score-trace')).toBeVisible();
+  await expect(page.getByTestId('role-detail')).toBeVisible();
   await page.waitForTimeout(500);
   expect(after).toEqual([]);
 });
