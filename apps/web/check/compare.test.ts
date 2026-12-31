@@ -43,7 +43,7 @@ test('the comparison doc mirrors the page copy, in order, and the app links to /
   assert.equal((app.match(/href="\/compare"/g) ?? []).length, 2);
   assert.match(app, /Compare with career-ops/);
   assert.match(readme, /docs\/COMPARE\.md/);
-  assert.equal(vercel.rewrites?.find(rule => rule.source === '/compare')?.destination, '/index.html');
+  assert.equal(vercel.rewrites?.find(rule => rule.source === '/compare')?.destination, '/');
 
   let cursor = 0;
   const take = (line: string) => {
