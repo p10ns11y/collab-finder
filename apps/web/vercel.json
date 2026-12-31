@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd ../.. && corepack pnpm@10.33.4 install --frozen-lockfile",
+  "buildCommand": "node scripts/deploy-build.ts",
+  "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [{ "source": "/compare", "destination": "/" }],
   "headers": [
