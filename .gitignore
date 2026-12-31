@@ -49,6 +49,7 @@ src-tauri/testdata/
 lizard-rust.xml
 crap-report.md
 src-tauri/llvm-cov-summary.json
+.tmp/
 
 # Local scratch / screenshots
 .tmp/

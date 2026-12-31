@@ -90,7 +90,7 @@ An arrow means depends on. Edges were read from TS imports, Rust paths, and IPC 
 | hire-board | data | `src-tauri/src/hire_board.rs`, `apps/desktop/src/core/domain/hire-board.ts`, `apps/desktop/src/components/finder/hire-board-panel.tsx`, `data/hire-board/**` |
 | profile-data | data | `data/distillation/**`, `scripts/prune-public-projects.mjs`, `apps/desktop/src/web/fixtures/**`, except `data/distillation/x-search/**` |
 | ops | ops | `.github/**`, `scripts/ci-*`, `scripts/run-verify.mjs`, `scripts/cut-release.sh`, `scripts/ensure-lizard.sh`, `scripts/test-ensure-lizard.sh`, `scripts/sync-agent-skills.sh`, `scripts/gate.sh`, `scripts/area-map*`, `scripts/liturgy*`, `.mcp.json`, `scripts/scan-web-privacy.mjs`, `scripts/operator-personal-names.mjs`, `scripts/web-preview*`, `dx/**`, `package.json`, `pnpm-lock.yaml`, `src-tauri/Cargo.*`, `src-tauri/icons/**`, `apps/desktop/tsconfig.json`, `apps/desktop/tsconfig.node.json`, `apps/desktop/vite.config.ts`, `apps/desktop/postcss.config.js`, `apps/desktop/stryker.config.json`, `.gitignore`, `src-tauri/.gitignore`, `session-sot.example`, `skills-lock.json`, `LICENSE`, `pnpm-workspace.yaml`, `apps/desktop/package.json`, `tools/acp-bridge/**`, except `tools/acp-bridge/**/*.md` |
-| kanithanj-v0 | functional | `packages/**`, `apps/web/**`, `spec/**`, except `**/*.md` |
+| kanithanj-v0 | functional | `packages/**`, `apps/web/**`, `spec/**`, `tests/**`, except `**/*.md` |
 | docs | docs | `**/*.md`, `docs/**`, `.agents/**`, `.grok/**`, `archive/**`, except `docs/qa/**`, `data/**`, `vendor/**`, `.github/**`, `src-tauri/tests/**`, `apps/desktop/src/web/fixtures/**` |
 
 ## Cadence
