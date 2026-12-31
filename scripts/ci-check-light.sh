@@ -16,6 +16,15 @@ pnpm run type-check
 echo "== domain verify runners"
 node scripts/run-verify.mjs
 
+echo "== acp-bridge build"
+node tools/acp-bridge/build.mjs
+
+echo "== acp-bridge tests"
+node --test tools/acp-bridge/bridge.test.ts
+
+echo "== acp-bridge pack"
+(cd tools/acp-bridge && npm pack --dry-run)
+
 echo "== liturgy"
 pnpm run liturgy
 

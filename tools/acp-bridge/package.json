@@ -1,0 +1,23 @@
+{
+  "name": "@kanithanj/acp-bridge",
+  "version": "0.1.0",
+  "description": "Local loopback ACP bridge that lets the kanithanj.ai public site talk to an SI coding agent on the visitor machine",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kanithanj-acp-bridge": "./dist/bridge.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test bridge.test.ts",
+    "pack:check": "npm pack --dry-run"
+  }
+}
