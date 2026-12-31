@@ -52,8 +52,7 @@ const refreshClient = async (client) => {
   if (!reply) await new Promise(resolve => setTimeout(resolve, LATE_MS));
   reply = answers.get(client.id);
   channel.port1.close();
-  if (reply && reply.build === CACHE) return;
-  if (reply && reply.unsaved) return;
+  if (!reply || reply.unsaved !== false || reply.build === CACHE) return;
   if (typeof client.navigate === 'function') await client.navigate(client.url);
 };
 const refreshWindows = async () => {
