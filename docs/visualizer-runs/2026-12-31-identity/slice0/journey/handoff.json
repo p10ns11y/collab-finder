@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "jf-3-myc4yixg",
+  "projectId": "faa7177d-6e09-484c-9473-f55ab713a495",
+  "source": {
+    "kind": "folder",
+    "name": "direct",
+    "folderKind": "codebase",
+    "previewScript": "dev",
+    "previewCommand": "pnpm --dir apps/web run dev"
+  },
+  "title": "Collab Finder (kanithanj.ai)",
+  "prompt": "Existing project: direct",
+  "goalSummary": "A pnpm monorepo for job and collaboration matching that combines a Tauri v2 desktop app (React + Rust with SQLite, X API, and xAI evaluation/prep) with a static browser-only web matcher backed by a shared deterministic matching core.",
+  "stack": null,
+  "stage": "running",
+  "revision": 2,
+  "siHarness": "Antigravity",
+  "siTurns": 3,
+  "activeCandidateId": "",
+  "designSkillsUsed": [],
+  "verification": {
+    "passed": true,
+    "desktopScreenshot": "verify-desktop-v2.png",
+    "mobileScreenshot": "verify-mobile-v2.png",
+    "interactionsChecked": 1,
+    "interactionsPassed": 1,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "overflowDesktop": 0,
+    "overflowMobile": 0,
+    "revisionPasses": 0,
+    "summary": "Desktop 1280px and mobile 390px verified: 0 errors, 0 overflow, 1/1 interactions passed."
+  },
+  "choices": [
+    {
+      "id": "choice-1",
+      "prompt": "Which part of the monorepo do you want to focus edits on first?",
+      "resolvedChoice": null
+    }
+  ],
+  "sandboxRoot": "folder/direct",
+  "liveUrl": "http://127.0.0.1:38335",
+  "error": null
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Collab Finder (kanithanj.ai)",
+  "goalSummary": "A pnpm monorepo for job and collaboration matching that combines a Tauri v2 desktop app (React + Rust with SQLite, X API, and xAI evaluation/prep) with a static browser-only web matcher backed by a shared deterministic matching core.",
+  "plan": [
+    {
+      "id": "step-1",
+      "title": "Survey monorepo workspaces",
+      "detail": "Found four main code areas: apps/desktop (React 19 + Vite + XState desktop UI), apps/web (React 19 + Vite + WebMCP public browser matcher), packages/core (deterministic, network-free TypeScript matching library), and src-tauri (Rust/Tauri v",
+      "status": "done"
+    },
+    {
+      "id": "step-2",
+      "title": "Map architecture and safety seams",
+      "detail": "packages/core provides shared browser-safe matching types and logic consumed by apps/web, while apps/desktop talks to src-tauri commands and uses Vite plugins to guard private standing-answers files and swap in demo fixtures for web-preview",
+      "status": "done"
+    },
+    {
+      "id": "step-3",
+      "title": "Identify local preview and checks",
+      "detail": "Run the desktop shell with `pnpm tauri dev` (Vite on http://127.0.0.1:5173) or desktop web-preview via `pnpm dev`, and run the public web app with `pnpm --filter @kanithanj/web dev` or `preview` on port 4173. Core verification runs through ",
+      "status": "done"
+    },
+    {
+      "id": "step-4",
+      "title": "Ready for targeted edits",
+      "detail": "Codebase structure, build configs, and verification entry points are mapped so requested changes can be applied cleanly in place without touching local operator data or secrets.",
+      "status": "done"
+    }
+  ]
+}
