@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "jf-1-myc2sshv",
+  "projectId": "848d5fa8-aa85-435b-a450-8c3db123bab5",
+  "source": {
+    "kind": "folder",
+    "name": "direct",
+    "folderKind": "codebase",
+    "previewScript": "dev",
+    "previewCommand": "pnpm --dir apps/web run dev"
+  },
+  "title": "Collab Finder Workspace",
+  "prompt": "Existing project: direct",
+  "goalSummary": "A pnpm monorepo and Tauri v2 desktop application (kanithanj.ai) for discovering, evaluating, and preparing job and collaboration opportunities using local matching, SQLite storage, X API search, and xAI evaluation. It also includes a browser-only public web app backed by a deterministic matching core.",
+  "stack": null,
+  "stage": "running",
+  "revision": 2,
+  "siHarness": "Antigravity",
+  "siTurns": 3,
+  "activeCandidateId": "",
+  "designSkillsUsed": [],
+  "verification": {
+    "passed": true,
+    "desktopScreenshot": "verify-desktop-v2.png",
+    "mobileScreenshot": "verify-mobile-v2.png",
+    "interactionsChecked": 1,
+    "interactionsPassed": 1,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "overflowDesktop": 0,
+    "overflowMobile": 0,
+    "revisionPasses": 0,
+    "summary": "Desktop 1280px and mobile 390px verified: 0 errors, 0 overflow, 1/1 interactions passed."
+  },
+  "choices": [
+    {
+      "id": "choice-1",
+      "prompt": "Which part of the workspace do you want to focus on first?",
+      "resolvedChoice": null
+    }
+  ],
+  "sandboxRoot": "folder/direct",
+  "liveUrl": "http://127.0.0.1:37131",
+  "error": null
+}

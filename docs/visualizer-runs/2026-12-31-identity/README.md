@@ -56,3 +56,11 @@ Compared against `mockup-1280x800.png`, `mockup-390x844.png`, `mockup-844x390.pn
 - Fitness (`bash scripts/ci-fitness.sh`): pass (`0` hits)
 - External font requests: `0`
 - Scrub grep (`docs/visualizer-runs/2026-12-31-identity/` for host names, usernames, home paths, tokens, emails): empty (`0` matches).
+
+## Fix pass 2
+
+Follow-up Visualizer pass on verbatim `identity2.md` (`1,408 B`, SHA-256 `b11abc081effa2d8cfc24da543bc26ebfe4d6fcf82c5e104802a03fdcc99f952`) starting from `43f0b4e` after fixing the sandbox-local scratch folder gap on Visualizer `#281` (`0816a0e`, `f46c46f`). See [fix-run-2/README.md](./fix-run-2/README.md) for scrubbed logs, check table, and screenshots.
+
+- **Run summary:** Project `848d5fa8-aa85-435b-a450-8c3db123bab5`, `739.1 s` wall (`18.4 s` understanding, `23.4 s` shaping, `0.8 s` baseline boot, `692.5 s` folder-edit), 3 SI turns, `178` tool calls, `0` consent prompts, live verification passed (`stage: "running"`, `revision: 2`), self-committed by SI as `b248a80` with `0` operator code fixes needed.
+- **Items (3/3 pass):** (1) merged stale banner built from real pool/posting dates and removed duplicate `results-freshness` line; (2) opened move "What fits" shows real match overlap points (or plain `"No overlap data for this move."`) with the next-step note placed next to `Prepare pack`; (3) 6-step stage rail stays on one row at `390` and `320` px via tighter spacing and native `overflow-x: auto`.
+- **Checks:** Web build & `tsc` pass (`385` modules, entry `390,091 B < 396,015 B`), core `205/205`, web `99/99`, liturgy `0` findings, Playwright Chromium `97/97` (`46.8 s`), zero-comment `0` forbidden hits, client leak `9/9` + clean `dist`, `ci-fitness` `0` hits, `0` external font requests, scrub grep empty (`0` matches).

@@ -1,0 +1,30 @@
+{
+  "title": "Collab Finder Workspace",
+  "goalSummary": "A pnpm monorepo and Tauri v2 desktop application (kanithanj.ai) for discovering, evaluating, and preparing job and collaboration opportunities using local matching, SQLite storage, X API search, and xAI evaluation. It also includes a browser-only public web app backed by a deterministic matching core.",
+  "plan": [
+    {
+      "id": "step-1",
+      "title": "Inspect workspace layout",
+      "detail": "Found a pnpm workspace with apps/desktop (React 19, Vite, Tailwind, XState), apps/web (public browser matching site with Playwright and node:test checks), packages/core (deterministic, network-free job matching), and src-tauri (Rust Tauri v",
+      "status": "done"
+    },
+    {
+      "id": "step-2",
+      "title": "Map connected architecture",
+      "detail": "apps/desktop connects to src-tauri Rust IPC commands for X search, xAI evaluation, Platsbanken, firm durability, network graphs, and local SQLite persistence, while apps/web imports @kanithanj/core for client-side role matching with read-on",
+      "status": "done"
+    },
+    {
+      "id": "step-3",
+      "title": "Confirm local preview flow",
+      "detail": "Run pnpm tauri dev (Vite on 127.0.0.1:5173 plus the Rust shell) or pnpm build:web for the desktop frontend, pnpm --filter @kanithanj/web dev or preview (port 4173) for the public site, and pnpm type-check, pnpm verify, or pnpm run gate to v",
+      "status": "done"
+    },
+    {
+      "id": "step-4",
+      "title": "Prepare for targeted edits",
+      "detail": "Ready to make scoped in-place changes across the desktop UI, Rust backend, web app, or core matcher without modifying operator data on disk.",
+      "status": "done"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "nodes": [
+    {
+      "id": "f1",
+      "label": "Load keys & CV",
+      "sublabel": "Settings and Preferences",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "Read X/xAI credentials from the OS keyring and assemble the local CV packet and candidate constraints."
+    },
+    {
+      "id": "f2",
+      "label": "Discover roles",
+      "sublabel": "URL, JD, X, or local pool",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "state",
+      "detail": "Paste a posting, search X or Platsbanken via Rust IPC, or match the bundled role pool directly in the browser."
+    },
+    {
+      "id": "f3",
+      "label": "Evaluate fit",
+      "sublabel": "Score against CV & firms",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "runtime",
+      "detail": "Run deterministic matching in packages/core or invoke xAI evaluation grounded in local CV and firm facts."
+    },
+    {
+      "id": "f4",
+      "label": "Prepare apply pack",
+      "sublabel": "Tailored notes & CV export",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "runtime",
+      "detail": "Draft cover material and build an apply-ready CV pack without sending external requests automatically."
+    },
+    {
+      "id": "f5",
+      "label": "Confirm & record",
+      "sublabel": "Explicit human approval",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "guarded",
+      "dimensionLayer": "ui",
+      "detail": "Review diffs and confirm before opening postings, logging status in SQLite, or promoting CV updates."
+    }
+  ],
+  "edges": [
+    {
+      "id": "fe_1",
+      "from": "f1",
+      "to": "f2",
+      "label": "grounded",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_2",
+      "from": "f2",
+      "to": "f3",
+      "label": "pick role",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_3",
+      "from": "f3",
+      "to": "f4",
+      "label": "fit checked",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_4",
+      "from": "f4",
+      "to": "f5",
+      "label": "pack ready",
+      "kind": "emphasis"
+    }
+  ]
+}
