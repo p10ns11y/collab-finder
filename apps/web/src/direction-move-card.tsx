@@ -185,7 +185,15 @@ export function MoveRowCard({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               <div>
                 <h4 className="text-xs font-semibold text-muted">What fits</h4>
-                <p className="mt-1.5 text-sm text-text" data-testid="next-step">{move.approvalNote}</p>
+                {move.fitPoints.length > 0 ? (
+                  <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-sm text-text" data-testid="fit-points">
+                    {move.fitPoints.map(point => <li key={point}>{point}</li>)}
+                  </ul>
+                ) : (
+                  <p className="mt-1.5 text-sm text-muted" data-testid="fit-empty">
+                    No overlap data for this move.
+                  </p>
+                )}
               </div>
               <div>
                 <h4 className="text-xs font-semibold text-muted">Honest gaps</h4>
@@ -196,7 +204,7 @@ export function MoveRowCard({
             </div>
             {prompt && <ContextualPromptRow prompt={prompt} onSave={onContextAnswer} />}
 
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2.5">
               {!packOpen && (
                 <Button type="button" data-testid="prepare-pack" onClick={onPrepare}>
                   Prepare pack
@@ -211,6 +219,11 @@ export function MoveRowCard({
                 >
                   Open source ↗
                 </a>
+              )}
+              {!packOpen && (
+                <p className="min-w-0 flex-1 basis-56 text-sm text-muted" data-testid="next-step">
+                  {move.approvalNote}
+                </p>
               )}
             </div>
 

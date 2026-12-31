@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createActor } from 'xstate';
-import { findPii, MAX_CHARS, MIN_CHARS, redactPii, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
+import { findPii, MAX_CHARS, MIN_CHARS, redactPii, type PublicPool } from '../../../packages/core/src/index.ts';
 import { addConnector, EMPTY_REGISTRY, UNCHECKED_SALARY, type ConnectorRegistry } from './connector-registry.ts';
 import { createConnectorRegistry, runtimeConnectors } from './connectors.ts';
 import { KIND_PLURAL } from './direction-catalog.ts';
 import {
   buildDirection,
   dwellLabel,
+  formatPoolStaleWarning,
   parsePastedMove,
   type ContextualPrompt,
   type DirectionMove,
@@ -48,28 +49,6 @@ const withViewTransition = (fn: () => void) => {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   if (!reduced && typeof doc.startViewTransition === 'function') doc.startViewTransition(() => flushSync(fn));
   else fn();
-};
-
-const freshnessLine = (pool: PublicPool, shownMoves: ReadonlyArray<DirectionMove>): string => {
-  const checked = pool.checkedRange.to.slice(0, 10);
-  const byId = new Map(pool.rows.map(row => [row.id, row.posted_at]));
-  const poolPosted = [...new Set(shownMoves.flatMap(move => {
-    const p = byId.get(move.id);
-    return p ? [p.slice(0, 10)] : [];
-  }))].sort();
-  const posted = poolPosted.length > 0
-    ? poolPosted
-    : [...new Set(shownMoves.flatMap(move => (move.postedAt ? [move.postedAt.slice(0, 10)] : [])))].sort();
-  const postedText = posted.length === 0
-    ? 'Posted date unknown.'
-    : posted.length === 1
-      ? `Posted ${posted[0]}.`
-      : `Posted ${posted[0]} to ${posted[posted.length - 1]}.`;
-  const ageDays = Math.max(0, Math.floor((Date.now() - Date.parse(pool.checkedRange.to)) / 864e5));
-  const staleText = ageDays > STALE_DAYS
-    ? ` Stale data. Older than ${STALE_DAYS} days (${ageDays} days ago); some roles may have closed since. Check the posting.`
-    : '';
-  return `Last checked ${checked}. ${postedText}${staleText}`;
 };
 
 const nextActionText = (stateKey: string, move: DirectionMove | null): string => {
@@ -429,6 +408,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const initialCount = 6;
   const visibleMoves = more ? fallbackMoves : fallbackMoves.slice(0, initialCount);
   const openedMove = visibleMoves.find(m => m.id === openId) ?? machineMoves.find(m => m.id === openId) ?? (openId ? moveById.get(openId) ?? null : null);
+  const staleWarning = built ? formatPoolStaleWarning(pool, visibleMoves) : null;
 
   return (
     <section
@@ -570,13 +550,11 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             </div>
           </nav>
 
-          {built.poolStaleWarning && (
+          {staleWarning && (
             <div role="status" className="rounded-md bg-stale-bg px-3.5 py-2.5 text-xs tabular-nums leading-[1.45] text-stale" data-testid="stale-warning">
-              {built.poolStaleWarning}
+              {staleWarning}
             </div>
           )}
-
-          <p className="text-xs tabular-nums text-muted" data-testid="results-freshness">{freshnessLine(pool, visibleMoves)}</p>
 
           <p className="min-h-4 text-xs tabular-nums text-muted" aria-live="polite" data-testid="dwell-status">
             {dwellText}

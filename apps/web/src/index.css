@@ -160,6 +160,38 @@
     box-shadow: 0 0 0 2px var(--color-raised), 0 0 0 4px var(--color-accent);
   }
 
+  .stage-rail {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .stage-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stage-rail > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 340px) {
+    .stage-rail {
+      gap: 8px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .stage-rail {
+      gap: 16px;
+      overflow-x: visible;
+    }
+  }
+
   .chip-rail {
     display: flex;
     flex-wrap: nowrap;

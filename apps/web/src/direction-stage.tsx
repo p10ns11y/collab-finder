@@ -17,10 +17,10 @@ export function stageIndexFor(stateKey: string): number {
 export function StageLine({ stateKey }: { stateKey: string }) {
   const active = stageIndexFor(stateKey);
   return (
-    <nav aria-label="Progress" data-testid="stage-line" className="pt-1">
-      <ol className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
+    <nav aria-label="Progress" data-testid="stage-line" className="min-w-0 pt-1">
+      <ol className="stage-rail min-w-0 text-xs text-muted">
         {STAGES.map((label, i) => (
-          <li key={label} aria-current={i === active ? 'step' : undefined} className="inline-flex items-center gap-1.5">
+          <li key={label} aria-current={i === active ? 'step' : undefined} className="inline-flex items-center gap-1 sm:gap-1.5">
             <span
               aria-hidden="true"
               className={

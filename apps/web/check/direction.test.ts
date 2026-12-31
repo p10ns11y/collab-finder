@@ -7,7 +7,7 @@ import { createActor } from 'xstate';
 import { parsePool, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
 import { UNCHECKED_POINTING } from '../src/connector-registry.ts';
 import { createConnectorRegistry, type Connector } from '../src/connectors.ts';
-import { buildDirection, buildDirectionPack, formatDateShort, isLikelyStale, postedLabel } from '../src/direction-data.ts';
+import { buildDirection, buildDirectionPack, formatDateShort, formatPoolStaleWarning, isLikelyStale, parsePastedMove, postedLabel } from '../src/direction-data.ts';
 import { DESTINATION_KINDS, directionMachine, stateKeyOf, type DestinationKind } from '../src/direction-machine.ts';
 import { BUNDLED_CATALOG, createFixtureCatalogConnector } from '../tests/fixtures/direction-catalog.fixture.ts';
 import {
@@ -497,14 +497,64 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
     now: new Date('2026-12-31T00:00:00Z'),
   });
   assert.ok(staleBuilt.poolStaleWarning && staleBuilt.poolStaleWarning.includes('Stale data'));
-  assert.ok(staleBuilt.poolStaleWarning.includes('before you submit'));
+  assert.ok(staleBuilt.poolStaleWarning.includes('Confirm each is still open before you submit.'));
   assert.equal(staleBuilt.poolStaleWarning.includes('before you apply'), false);
+  const rangedWarning = formatPoolStaleWarning(
+    { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
+    [
+      { id: 'x1', postedAt: '2026-08-18' },
+      { id: 'x2', postedAt: '2026-11-18' },
+    ],
+    new Date('2026-12-31T20:00:00Z'),
+  );
+  assert.equal(
+    rangedWarning,
+    'Stale data: last checked 2026-11-19 (42 days ago). Postings dated 2026-08-18 to 2026-11-18. Confirm each is still open before you submit.',
+  );
+  const singleDateWarning = formatPoolStaleWarning(
+    { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
+    [{ id: 'x1', postedAt: '2026-11-18' }],
+    new Date('2026-12-31T20:00:00Z'),
+  );
+  assert.equal(
+    singleDateWarning,
+    'Stale data: last checked 2026-11-19 (42 days ago). Posting dated 2026-11-18. Confirm each is still open before you submit.',
+  );
+  const noDateWarning = formatPoolStaleWarning(
+    { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
+    [{ id: 'skill:1', postedAt: null }],
+    new Date('2026-12-31T20:00:00Z'),
+  );
+  assert.equal(
+    noDateWarning,
+    'Stale data: last checked 2026-11-19 (42 days ago). Confirm each is still open before you submit.',
+  );
   assert.equal(formatDateShort('2026-11-19T19:42:26Z'), '2026-11-19');
   assert.equal(postedLabel('2026-11-14'), 'Posted: 2026-11-14');
   assert.ok(STALE_DAYS > 0);
   for (const move of staleBuilt.activeMoves.filter(m => m.source === 'browser-derived')) {
     assert.equal(move.checkedAt, staleDate);
   }
+
+  const firstListing = staleBuilt.activeMoves.find(m => m.kind === 'listing');
+  assert.ok(firstListing && firstListing.fitPoints.length > 0);
+  assert.equal(firstListing.fitPoints.some(p => p.includes('Review your CV emphasis')), false);
+
+  const pastedNoOverlap = parsePastedMove('https://example.com/opportunity', 'listing', staleDate);
+  assert.ok(pastedNoOverlap);
+  const withPasted = buildDirection({
+    description: 'Senior backend engineer, Go and Postgres, distributed systems',
+    pool: freshPool,
+    aboutMe: EMPTY_ABOUT_ME,
+    trackedMoves: [],
+    keptIds: new Set(),
+    droppedIds: new Set(),
+    pastedMoves: [pastedNoOverlap],
+    now: new Date('2026-12-31T00:00:00Z'),
+  });
+  const pastedMove = withPasted.activeMoves.find(m => m.id === pastedNoOverlap.id);
+  assert.ok(pastedMove);
+  assert.deepEqual(pastedMove.fitPoints, []);
 
   const noMatch = buildDirection({
     description: 'Registered nurse with 8 years in intensive care',
@@ -519,4 +569,7 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
   assert.equal(noMatch.marketUsable, false);
   assert.ok(noMatch.alternatives.some(m => m.kind === 'skill'));
   assert.ok(noMatch.alternatives.some(m => m.kind === 'study'));
+  for (const alt of noMatch.alternatives) {
+    assert.deepEqual(alt.fitPoints, []);
+  }
 });
