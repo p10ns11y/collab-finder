@@ -18,7 +18,7 @@ Needs [bun](https://bun.sh).
 scripts/install-kanithanj-cv.sh
 
 # From any machine: clone, then run the installer
-git clone --depth 1 https://github.com/p10ns11y/collab-finder.git
+git clone --depth 1 https://github.com/p10ns11y/kanithanj.ai.git
 bash collab-finder/scripts/install-kanithanj-cv.sh
 ```
 

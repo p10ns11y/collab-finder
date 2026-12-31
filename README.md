@@ -1,6 +1,6 @@
-# collab-finder
+# kanithanj.ai
 
-collab-finder: deterministic firm and warm-path facts for a downstream pick step.
+kanithanj.ai (formerly collab-finder): deterministic firm and warm-path facts for a downstream pick step.
 
 Steering: [docs/STEERING.md](docs/STEERING.md)
 

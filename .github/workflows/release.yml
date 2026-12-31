@@ -116,7 +116,7 @@ jobs:
 
           \`\`\`bash
           curl -fsSL -o kanithanj.ai \\
-            https://github.com/p10ns11y/collab-finder/releases/download/${TAG}/kanithanj.ai-linux-x86_64
+            https://github.com/p10ns11y/kanithanj.ai/releases/download/${TAG}/kanithanj.ai-linux-x86_64
           chmod +x kanithanj.ai
           install -m 755 kanithanj.ai ~/.local/bin/kanithanj.ai
           \`\`\`
