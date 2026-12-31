@@ -3,13 +3,13 @@
   "id": "flowMachine",
   "initial": "loading",
   "states": [
-    "confirmed",
     "confirming",
     "failed",
     "find",
     "loading",
     "matched",
     "pack",
+    "postingOpened",
     "tailored"
   ],
   "events": [
@@ -27,47 +27,17 @@
     "TAILOR"
   ],
   "reachable": [
-    "confirmed",
     "confirming",
     "failed",
     "find",
     "loading",
     "matched",
     "pack",
+    "postingOpened",
     "tailored"
   ],
   "terminal": [],
   "transitions": [
-    {
-      "from": "confirmed",
-      "event": "EDIT",
-      "to": "find"
-    },
-    {
-      "from": "confirmed",
-      "event": "MATCH_FAILED",
-      "to": "find"
-    },
-    {
-      "from": "confirmed",
-      "event": "MATCHED",
-      "to": "matched"
-    },
-    {
-      "from": "confirmed",
-      "event": "PACK",
-      "to": "pack"
-    },
-    {
-      "from": "confirmed",
-      "event": "REQUEST_CONFIRM",
-      "to": "confirming"
-    },
-    {
-      "from": "confirmed",
-      "event": "TAILOR",
-      "to": "tailored"
-    },
     {
       "from": "confirming",
       "event": "CANCEL",
@@ -76,7 +46,7 @@
     {
       "from": "confirming",
       "event": "CONFIRM",
-      "to": "confirmed"
+      "to": "postingOpened"
     },
     {
       "from": "confirming",
@@ -175,6 +145,36 @@
     },
     {
       "from": "pack",
+      "event": "TAILOR",
+      "to": "tailored"
+    },
+    {
+      "from": "postingOpened",
+      "event": "EDIT",
+      "to": "find"
+    },
+    {
+      "from": "postingOpened",
+      "event": "MATCH_FAILED",
+      "to": "find"
+    },
+    {
+      "from": "postingOpened",
+      "event": "MATCHED",
+      "to": "matched"
+    },
+    {
+      "from": "postingOpened",
+      "event": "PACK",
+      "to": "pack"
+    },
+    {
+      "from": "postingOpened",
+      "event": "REQUEST_CONFIRM",
+      "to": "confirming"
+    },
+    {
+      "from": "postingOpened",
       "event": "TAILOR",
       "to": "tailored"
     },

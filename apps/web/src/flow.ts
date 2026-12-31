@@ -11,7 +11,7 @@ export type View =
   | { kind: 'results'; result: MatchResult; ms: number };
 
 export type Ask = { id: number; title: string; body: string; pack: ApplyPack };
-export type Step = 'loading' | 'failed' | 'find' | 'matched' | 'tailored' | 'pack' | 'confirming' | 'confirmed';
+export type Step = 'loading' | 'failed' | 'find' | 'matched' | 'tailored' | 'pack' | 'confirming' | 'postingOpened';
 export type FlowEvent =
   | { type: 'POOL_LOADED' | 'POOL_FAILED' | 'RETRY' | 'EDIT' | 'CONFIRM' | 'CANCEL' | 'CONFIRM_FAILED' }
   | { type: 'MATCHED' | 'MATCH_FAILED'; view: View }
@@ -61,10 +61,10 @@ export const flowMachine = flowSetup.createMachine({
     matched: { on: shown },
     tailored: { on: shown },
     pack: { on: shown },
-    confirmed: { on: shown },
+    postingOpened: { on: shown },
     confirming: { on: {
       REQUEST_CONFIRM: shown.REQUEST_CONFIRM,
-      CONFIRM: { target: 'confirmed', actions: ['bump', 'confirm'] },
+      CONFIRM: { target: 'postingOpened', actions: ['bump', 'confirm'] },
       CANCEL: { target: 'matched', actions: ['bump', 'close'] },
       CONFIRM_FAILED: { target: 'matched', actions: ['bump', 'close'] },
     } },

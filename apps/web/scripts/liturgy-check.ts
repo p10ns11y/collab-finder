@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { next, START } from '../src/flow.ts';
-import { buildFlowGraphExport, buildResultsGraphExport, serializeGraphExport, type GraphExport } from './liturgy-export-graph.ts';
+import { buildDirectionGraphExport, buildFlowGraphExport, buildResultsGraphExport, serializeGraphExport, type GraphExport } from './liturgy-export-graph.ts';
 
 type Intent = {
   id: string;
@@ -136,14 +136,40 @@ function seededFaults(intent: Intent, graph: GraphExport, snapshot: GraphExport)
   ];
 }
 
-function runOne(name: 'flow' | 'results') {
+function checkDirectionInvariants(graph: GraphExport): string[] {
+  const findings: string[] = [];
+  if (graph.states.includes('hidden')) findings.push('invariant-violation INV-DIRECTION-001 hidden');
+  for (const edge of graph.transitions) {
+    if (edge.to === 'approved' && edge.event !== 'HE_APPROVES') findings.push(`invariant-violation INV-DIRECTION-002 ${edge.from} ${edge.event}`);
+    if (edge.to === 'moved' && edge.event !== 'HE_MOVED') findings.push(`invariant-violation INV-DIRECTION-002 ${edge.from} ${edge.event}`);
+  }
+  for (const kind of ['listing', 'project', 'collaboration', 'study', 'person', 'skill']) {
+    if (!graph.reachable.includes(`destinationOpen.${kind}`)) findings.push(`invariant-violation INV-DIRECTION-003 ${kind}`);
+  }
+  return findings;
+}
+
+function graphOf(name: 'flow' | 'results' | 'direction'): GraphExport {
+  switch (name) {
+    case 'flow': return buildFlowGraphExport();
+    case 'results': return buildResultsGraphExport();
+    case 'direction': return buildDirectionGraphExport();
+    default: {
+      const exhaustive: never = name;
+      return exhaustive;
+    }
+  }
+}
+
+function runOne(name: 'flow' | 'results' | 'direction') {
   const intent = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-intent.json`), 'utf8')) as Intent;
   const snapshot = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-graph.snapshot.json`), 'utf8')) as GraphExport;
-  const graphA = name === 'flow' ? buildFlowGraphExport() : buildResultsGraphExport();
-  const graphB = name === 'flow' ? buildFlowGraphExport() : buildResultsGraphExport();
+  const graphA = graphOf(name);
+  const graphB = graphOf(name);
   const findings = [
     ...checkLiturgy(intent, graphA, snapshot),
     ...(name === 'flow' ? checkFlowInvariants() : []),
+    ...(name === 'direction' ? checkDirectionInvariants(graphA) : []),
   ];
   const deterministic = serializeGraphExport(graphA) === serializeGraphExport(graphB);
   const faults = seededFaults(intent, graphA, snapshot).map(fault => {
@@ -155,7 +181,7 @@ function runOne(name: 'flow' | 'results') {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const reports = [runOne('flow'), runOne('results')];
+  const reports = [runOne('flow'), runOne('results'), runOne('direction')];
   const failed: string[] = [];
   for (const report of reports) {
     console.log(`liturgy oracle=${report.graph.id} states=${report.graph.states.length} transitions=${report.graph.transitions.length} findings=${report.findings.length} deterministic=${report.deterministic}`);
