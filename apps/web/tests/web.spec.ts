@@ -655,7 +655,7 @@ test('reveal: one question first, then direction moves, optional trace, and no r
   await expect(page.getByRole('heading', { name: 'What work have you been doing?' })).toBeVisible();
   await expect(page.getByTestId('results')).toHaveCount(0);
   await expect(page.getByTestId('find-roles')).toBeVisible();
-  await page.getByTestId('free-text').fill(`Senior backend engineer, Go and Postgres, distributed systems ${MARKER}`);
+  await page.getByTestId('free-text').fill(`Senior software engineer, Go, Python and Postgres, distributed systems ${MARKER}`);
   await page.getByTestId('find-roles').click();
   await expect(page.getByTestId('results')).toBeVisible();
   await expect(page.getByTestId('best-roles').locator('[data-posting-id]')).toHaveCount(6);
