@@ -65,10 +65,15 @@ for (const vp of VIEWPORTS) {
     await assertNoHorizontalOverflow(page, `${vp.name} ask`);
     await assertCleanCopy(page, 'rendered:/', `${vp.name} ask`);
     await assertTabularHumanDates(page, '[data-testid="freshness"]', `${vp.name} freshness`);
+    await expect(page.getByTestId('freshness')).toHaveText(/^[\d,]+ engineering roles at [\d,]+ tech companies\.$/);
+    const footer = page.locator('footer');
+    await expect(footer).toContainText('Postings belong to the employers. Check the posting before you submit.');
+    await expect(footer.getByRole('link', { name: 'Where postings come from' })).toHaveAttribute('href', '/privacy');
 
     await page.getByTestId('free-text').fill(DESCRIPTION);
     await page.getByTestId('find-roles').click();
     await expect(page.getByTestId('results')).toBeVisible();
+    await expect(page.getByTestId('not-checked')).toHaveCount(0);
     await assertNoHorizontalOverflow(page, `${vp.name} results`);
     await assertCleanCopy(page, 'rendered:/', `${vp.name} results`);
     await assertTabularHumanDates(page, '[data-testid="move-meta"]', `${vp.name} move-meta`);
@@ -81,7 +86,9 @@ for (const vp of VIEWPORTS) {
     const detail = page.getByTestId('role-detail');
     await expect(detail).toBeVisible();
     await expect(detail.getByRole('heading', { name: 'Fit, gaps and next step' })).toBeVisible();
+    await expect(detail.getByRole('link', { name: 'Open the posting ↗' })).toBeVisible();
     await expect(detail.getByTestId('trace-details')).toHaveCount(0);
+    await expect(page.getByTestId('not-checked')).toHaveCount(0);
     await assertNoHorizontalOverflow(page, `${vp.name} open-move`);
     await assertCleanCopy(page, 'rendered:/', `${vp.name} open-move`);
 
@@ -89,18 +96,23 @@ for (const vp of VIEWPORTS) {
     await page.getByTestId('review-pack').click();
     await page.getByTestId('approve-confirm').click();
     await expect(page.getByTestId('handoff-box')).toBeVisible();
+    await expect(page.getByTestId('handoff-box')).toContainText('Pack approved. Your move:');
     await assertCleanCopy(page, 'rendered:/', `${vp.name} approved-pack`);
 
     await page.getByTestId('record-person-word').click();
     await page.getByTestId('no-confirm').click();
     await page.getByTestId('tracking-opt-in').click();
     await expect(page.getByTestId('tracked-list')).toBeVisible();
+    await expect(page.getByTestId('tracked-list')).toContainText('Check before you apply');
+    await expect(page.getByTestId('tracked-list')).not.toContainText('needsCheck');
     await assertCleanCopy(page, 'rendered:/', `${vp.name} tracked-needs-check`);
     await page.getByTestId('tracking-delete').click();
 
     await page.getByTestId('change-direction').click();
     await page.getByTestId('free-text').fill('Registered nurse with 8 years in intensive care');
     await page.getByTestId('find-roles').click();
+    await expect(page.getByTestId('alternatives-panel')).toBeVisible();
+    await assertCleanCopy(page, 'rendered:/', `${vp.name} alternatives-panel`);
     await page.getByTestId('role-open').first().click();
     await expect(page.getByTestId('role-detail').getByTestId('fit-empty')).toHaveText('No clear overlap with your words yet.');
     await assertCleanCopy(page, 'rendered:/', `${vp.name} alternatives-empty-fit`);

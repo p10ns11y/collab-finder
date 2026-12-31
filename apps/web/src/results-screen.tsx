@@ -106,7 +106,7 @@ const alternativesLeadText = (shown: DestinationKind | 'all'): string => {
   const hasSource = !CONNECTOR_BACKED_KINDS.has(shown)
     || runtimeConnectors().some(c => c.destinationKinds.includes(shown));
   if (!hasSource) {
-    return `No source connected yet for ${KIND_PLURAL[shown].toLowerCase()}. Here are real alternatives built from your own words and the job pool.`;
+    return `No ${KIND_PLURAL[shown].toLowerCase()} listed yet. Here are real alternatives built from your own words and the job pool.`;
   }
   return `No ${KIND_PLURAL[shown].toLowerCase()} are available right now. Here are real alternatives built from your own words and the job pool.`;
 };
@@ -115,8 +115,11 @@ const alternativesUncheckedLines = (
   shown: DestinationKind | 'all',
   lines: ReadonlyArray<string>,
 ): ReadonlyArray<string> => {
-  if (!alternativesLeadText(shown).startsWith('No source connected yet for ')) return lines;
-  return lines.filter(line => line === UNCHECKED_SALARY || !line.startsWith('Not checked: no source connected for '));
+  const unsourcedKind = shown !== 'all'
+    && CONNECTOR_BACKED_KINDS.has(shown)
+    && !runtimeConnectors().some(c => c.destinationKinds.includes(shown));
+  if (!unsourcedKind) return lines;
+  return lines.filter(line => line === UNCHECKED_SALARY);
 };
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
@@ -667,11 +670,6 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             onClose={() => setAboutOpen(false)}
             onSave={handleSaveAboutMe}
           />
-          {stateKey !== 'alternatives' && snap.context.unchecked.length > 0 && (
-            <div className="rounded-md border border-dashed border-border bg-raised px-4 py-3.5 text-sm text-muted">
-              <UncheckedLines lines={snap.context.unchecked} className="grid gap-1 text-sm text-muted" />
-            </div>
-          )}
         </div>
       ) : null}
     </section>

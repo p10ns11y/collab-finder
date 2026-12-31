@@ -445,7 +445,7 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
   assert.doesNotMatch(catalogSource, /2026-11-19T19:42:26Z/);
   assert.equal(
     UNCHECKED_POINTING,
-    'Not checked: no source connected for projects, collaborations or people. Study paths and skills come from your own words.',
+    'No public listings for projects, collaborations or people yet. Study paths and skills come from your own words.',
   );
 
   const dist = here('../dist');

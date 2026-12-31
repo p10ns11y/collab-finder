@@ -172,11 +172,11 @@ test('an empty registry names what each connector state could not check', () => 
   assert.deepEqual(uncheckedFor('pointing', withResearch), [UNCHECKED_POINTING, UNCHECKED_SALARY]);
   assert.equal(
     UNCHECKED_POINTING,
-    'Not checked: no source connected for projects, collaborations or people. Study paths and skills come from your own words.',
+    'No public listings for projects, collaborations or people yet. Study paths and skills come from your own words.',
   );
   const withProjects = addConnector(EMPTY_REGISTRY, source);
   assert.deepEqual(uncheckedFor('pointing', withProjects), [
-    'Not checked: no source connected for collaborations or people. Study paths and skills come from your own words.',
+    'No public listings for collaborations or people yet. Study paths and skills come from your own words.',
   ]);
 });
 

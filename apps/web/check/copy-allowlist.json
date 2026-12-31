@@ -42,28 +42,7 @@
       "apps/web/src/sdk-path.tsx",
       "rendered:/?all"
     ],
-    "reason": "Legacy full-options /?all results timing line; outside the five slice 0 copy fixes and deferred to a later slice."
-  },
-  {
-    "phrase": "Pack approved (v0)",
-    "where": [
-      "rendered:/"
-    ],
-    "reason": "Versioned approval heading in direction-pack.tsx renders v0 before edits; outside the five slice 0 copy fixes and deferred to a later slice."
-  },
-  {
-    "phrase": "v0",
-    "where": [
-      "rendered:/"
-    ],
-    "reason": "Substring of the versioned approval heading in direction-pack.tsx (Pack approved (v0)); deferred to a later slice."
-  },
-  {
-    "phrase": "needsCheck",
-    "where": [
-      "rendered:/"
-    ],
-    "reason": "Raw TrackOutcome key rendered in direction-tracking.tsx when a move has no confirmation yet; outside the five slice 0 copy fixes and deferred to a later slice."
+    "reason": "removed with /?all in cleanup part 2"
   },
   {
     "phrase": "connector",

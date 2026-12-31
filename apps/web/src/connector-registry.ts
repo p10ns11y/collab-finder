@@ -26,11 +26,11 @@ export type ConnectorRead =
 
 export const EMPTY_REGISTRY: ConnectorRegistry = { connectors: [] };
 
-export const UNCHECKED_SALARY = 'Not checked: no source connected for salary';
-export const UNCHECKED_SCREENING = 'Not checked: no source connected for legality';
-export const UNCHECKED_RESEARCH = 'Company facts not checked: no research source connected';
-export const UNCHECKED_PACK = 'Not checked: no source connected for wording help';
-export const UNCHECKED_WATCHING = 'Not checked: no mail or calendar source connected';
+export const UNCHECKED_SALARY = 'Salary is not listed in public facts. Check the posting.';
+export const UNCHECKED_SCREENING = 'Work rights and eligibility need to be checked on the posting.';
+export const UNCHECKED_RESEARCH = 'Company details come from the public listing only.';
+export const UNCHECKED_PACK = 'Drafted locally from your own words.';
+export const UNCHECKED_WATCHING = 'Replies and calendar updates stay on your side.';
 
 const POINTING_SOURCE_KINDS = ['project', 'collaboration', 'person'] as const;
 const POINTING_NOUN: Readonly<Record<(typeof POINTING_SOURCE_KINDS)[number], string>> = {
@@ -57,7 +57,7 @@ export const unsourcedPointingKinds = (
 export const pointingUncheckedLine = (registry: ConnectorRegistry): string | null => {
   const kinds = unsourcedPointingKinds(registry);
   if (kinds.length === 0) return null;
-  return `Not checked: no source connected for ${joinOr(kinds.map(kind => POINTING_NOUN[kind]))}. Study paths and skills come from your own words.`;
+  return `No public listings for ${joinOr(kinds.map(kind => POINTING_NOUN[kind]))} yet. Study paths and skills come from your own words.`;
 };
 
 export const UNCHECKED_POINTING = pointingUncheckedLine(EMPTY_REGISTRY) ?? '';

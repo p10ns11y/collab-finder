@@ -564,7 +564,9 @@ test('product companies only is off by default and can be turned on', async ({ p
 test('sources, removal route and privacy page: linked from the footer, no scripts, indexable, axe clean @firefox', async ({ page }) => {
   await page.goto('/?all');
   const footer = page.locator('footer');
-  await expect(footer).toContainText('Greenhouse, Ashby, Lever and Workable');
+  await expect(footer).toContainText('Postings belong to the employers. Check the posting before you submit.');
+  await expect(footer).not.toContainText('Greenhouse, Ashby, Lever and Workable');
+  await expect(footer.getByRole('link', { name: 'Where postings come from' })).toHaveAttribute('href', '/privacy');
   await expect(footer.getByRole('link', { name: 'Ask to remove a listing' })).toHaveAttribute('href', 'https://github.com/p10ns11y/collab-finder/issues/new?template=remove-listing.yml');
   await footer.getByRole('link', { name: 'Privacy and terms' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy and terms' })).toBeVisible();

@@ -38,12 +38,12 @@ test('seed copy check over apps/web/src finds no unallowlisted banned phrases', 
   assert.deepEqual(findings, []);
 });
 
-test('seed copy matcher catches all 14 phrases whole-word case-insensitively and ignores code, imports, comments and partial words', () => {
+test('seed copy matcher catches all 17 phrases whole-word case-insensitively and ignores code, imports, comments and partial words', () => {
   for (const phrase of BANNED_COPY_PHRASES) {
     assert.ok(findBannedPhrases(`Prefix ${phrase.toLowerCase()} suffix.`).includes(phrase), `missed lowercase ${phrase}`);
     assert.ok(findBannedPhrases(`Prefix ${phrase.toUpperCase()} suffix.`).includes(phrase), `missed uppercase ${phrase}`);
   }
-  assert.deepEqual(findBannedPhrases('WebMCP tools use connectors and dev0 builds.'), []);
+  assert.deepEqual(findBannedPhrases('WebMCP tools use connectors, open-source notes and dev0 builds.'), []);
 
   const sampleTsx = [
     "import { connector } from './debug-fixture.ts';",
@@ -66,12 +66,15 @@ test('seed copy matcher catches all 14 phrases whole-word case-insensitively and
   const badTsx = [
     'export function Bad() {',
     '  document.title = "Debug view";',
-    '  return <button aria-label="Not connected yet">TODO: Scoring details</button>;',
+    '  return <button aria-label="Not connected yet">TODO: Scoring details — Not checked: no source connected. Open source ↗</button>;',
     '}',
   ].join('\n');
   const badHits = extractVisibleSourceStrings('Bad.tsx', badTsx).flatMap(c => findBannedPhrases(c.text));
   assert.ok(badHits.includes('debug'));
   assert.ok(badHits.includes('not connected'));
+  assert.ok(badHits.includes('no source connected'));
+  assert.ok(badHits.includes('Open source'));
+  assert.ok(badHits.includes('not checked'));
   assert.ok(badHits.includes('TODO'));
   assert.ok(badHits.includes('Scoring details'));
 });

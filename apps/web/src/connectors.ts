@@ -1,3 +1,4 @@
+import { UNCHECKED_RESEARCH } from './connector-registry.ts';
 import type { DestinationKind, Move } from './direction-machine.ts';
 
 export type ConnectorKind = 'source' | 'research' | 'calendar' | 'learning' | 'people' | 'mail' | 'tool';
@@ -104,7 +105,7 @@ export function createConnectorRegistry(initial: ReadonlyArray<Connector> = []):
       if (researchers.length === 0) {
         return {
           checked: [],
-          unchecked: ['Company facts not checked: no research source connected', 'Finances: Unknown'],
+          unchecked: [UNCHECKED_RESEARCH, 'Finances: Unknown'],
           failures: [],
         };
       }

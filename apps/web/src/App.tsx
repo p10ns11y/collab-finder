@@ -8,7 +8,6 @@ import { Button } from './components/ui/button.tsx';
 import { Input, Label, Select, Textarea } from './components/ui/field.tsx';
 import type { AgentSearch, ConfirmOutcome, WebMcpHost } from './webmcp.ts';
 import type { FlowEvent, Snap, View } from './flow.ts';
-import { formatDateShort } from './format-date.ts';
 import { REGIONS, type Place } from './regions.ts';
 import { uiSdkFlag } from './ui-sdk-flag.ts';
 
@@ -229,7 +228,7 @@ export function App() {
         </div>
         <p className="mt-2 text-xs tabular-nums text-muted" data-testid="freshness">
           {pool
-            ? `${pool.rows.length.toLocaleString('en')} engineering roles at ${companyCount(pool).toLocaleString('en')} tech companies, checked ${formatDateShort(pool.checkedRange.to)}.`
+            ? `${pool.rows.length.toLocaleString('en')} engineering roles at ${companyCount(pool).toLocaleString('en')} tech companies.`
             : OUT_OF_SCOPE_MSG}
         </p>
       </header>
@@ -336,9 +335,9 @@ export function App() {
       )}
 
       <footer className="mt-12 border-t border-hairline pt-4 text-xs text-muted" data-column="footer">
-        <p>Public job facts and links only. Postings belong to the employers; always check the posting before you submit.</p>
-        <p className="mt-2">Sources: employers' public job boards on Greenhouse, Ashby, Lever and Workable, Platsbanken (JobTech, CC0) and Teamtailor career pages. No posting text is copied.</p>
+        <p>Postings belong to the employers. Check the posting before you submit.</p>
         <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a className="inline-flex min-h-11 items-center underline underline-offset-[3px] decoration-hairline hover:text-text hover:decoration-border focus-visible:outline-2 focus-visible:outline-focus" href="/privacy">Where postings come from</a>
           <a className="inline-flex min-h-11 items-center underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-focus" href={REMOVAL_URL} rel="noopener noreferrer" target="_blank">Ask to remove a listing</a>
           <a className="inline-flex min-h-11 items-center underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-focus" href="/compare">Compare with career-ops</a>
           <a className="inline-flex min-h-11 items-center underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-focus" href="/privacy">Privacy and terms</a>

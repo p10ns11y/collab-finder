@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { UNCHECKED_RESEARCH } from './connector-registry.ts';
 import { buildDirectionPack, type DirectionMove, type PackField } from './direction-data.ts';
 import type { MoveRecord } from './direction-machine.ts';
 import { Alert, Button, Input, Textarea } from './ui/index.ts';
@@ -126,7 +127,7 @@ export function DirectionPack({
       <div>
         <h4 className="text-xs font-semibold text-muted">Research and limits</h4>
         <ul className="mt-1 grid gap-1 text-sm text-muted">
-          {(unchecked.length > 0 ? unchecked : ['Company facts not checked: no research source connected', 'Finances: Unknown']).map(line => (
+          {(unchecked.length > 0 ? unchecked : [UNCHECKED_RESEARCH, 'Finances: Unknown']).map(line => (
             <li key={line}>{line}</li>
           ))}
         </ul>
@@ -191,7 +192,7 @@ export function DirectionPack({
 
       {showHandoff && (
         <div className="grid gap-3 rounded-md border border-hairline bg-surface p-4" data-testid="handoff-box">
-          <p className="text-sm font-semibold text-text">Pack approved (v{version}). Your move:</p>
+          <p className="text-sm font-semibold text-text">Pack approved. Your move:</p>
           <div>
             {move.actionUrl ? (
               <a

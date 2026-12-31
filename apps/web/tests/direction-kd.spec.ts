@@ -231,7 +231,7 @@ test('KD-07, KD-08, KD-09: axe clean, no looping animations, instant swaps under
   expect(checks.animName).toBe('none');
 });
 
-test('KD-10 & KD-25: active moves show kind 1st, posted date 2nd, checked date beside it, plain reason, and unconnected kinds show No source connected yet', async ({ page }) => {
+test('KD-10 & KD-25: active moves show kind 1st, posted date 2nd, checked date beside it, plain reason, and unconnected kinds show listed-yet alternatives', async ({ page }) => {
   await page.goto('/');
   await answerQuestion(page);
 
@@ -267,15 +267,15 @@ test('KD-10 & KD-25: active moves show kind 1st, posted date 2nd, checked date b
   for (const kind of UNCONNECTED_KINDS) {
     await page.getByTestId(`view-${kind}`).click();
     await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
-    await expect(page.getByTestId('alternatives-panel')).toContainText('No source connected yet');
-    await expect(page.getByTestId('alternatives-panel')).not.toContainText('Not checked: no source connected for projects');
-    await expect(page.getByTestId('alternatives-panel')).toContainText('Not checked: no source connected for salary');
+    await expect(page.getByTestId('alternatives-panel')).toContainText('listed yet');
+    await expect(page.getByTestId('alternatives-panel')).not.toContainText('No public listings for projects');
+    await expect(page.getByTestId('alternatives-panel')).toContainText('Salary is not listed in public facts. Check the posting.');
     expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
     await expect(page.getByTestId('best-roles')).not.toContainText('Open Storage Collective');
   }
 
   await page.getByTestId('view-study').click();
-  await expect(page.getByTestId('alternatives-panel')).not.toContainText('No source connected yet');
+  await expect(page.getByTestId('alternatives-panel')).not.toContainText('listed yet');
 
   await page.getByTestId('view-skill').click();
   await expect(page.getByTestId('best-roles').locator('[data-testid="move-posted"]').first()).toHaveText('Posted: Unknown');
@@ -289,8 +289,8 @@ test('KD-11: empty, stale, or zero-match search enters alternatives with useful 
   await answerQuestion(page, 'Registered nurse with 8 years in intensive care');
   await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
   await expect(page.getByTestId('alternatives-panel')).toBeVisible();
-  await expect(page.getByTestId('alternatives-panel')).toContainText('Not checked: no source connected for projects, collaborations or people. Study paths and skills come from your own words.');
-  await expect(page.getByTestId('alternatives-panel')).toContainText('Not checked: no source connected for salary');
+  await expect(page.getByTestId('alternatives-panel')).toContainText('No public listings for projects, collaborations or people yet. Study paths and skills come from your own words.');
+  await expect(page.getByTestId('alternatives-panel')).toContainText('Salary is not listed in public facts. Check the posting.');
   expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
 
   const emptyCtx = await browser.newContext({ serviceWorkers: 'block' });
@@ -303,7 +303,7 @@ test('KD-11: empty, stale, or zero-match search enters alternatives with useful 
   await answerQuestion(emptyPage);
   await expect(emptyPage.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
   await expect(emptyPage.getByTestId('alternatives-panel')).toBeVisible();
-  await expect(emptyPage.getByTestId('alternatives-panel')).toContainText('Not checked: no source connected for projects, collaborations or people. Study paths and skills come from your own words.');
+  await expect(emptyPage.getByTestId('alternatives-panel')).toContainText('No public listings for projects, collaborations or people yet. Study paths and skills come from your own words.');
   expect(await emptyPage.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
   await emptyCtx.close();
 });
@@ -461,7 +461,7 @@ test('KD-14, KD-16, KD-17, KD-18, KD-19: privacy, stale demotion, same-org flagg
   await expect(page.getByText('Hidden roles')).toHaveCount(0);
 });
 
-test('KD-23 & KD-24: unconnected kinds show No source connected yet, fixture connectors open all six destinationOpen.<kind>, and empty types enter alternatives', async ({ browser, page }) => {
+test('KD-23 & KD-24: unconnected kinds show listed-yet alternatives, fixture connectors open all six destinationOpen.<kind>, and empty types enter alternatives', async ({ browser, page }) => {
   await page.goto('/');
   await answerQuestion(page);
 
@@ -476,7 +476,7 @@ test('KD-23 & KD-24: unconnected kinds show No source connected yet, fixture con
   for (const kind of UNCONNECTED_KINDS) {
     await page.getByTestId(`view-${kind}`).click();
     await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
-    await expect(page.getByTestId('alternatives-panel')).toContainText('No source connected yet');
+    await expect(page.getByTestId('alternatives-panel')).toContainText('listed yet');
     expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
   }
 

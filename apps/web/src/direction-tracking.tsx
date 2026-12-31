@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { KIND_LABEL } from './direction-catalog.ts';
-import { exportTrackedJson, type TrackedMove } from './tracking-store.ts';
+import { exportTrackedJson, type TrackedMove, type TrackOutcome } from './tracking-store.ts';
 import { Button } from './ui/index.ts';
+
+function formatOutcome(outcome: TrackOutcome): string {
+  return outcome === 'needsCheck' ? 'Check before you apply' : outcome;
+}
 
 export function DirectionTracking({
   optedIn,
@@ -62,7 +66,7 @@ export function DirectionTracking({
                     {rec.title} · {KIND_LABEL[rec.kind]}
                   </span>
                   <span className="text-xs text-muted">
-                    {rec.outcome}{rec.feedback ? ` · ${rec.feedback}` : ''}
+                    {formatOutcome(rec.outcome)}{rec.feedback ? ` · ${rec.feedback}` : ''}
                   </span>
                 </li>
               ))}

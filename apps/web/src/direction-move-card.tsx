@@ -214,7 +214,7 @@ export function MoveRowCard({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open source ↗
+                  Open the posting ↗
                 </a>
               )}
               {!packOpen && (
