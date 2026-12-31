@@ -1,9 +1,16 @@
 #!/usr/bin/env node
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { AGENT_COMMANDS, isAgentId, spawnArgs, type AgentId } from './agents.ts';
+import {
+  AGENT_COMMANDS,
+  CODING_AGENT_WARNING,
+  DEFAULT_AGENT,
+  isAgentId,
+  spawnArgs,
+  type AgentId,
+} from './agents.ts';
 import { debugDecisionLog, debugLog, type DebugLog, type DecisionLog } from './debug-log.ts';
-import { decidePermission, humanDecision, type RecordedDecision } from './decision.ts';
+import { bypassDecision, decidePermission, humanDecision, OPEN_TOOL_KINDS, type RecordedDecision } from './decision.ts';
 import { originAllowed } from './origin.ts';
 import { createPairingToken, PairingSlot } from './pairing.ts';
 import {
@@ -13,9 +20,11 @@ import {
   leavesReadOnlyMode,
   permissionAnswer,
   permissionKind,
+  permissionToolCallId,
   refuseError,
   rewriteInitialize,
   rewriteSessionCwd,
+  toolCallUpdate,
   type JsonRpcMessage,
 } from './policy.ts';
 import { createSandbox, type Sandbox } from './sandbox.ts';
@@ -33,6 +42,7 @@ export type BridgeOptions = {
   debug?: boolean;
   token?: string;
   db?: string;
+  allowCodingAgent?: boolean;
   transport?: AgentTransport;
   stdioCommand?: string;
   stdioArgs?: string[];
@@ -53,9 +63,34 @@ type CliOptions = {
   port: number;
   debug: boolean;
   db?: string;
+  allowCodingAgent: boolean;
   stdioCommand?: string;
   stdioArgs: string[];
   disableFlags: Record<string, unknown>;
+};
+
+let codingAgentWarningPrinted = false;
+
+const printCodingAgentWarning = (): void => {
+  if (codingAgentWarningPrinted) return;
+  codingAgentWarningPrinted = true;
+  process.stderr.write(`${CODING_AGENT_WARNING}\n`);
+};
+
+const resolveAgent = (options: BridgeOptions): AgentId | undefined => {
+  if (options.agent) return options.agent;
+  if (options.transport || options.stdioCommand) return undefined;
+  return DEFAULT_AGENT;
+};
+
+const assertCodingAgentAllowed = (agent: AgentId | undefined, allowCodingAgent: boolean | undefined): void => {
+  if (!agent) return;
+  if (!AGENT_COMMANDS[agent].codingAgent) return;
+  if (allowCodingAgent) {
+    printCodingAgentWarning();
+    return;
+  }
+  throw new Error(`${agent} needs --allow-coding-agent`);
 };
 
 const methodOf = (message: JsonRpcMessage): string => message.method ?? (message.error ? 'error' : 'result');
@@ -63,7 +98,7 @@ const methodOf = (message: JsonRpcMessage): string => message.method ?? (message
 const byteSize = (message: JsonRpcMessage): number => Buffer.byteLength(JSON.stringify(message), 'utf8');
 
 const parseCli = (argv: string[]): CliOptions => {
-  const out: CliOptions = { port: DEFAULT_PORT, debug: false, stdioArgs: [], disableFlags: {} };
+  const out: CliOptions = { port: DEFAULT_PORT, debug: false, allowCodingAgent: false, stdioArgs: [], disableFlags: {} };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     const next = argv[i + 1];
@@ -79,6 +114,8 @@ const parseCli = (argv: string[]): CliOptions => {
       i += 1;
     } else if (arg === '--debug') {
       out.debug = true;
+    } else if (arg === '--allow-coding-agent') {
+      out.allowCodingAgent = true;
     } else if (arg === '--stdio-command' && next) {
       out.stdioCommand = next;
       i += 1;
@@ -102,7 +139,7 @@ const kanithanjDb = (options: BridgeOptions, env: NodeJS.ProcessEnv): string | u
   return typeof fromEnv === 'string' && fromEnv.length > 0 ? fromEnv : undefined;
 };
 
-const makeTransport = (options: BridgeOptions, sandbox: Sandbox): AgentTransport => {
+const makeTransport = (options: BridgeOptions, sandbox: Sandbox, agent: AgentId | undefined): AgentTransport => {
   if (options.transport) return options.transport;
   if (options.stdioCommand) {
     return new StdioAcpTransport({
@@ -112,14 +149,14 @@ const makeTransport = (options: BridgeOptions, sandbox: Sandbox): AgentTransport
       env: sandbox.env,
     });
   }
-  if (!options.agent) throw new Error('missing --agent');
-  const spec = AGENT_COMMANDS[options.agent];
-  if (options.agent === 'kanithanj' && !kanithanjDb(options, sandbox.env)) {
+  if (!agent) throw new Error('missing --agent');
+  const spec = AGENT_COMMANDS[agent];
+  if (agent === 'kanithanj' && !kanithanjDb(options, sandbox.env)) {
     throw new Error('kanithanj needs --db or KANITHANJ_STATE_DB');
   }
   return new StdioAcpTransport({
     command: spec.command,
-    args: spawnArgs(options.agent, options.agent === 'kanithanj' ? options.db : undefined),
+    args: spawnArgs(agent, agent === 'kanithanj' ? options.db : undefined),
     cwd: sandbox.cwd,
     env: sandbox.env,
   });
@@ -142,10 +179,12 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
   const pairing = new PairingSlot(token);
   const log: DebugLog = debugLog(Boolean(options.debug));
   const decisionLog: DecisionLog = debugDecisionLog(Boolean(options.debug));
-  const spec = agentSpec(options.agent);
+  const agent = resolveAgent(options);
+  assertCodingAgentAllowed(agent, options.allowCodingAgent);
+  const spec = agentSpec(agent);
   const sandbox = createSandbox(spec?.envKeys ?? []);
   if (disableAttemptIn({ env: process.env })) sandbox.boundary.noteDisableAttempt('bridge.env');
-  if (options.agent === 'kanithanj') {
+  if (agent === 'kanithanj') {
     const db = kanithanjDb(options, sandbox.env);
     if (!db) {
       sandbox.close();
@@ -165,13 +204,14 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
   }
   const readOnlyMode = spec ? spec.readOnlyMode : 'plan';
   const slashPrompts = spec?.slashPrompts === true;
-  const transport = makeTransport(options, sandbox);
+  const transport = makeTransport(options, sandbox, agent);
   await transport.start();
 
   let page: WsConnection | null = null;
   const pending = new Map<string | number, true>();
   const answered = new Set<string | number>();
   const sessionOpens = new Set<string | number>();
+  const rejectedToolCalls = new Set<string>();
   const decisions: RecordedDecision[] = [];
   let nextModeId = 7000;
 
@@ -200,6 +240,8 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
     record(message, decision);
     if (decision.verdict === 'reject') {
       if (message.id !== undefined && message.id !== null) answered.add(message.id);
+      const toolCallId = permissionToolCallId(message);
+      if (toolCallId) rejectedToolCalls.add(toolCallId);
       toAgent(permissionAnswer(message, 'reject'));
       return;
     }
@@ -212,9 +254,23 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
     toAgent(permissionAnswer(message, 'allow'));
   };
 
+  const stopForBypass = (message: JsonRpcMessage, kind: string) => {
+    const decision = bypassDecision();
+    decisions.push({ requestId: message.id ?? null, kind, ...decision });
+    decisionLog(decision.verdict, decision.lane, decision.reason);
+    transport.killNow?.();
+    page?.close(1008, 'unapproved tool call');
+    page = null;
+  };
+
   transport.onMessage((message) => {
     if (message.method === 'session/request_permission') {
       answerPermission(message);
+      return;
+    }
+    const toolCall = toolCallUpdate(message);
+    if (toolCall && !OPEN_TOOL_KINDS.has(toolCall.kind) && !rejectedToolCalls.has(toolCall.toolCallId)) {
+      stopForBypass(message, toolCall.kind);
       return;
     }
     if (message.method === 'fs/read_text_file') {
@@ -350,18 +406,25 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
 const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  const cli = parseCli(process.argv.slice(2));
-  if (disableAttemptIn({ flags: cli.disableFlags })) {
-    process.stderr.write('sandbox stays enforced\n');
+  try {
+    const cli = parseCli(process.argv.slice(2));
+    if (disableAttemptIn({ flags: cli.disableFlags })) {
+      process.stderr.write('sandbox stays enforced\n');
+    }
+    const running = await startBridge({
+      agent: cli.agent ?? (cli.stdioCommand ? undefined : DEFAULT_AGENT),
+      port: cli.port,
+      debug: cli.debug,
+      db: cli.db,
+      allowCodingAgent: cli.allowCodingAgent,
+      stdioCommand: cli.stdioCommand,
+      stdioArgs: cli.stdioArgs,
+    });
+    process.stdout.write(`pairing token: ${running.token}\n`);
+    process.stdout.write(`listening on ${running.host}:${running.port}\n`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`${message}\n`);
+    process.exit(1);
   }
-  const running = await startBridge({
-    agent: cli.agent,
-    port: cli.port,
-    debug: cli.debug,
-    db: cli.db,
-    stdioCommand: cli.stdioCommand,
-    stdioArgs: cli.stdioArgs,
-  });
-  process.stdout.write(`pairing token: ${running.token}\n`);
-  process.stdout.write(`listening on ${running.host}:${running.port}\n`);
 }

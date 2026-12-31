@@ -14,7 +14,7 @@ From a checkout, build first:
 
 ```bash
 node tools/acp-bridge/build.mjs
-node tools/acp-bridge/dist/bridge.js --agent kanithanj --db ./state.db
+node tools/acp-bridge/dist/bridge.js --db ./state.db
 ```
 
 ## Run
@@ -22,12 +22,12 @@ node tools/acp-bridge/dist/bridge.js --agent kanithanj --db ./state.db
 Recommended agent: `kanithanj`. It has no shell or file tools, it is deny by default, and nothing submits.
 
 ```bash
-kanithanj-acp-bridge --agent kanithanj --db ./state.db
+kanithanj-acp-bridge --db ./state.db
 ```
 
-Install `kanithanj-acp` yourself. The bridge only looks up that command name. `--db` is passed through to `kanithanj-acp --db <path>`. If `--db` is omitted, `KANITHANJ_STATE_DB` is forwarded for this agent only. Prompts are slash commands: `/<operation> {json args}`.
+Omitting `--agent` selects `kanithanj`. Install `kanithanj-acp` yourself. The bridge only looks up that command name. `--db` is passed through to `kanithanj-acp --db <path>`. If `--db` is omitted, `KANITHANJ_STATE_DB` is forwarded for this agent only. Prompts are slash commands: `/<operation> {json args}`.
 
-`--agent` may also be `grok`, `claude` or `agy`. The command table lives in `agents.ts` and ships compiled in `dist/agents.js`.
+`--agent` may also be `grok`, `claude` or `agy`. Those three refuse to start unless `--allow-coding-agent` is given. With that flag the bridge prints a one-time stderr warning that their own global auto-approve settings can bypass the bridge permission checks. The command table lives in `agents.ts` and ships compiled in `dist/agents.js`.
 
 The bridge binds WebSocket on `127.0.0.1` only, port **17321**. `--port` overrides the port for tests.
 
@@ -81,7 +81,9 @@ Page-sent `session/set_mode` or `session/set_config_option` that would leave the
 - Require an allowed browser origin and a one-time pairing token.
 - Forward only the read and prepare tools listed above.
 - Refuse submit, send, pay and sign as whole name tokens.
+- Default agent is `kanithanj`. `grok`, `claude` and `agy` need `--allow-coding-agent`. Their global config can auto-approve tools because `HOME` is passed through, so a tool may run without `session/request_permission`.
 - Answer `session/request_permission` in the bridge. Auto-reject any kind other than `read`, `search`, `fetch` or `think`. Relay only `read` requests to the page. A page allow on execute or edit never reaches the agent.
+- Watch agent `session/update` messages of type `tool_call` and `tool_call_update`. If the kind is `edit`, `delete`, `move` or `execute`, or any kind other than `read`, `search`, `fetch` or `think`, and the bridge has not already rejected a permission request for that `toolCallId`, kill the agent (`SIGTERM`, then `SIGKILL`), close the socket with code 1008 and reason `unapproved tool call`, do not forward that message, and record the lane and reason.
 - Record a lane and reason for every permission decision in memory. Nothing is logged unless `--debug`, and then only redacted verdict, lane and reason.
 - Keep the sandbox enforced. Disable attempts from the page, flags or env are ignored. A path outside the temp directory needs a labelled crossing.
 - Refuse `fs/write_text_file` and every `terminal/*` method in both directions.

@@ -67,10 +67,12 @@ const maskFrame = (text: string): Buffer => {
   return Buffer.concat([header, mask, masked]);
 };
 
+type WsFrame = { opcode: number; payload: Buffer };
+
 class FrameReader {
   readonly #socket: import('node:net').Socket;
   #buffer = Buffer.alloc(0);
-  readonly #waiting: Array<(text: string) => void> = [];
+  readonly #waiting: Array<(frame: WsFrame) => void> = [];
 
   constructor(socket: import('node:net').Socket) {
     this.#socket = socket;
@@ -81,6 +83,19 @@ class FrameReader {
   }
 
   next(): Promise<string> {
+    return this.#nextFrame().then((frame) => frame.payload.toString('utf8'));
+  }
+
+  nextClose(): Promise<{ code: number; reason: string }> {
+    return this.#nextFrame().then((frame) => {
+      assert.equal(frame.opcode, 0x8);
+      const code = frame.payload.length >= 2 ? frame.payload.readUInt16BE(0) : 1005;
+      const reason = frame.payload.length > 2 ? frame.payload.subarray(2).toString('utf8') : '';
+      return { code, reason };
+    });
+  }
+
+  #nextFrame(): Promise<WsFrame> {
     return new Promise((resolve, reject) => {
       this.#waiting.push(resolve);
       this.#socket.once('error', reject);
@@ -90,13 +105,13 @@ class FrameReader {
 
   #drain(): void {
     while (this.#waiting.length > 0) {
-      const text = this.#take();
-      if (text === null) return;
-      this.#waiting.shift()?.(text);
+      const frame = this.#take();
+      if (frame === null) return;
+      this.#waiting.shift()?.(frame);
     }
   }
 
-  #take(): string | null {
+  #take(): WsFrame | null {
     if (this.#buffer.length < 2) return null;
     let length = this.#buffer[1]! & 0x7f;
     let offset = 2;
@@ -106,9 +121,12 @@ class FrameReader {
       offset = 4;
     }
     if (this.#buffer.length < offset + length) return null;
-    const text = this.#buffer.subarray(offset, offset + length).toString('utf8');
+    const frame = {
+      opcode: this.#buffer[0]! & 0x0f,
+      payload: this.#buffer.subarray(offset, offset + length),
+    };
     this.#buffer = this.#buffer.subarray(offset + length);
-    return text;
+    return frame;
   }
 }
 
@@ -341,7 +359,7 @@ test('initialize rewrite and spawned cwd are enforced on the agent', async () =>
   const bridge = await start();
   try {
     assert.equal(existsSync(bridge.cwd), true);
-    assert.deepEqual(readdirSync(bridge.cwd), []);
+    assert.deepEqual(readdirSync(bridge.cwd).filter((name) => name !== 'agent.pid'), []);
     const { socket, frames } = await openPage(bridge.port, bridge.token);
     send(socket, {
       jsonrpc: '2.0',
@@ -599,6 +617,153 @@ test('kanithanj forwards KANITHANJ_STATE_DB when --db is omitted', async () => {
     assert.deepEqual(record.argv, []);
     assert.equal(record.envKeys.includes('KANITHANJ_STATE_DB'), true);
     assert.equal(record.envKeys.includes('XAI_API_KEY'), false);
+  } finally {
+    await bridge.close();
+    process.env.PATH = previousPath;
+    if (previousDb === undefined) delete process.env.KANITHANJ_STATE_DB;
+    else process.env.KANITHANJ_STATE_DB = previousDb;
+    rmSync(binDir, { recursive: true, force: true });
+    rmSync(dbDir, { recursive: true, force: true });
+  }
+});
+
+const waitForFile = async (path: string) => {
+  const started = Date.now();
+  while (!existsSync(path) && Date.now() - started < 2000) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+};
+
+const processAlive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const runCli = (args: string[], env: NodeJS.ProcessEnv = process.env) =>
+  new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+    const child = spawn(process.execPath, [join(here, 'dist/bridge.js'), ...args], {
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error('cli timed out'));
+    }, 5000);
+    child.stdout?.on('data', (chunk) => {
+      stdout += String(chunk);
+    });
+    child.stderr?.on('data', (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on('error', reject);
+    child.on('exit', (code) => {
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr });
+    });
+  });
+
+test('bare execute tool_call without permission kills the agent and closes the socket', async () => {
+  const bridge = await start();
+  try {
+    await waitForFile(join(bridge.cwd, 'agent.pid'));
+    const pid = Number(readFileSync(join(bridge.cwd, 'agent.pid'), 'utf8'));
+    assert.equal(processAlive(pid), true);
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'session/prompt',
+      params: { sessionId: 'sess_fixture', prompt: [{ type: 'text', text: 'bare-execute' }] },
+    });
+    const closed = await frames.nextClose();
+    assert.equal(closed.code, 1008);
+    assert.match(closed.reason, /unapproved tool call/);
+    const started = Date.now();
+    while (processAlive(pid) && Date.now() - started < 2000) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    assert.equal(processAlive(pid), false);
+    assert.equal(bridge.decisions.length, 1);
+    assert.equal(bridge.decisions[0]?.verdict, 'reject');
+    assert.equal(bridge.decisions[0]?.lane, 'rule');
+    assert.equal(bridge.decisions[0]?.kind, 'execute');
+    assert.match(bridge.decisions[0]?.reason ?? '', /without a rejected permission/);
+    socket.destroy();
+  } finally {
+    await bridge.close();
+  }
+});
+
+test('grok without --allow-coding-agent refuses to start', async () => {
+  await assert.rejects(() => startBridge({ agent: 'grok', port: 0 }), /needs --allow-coding-agent/);
+  const cli = await runCli(['--agent', 'grok', '--port', '0']);
+  assert.equal(cli.code, 1);
+  assert.match(cli.stderr, /grok needs --allow-coding-agent/);
+});
+
+test('grok with --allow-coding-agent prints the warning once', async () => {
+  const first = await startBridge({
+    agent: 'grok',
+    allowCodingAgent: true,
+    port: 0,
+    stdioCommand: process.execPath,
+    stdioArgs: [fixture],
+  });
+  await first.close();
+  const child = spawn(process.execPath, [join(here, 'dist/bridge.js'), '--agent', 'grok', '--allow-coding-agent', '--port', '0'], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let stderr = '';
+  const warnings = await new Promise<string[]>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error('warning timed out'));
+    }, 5000);
+    child.stderr?.on('data', (chunk) => {
+      stderr += String(chunk);
+      const lines = stderr.split('\n').filter((line) => line.includes('bypass the bridge permission checks'));
+      if (lines.length >= 1) {
+        clearTimeout(timer);
+        child.kill();
+        resolve(lines);
+      }
+    });
+    child.on('exit', () => {
+      clearTimeout(timer);
+      resolve(stderr.split('\n').filter((line) => line.includes('bypass the bridge permission checks')));
+    });
+    child.on('error', reject);
+  });
+  assert.equal(warnings.length, 1);
+});
+
+test('omitting --agent selects kanithanj', async () => {
+  const binDir = mkdtempSync(join(tmpdir(), 'acp-bin-'));
+  const dbDir = mkdtempSync(join(tmpdir(), 'acp-db-'));
+  const dbPath = join(dbDir, 'state.db');
+  writeFileSync(dbPath, '');
+  const fake = join(here, 'fixtures/fake-kanithanj-acp.ts');
+  const wrapper = join(binDir, 'kanithanj-acp');
+  writeFileSync(wrapper, `#!/bin/sh\nexec "${process.execPath}" "${fake}" "$@"\n`);
+  chmodSync(wrapper, 0o755);
+  const previousPath = process.env.PATH;
+  const previousDb = process.env.KANITHANJ_STATE_DB;
+  process.env.PATH = `${binDir}:${previousPath ?? ''}`;
+  delete process.env.KANITHANJ_STATE_DB;
+  const bridge = await startBridge({ db: dbPath, port: 0 });
+  try {
+    await waitForFile(join(bridge.cwd, 'spawn-record.json'));
+    const record = JSON.parse(readFileSync(join(bridge.cwd, 'spawn-record.json'), 'utf8')) as { argv: string[] };
+    assert.deepEqual(record.argv, ['--db', dbPath]);
+    const cli = await runCli(['--port', '0']);
+    assert.equal(cli.code, 1);
+    assert.match(cli.stderr, /kanithanj needs --db or KANITHANJ_STATE_DB/);
   } finally {
     await bridge.close();
     process.env.PATH = previousPath;

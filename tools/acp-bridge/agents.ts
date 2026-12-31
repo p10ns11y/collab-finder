@@ -6,8 +6,14 @@ export type AgentCommand = {
   envKeys: readonly string[];
   readOnlyMode: string | null;
   slashPrompts: boolean;
+  codingAgent: boolean;
   modeNote: string;
 };
+
+export const DEFAULT_AGENT: AgentId = 'kanithanj';
+
+export const CODING_AGENT_WARNING =
+  'coding agents can auto-approve from global config and bypass the bridge permission checks';
 
 export const AGENT_COMMANDS: Record<AgentId, AgentCommand> = {
   kanithanj: {
@@ -16,6 +22,7 @@ export const AGENT_COMMANDS: Record<AgentId, AgentCommand> = {
     envKeys: ['KANITHANJ_STATE_DB'],
     readOnlyMode: null,
     slashPrompts: true,
+    codingAgent: false,
     modeNote: 'kanithanj-acp has no shell or file tools. It is deny by default, every approval goes through session/request_permission, and a missing answer is a refusal. Nothing submits.',
   },
   grok: {
@@ -24,6 +31,7 @@ export const AGENT_COMMANDS: Record<AgentId, AgentCommand> = {
     envKeys: ['XAI_API_KEY'],
     readOnlyMode: null,
     slashPrompts: false,
+    codingAgent: true,
     modeNote: 'grok has no client-toggleable ACP read-only or plan mode. The bridge does not pass --always-approve. Write and execute permission kinds are still auto-rejected.',
   },
   claude: {
@@ -32,6 +40,7 @@ export const AGENT_COMMANDS: Record<AgentId, AgentCommand> = {
     envKeys: ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_EXECUTABLE'],
     readOnlyMode: 'plan',
     slashPrompts: false,
+    codingAgent: true,
     modeNote: 'After session/new the bridge sets Claude mode to plan. Page requests to leave plan are refused.',
   },
   agy: {
@@ -40,6 +49,7 @@ export const AGENT_COMMANDS: Record<AgentId, AgentCommand> = {
     envKeys: [],
     readOnlyMode: 'plan',
     slashPrompts: false,
+    codingAgent: true,
     modeNote: 'agy starts with --sandbox. After session/new the bridge sets mode to plan. Plan mode is not a hard write wall on every agy build; permission auto-reject remains the enforcement.',
   },
 };

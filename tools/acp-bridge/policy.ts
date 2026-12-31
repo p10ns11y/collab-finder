@@ -135,6 +135,26 @@ export const permissionKind = (message: JsonRpcMessage): string => {
   return typeof toolCall?.['kind'] === 'string' ? toolCall['kind'] : '';
 };
 
+export const permissionToolCallId = (message: JsonRpcMessage): string => {
+  const params = asRecord(message.params);
+  const toolCall = asRecord(params?.['toolCall']);
+  return typeof toolCall?.['toolCallId'] === 'string' ? toolCall['toolCallId'] : '';
+};
+
+export const toolCallUpdate = (
+  message: JsonRpcMessage,
+): { toolCallId: string; kind: string } | null => {
+  if (message.method !== 'session/update') return null;
+  const params = asRecord(message.params);
+  const update = asRecord(params?.['update']);
+  const type = typeof update?.['sessionUpdate'] === 'string' ? update['sessionUpdate'] : '';
+  if (type !== 'tool_call' && type !== 'tool_call_update') return null;
+  return {
+    toolCallId: typeof update?.['toolCallId'] === 'string' ? update['toolCallId'] : '',
+    kind: typeof update?.['kind'] === 'string' ? update['kind'] : '',
+  };
+};
+
 const optionIdOf = (options: unknown, kinds: readonly string[]): string | null => {
   if (!Array.isArray(options)) return null;
   for (const option of options) {

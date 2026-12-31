@@ -28,6 +28,14 @@ export const decidePermission = (kind: string): Decision => {
   return { verdict: 'reject', lane: 'rule', reason: 'Edit, execute and unknown kinds are rejected by rule.' };
 };
 
+export const OPEN_TOOL_KINDS = new Set(['read', 'search', 'fetch', 'think']);
+
+export const bypassDecision = (): Decision => ({
+  verdict: 'reject',
+  lane: 'rule',
+  reason: 'A write or execute tool call arrived without a rejected permission request.',
+});
+
 export const humanDecision = (allow: boolean): Decision =>
   allow
     ? { verdict: 'allow', lane: 'human', reason: 'The page allowed this read.' }

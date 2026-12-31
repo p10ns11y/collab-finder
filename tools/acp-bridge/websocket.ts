@@ -49,9 +49,13 @@ export class WsConnection {
     this.#socket.write(encodeFrame(0x1, Buffer.from(text, 'utf8')));
   }
 
-  close(): void {
+  close(code = 1000, reason = ''): void {
     if (this.#closed) return;
-    this.#socket.write(encodeFrame(0x8, Buffer.alloc(0)));
+    const reasonBytes = Buffer.from(reason, 'utf8');
+    const payload = Buffer.alloc(2 + reasonBytes.length);
+    payload.writeUInt16BE(code, 0);
+    reasonBytes.copy(payload, 2);
+    this.#socket.write(encodeFrame(0x8, payload));
     this.#socket.end();
     this.#finish();
   }

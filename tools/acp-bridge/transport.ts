@@ -9,4 +9,5 @@ export interface AgentTransport {
   onMessage(handler: MessageHandler): void;
   onClose(handler: CloseHandler): void;
   close(): Promise<void>;
+  killNow?(): void;
 }

@@ -1,4 +1,7 @@
+import { writeFileSync } from 'node:fs';
 import { stdin, stdout } from 'node:process';
+
+writeFileSync('agent.pid', String(process.pid));
 
 type JsonRpc = {
   jsonrpc?: string;
@@ -74,6 +77,23 @@ const handle = (msg: JsonRpc) => {
     const text = promptText(msg.params);
     if (text === 'execute' || text === 'edit') {
       askPermission(text, text === 'execute' ? 9002 : 9003);
+      return;
+    }
+    if (text === 'bare-execute') {
+      write({
+        jsonrpc: '2.0',
+        method: 'session/update',
+        params: {
+          sessionId: 'sess_fixture',
+          update: {
+            sessionUpdate: 'tool_call',
+            toolCallId: 'call_bare_execute',
+            title: 'run',
+            kind: 'execute',
+            status: 'in_progress',
+          },
+        },
+      });
       return;
     }
     if (text === 'write-fs') {

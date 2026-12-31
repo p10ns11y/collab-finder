@@ -48,6 +48,16 @@ export class StdioAcpTransport implements AgentTransport {
     this.#onClose = handler;
   }
 
+  killNow(): void {
+    const child = this.#child;
+    if (!child) return;
+    child.kill('SIGTERM');
+    const timer = setTimeout(() => {
+      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+    }, 200);
+    timer.unref();
+  }
+
   async close(): Promise<void> {
     const child = this.#child;
     this.#child = null;
