@@ -44,7 +44,7 @@ const CAPABILITY_LINES: Readonly<Record<ConnectorCapability, ReadonlyArray<strin
 export const createRegistry = (): ConnectorRegistry => EMPTY_REGISTRY;
 
 export const addConnector = (registry: ConnectorRegistry, connector: Connector): ConnectorRegistry => {
-  if (connector.writes.length > 0) return registry;
+  if (!Array.isArray(connector.writes) || connector.writes.length > 0) return registry;
   if (registry.connectors.some(item => item.id === connector.id)) return registry;
   return { connectors: [...registry.connectors, connector] };
 };

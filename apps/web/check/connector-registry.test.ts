@@ -137,6 +137,15 @@ test('MCP and WebMCP connectors keep writes empty and cannot submit, send, pay o
   assert.equal(connectorMay('sign'), false);
 });
 
+test('addConnector refuses a connector with missing or non-empty writes', () => {
+  const writing = { ...research, id: 'research-write', writes: ['send'] } as unknown as Connector;
+  const missing = { ...research, id: 'research-missing' } as unknown as Connector;
+  delete (missing as { writes?: unknown }).writes;
+  assert.equal(addConnector(EMPTY_REGISTRY, writing).connectors.length, 0);
+  assert.equal(addConnector(EMPTY_REGISTRY, missing).connectors.length, 0);
+  assert.equal(addConnector(EMPTY_REGISTRY, research).connectors.length, 1);
+});
+
 test('no request carries the person input unless that connector is connected and the person chose to send it', () => {
   assert.deepEqual(requestBody(EMPTY_REGISTRY, 'research-1', 'my own words', true), { status: 'skipped' });
   const connected = addConnector(EMPTY_REGISTRY, research);

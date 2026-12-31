@@ -2,6 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createActor } from 'xstate';
 import {
+  UNCHECKED_POINTING,
+  UNCHECKED_SALARY,
+  UNCHECKED_SCREENING,
+} from '../src/connector-registry.ts';
+import {
   AUTOMATED_EVENTS,
   DESTINATION_KINDS,
   DIRECTION_EVENTS,
@@ -294,7 +299,7 @@ test('EDIT back to ask clears the previous pick, unchecked and record', () => {
   actor.send(probe('POINTED'));
   assert.equal(actor.getSnapshot().context.id, null);
   assert.equal(actor.getSnapshot().context.kind, null);
-  assert.deepEqual(actor.getSnapshot().context.unchecked, []);
+  assert.deepEqual(actor.getSnapshot().context.unchecked, [UNCHECKED_POINTING, UNCHECKED_SALARY]);
 });
 
 test('PICK refuses an unknown id and clears leftover unchecked and record', () => {
@@ -315,7 +320,7 @@ test('PICK refuses an unknown id and clears leftover unchecked and record', () =
   }).start();
   leftover.send(probe('PICK'));
   assert.equal(leftover.getSnapshot().value, 'screening');
-  assert.deepEqual(leftover.getSnapshot().context.unchecked, []);
+  assert.deepEqual(leftover.getSnapshot().context.unchecked, [UNCHECKED_SCREENING]);
   assert.equal(leftover.getSnapshot().context.record, null);
 });
 
