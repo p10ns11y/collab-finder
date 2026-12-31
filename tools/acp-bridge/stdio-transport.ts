@@ -5,6 +5,8 @@ import type { JsonRpcMessage } from './policy.ts';
 export type StdioSpawn = {
   command: string;
   args: readonly string[];
+  cwd?: string;
+  env?: NodeJS.ProcessEnv;
 };
 
 export class StdioAcpTransport implements AgentTransport {
@@ -20,6 +22,8 @@ export class StdioAcpTransport implements AgentTransport {
 
   async start(): Promise<void> {
     const child = spawn(this.#spawn.command, [...this.#spawn.args], {
+      cwd: this.#spawn.cwd,
+      env: this.#spawn.env,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     this.#child = child;

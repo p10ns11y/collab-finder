@@ -5,7 +5,20 @@ import { AGENT_COMMANDS, isAgentId, type AgentId } from './agents.ts';
 import { debugLog, type DebugLog } from './debug-log.ts';
 import { originAllowed } from './origin.ts';
 import { createPairingToken, PairingSlot } from './pairing.ts';
-import { decide, refuseError, type JsonRpcMessage } from './policy.ts';
+import {
+  asRecord,
+  decide,
+  leavesReadOnlyMode,
+  OPEN_PERMISSION_KINDS,
+  permissionAnswer,
+  permissionKind,
+  refuseError,
+  RELAY_PERMISSION_KINDS,
+  rewriteInitialize,
+  rewriteSessionCwd,
+  type JsonRpcMessage,
+} from './policy.ts';
+import { createSandbox, type Sandbox } from './sandbox.ts';
 import { StdioAcpTransport } from './stdio-transport.ts';
 import type { AgentTransport } from './transport.ts';
 import { acceptUpgrade, rejectUpgrade, WsConnection } from './websocket.ts';
@@ -27,6 +40,7 @@ export type RunningBridge = {
   port: number;
   host: string;
   token: string;
+  cwd: string;
   server: Server;
   close: () => Promise<void>;
 };
@@ -70,14 +84,26 @@ const parseCli = (argv: string[]): CliOptions => {
   return out;
 };
 
-const makeTransport = (options: BridgeOptions): AgentTransport => {
+const agentSpec = (agent: AgentId | undefined) => (agent ? AGENT_COMMANDS[agent] : null);
+
+const makeTransport = (options: BridgeOptions, sandbox: Sandbox): AgentTransport => {
   if (options.transport) return options.transport;
   if (options.stdioCommand) {
-    return new StdioAcpTransport({ command: options.stdioCommand, args: options.stdioArgs ?? [] });
+    return new StdioAcpTransport({
+      command: options.stdioCommand,
+      args: options.stdioArgs ?? [],
+      cwd: sandbox.cwd,
+      env: sandbox.env,
+    });
   }
   if (!options.agent) throw new Error('missing --agent');
   const spec = AGENT_COMMANDS[options.agent];
-  return new StdioAcpTransport(spec);
+  return new StdioAcpTransport({
+    command: spec.command,
+    args: spec.args,
+    cwd: sandbox.cwd,
+    env: sandbox.env,
+  });
 };
 
 const tokenFromUrl = (url: string | undefined): string | undefined => {
@@ -91,11 +117,17 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
   const token = options.token ?? createPairingToken();
   const pairing = new PairingSlot(token);
   const log: DebugLog = debugLog(Boolean(options.debug));
-  const transport = makeTransport(options);
+  const spec = agentSpec(options.agent);
+  const sandbox = createSandbox(spec?.envKeys ?? []);
+  const readOnlyMode = spec?.readOnlyMode ?? 'plan';
+  const transport = makeTransport(options, sandbox);
   await transport.start();
 
   let page: WsConnection | null = null;
   const pending = new Map<string | number, true>();
+  const answered = new Set<string | number>();
+  const sessionOpens = new Set<string | number>();
+  let nextModeId = 7000;
 
   const toPage = (message: JsonRpcMessage) => {
     log(methodOf(message), byteSize(message));
@@ -107,14 +139,46 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
     transport.send(message);
   };
 
+  const answerPermission = (message: JsonRpcMessage) => {
+    const kind = permissionKind(message);
+    if (!OPEN_PERMISSION_KINDS.has(kind)) {
+      if (message.id !== undefined && message.id !== null) answered.add(message.id);
+      toAgent(permissionAnswer(message, 'reject'));
+      return;
+    }
+    if (RELAY_PERMISSION_KINDS.has(kind)) {
+      if (message.id !== undefined && message.id !== null) pending.set(message.id, true);
+      toPage(message);
+      return;
+    }
+    if (message.id !== undefined && message.id !== null) answered.add(message.id);
+    toAgent(permissionAnswer(message, 'allow'));
+  };
+
   transport.onMessage((message) => {
+    if (message.method === 'session/request_permission') {
+      answerPermission(message);
+      return;
+    }
     const decision = decide(message);
     if (decision.action === 'refuse') {
       if (message.id !== undefined) toAgent(refuseError(message.id, decision.reason));
       return;
     }
-    if (message.method === 'session/request_permission' && message.id !== undefined && message.id !== null) {
-      pending.set(message.id, true);
+    if (message.id !== undefined && message.id !== null && sessionOpens.has(message.id)) {
+      sessionOpens.delete(message.id);
+      const result = asRecord(message.result);
+      if (result && typeof result['sessionId'] === 'string' && readOnlyMode) {
+        toAgent({
+          jsonrpc: '2.0',
+          id: nextModeId++,
+          method: 'session/set_mode',
+          params: { sessionId: result['sessionId'], modeId: readOnlyMode },
+        });
+      }
+    }
+    if (typeof message.id === 'number' && message.id >= 7000 && message.id < nextModeId && !message.method) {
+      return;
     }
     toPage(message);
   });
@@ -146,12 +210,24 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
           toAgent(message);
           return;
         }
+        if (!message.method && message.id !== undefined && message.id !== null) {
+          const reason = answered.has(message.id) ? 'refused permission answer' : 'refused unsolicited result';
+          conn.sendText(JSON.stringify(refuseError(message.id, reason)));
+          return;
+        }
+        if (leavesReadOnlyMode(message, readOnlyMode)) {
+          conn.sendText(JSON.stringify(refuseError(message.id, 'refused mode change')));
+          return;
+        }
         const decision = decide(message);
         if (decision.action === 'refuse') {
           conn.sendText(JSON.stringify(refuseError(message.id, decision.reason)));
           return;
         }
-        toAgent(message);
+        if ((message.method === 'session/new' || message.method === 'session/load') && message.id !== undefined && message.id !== null) {
+          sessionOpens.add(message.id);
+        }
+        toAgent(rewriteSessionCwd(rewriteInitialize(message), sandbox.cwd));
       },
       onClose: () => {
         if (page === conn) page = null;
@@ -176,11 +252,13 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
     port: address.port,
     host: address.address,
     token,
+    cwd: sandbox.cwd,
     server,
     close: async () => {
       page?.close();
       await new Promise<void>((resolve) => server.close(() => resolve()));
       await transport.close();
+      sandbox.close();
     },
   };
 };

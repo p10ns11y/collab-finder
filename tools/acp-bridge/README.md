@@ -54,14 +54,31 @@ Forwarded tools, named in `ALLOWED_TOOLS`:
 - `read_flow_state`
 - `read_prepared_output`
 
-Any call or tool whose name contains `submit`, `send`, `pay` or `sign` is refused with a JSON-RPC error. Anything not on the allowlist is refused. ACP permission requests are relayed to the page; the bridge waits for the page's answer and never auto-approves.
+Forbidden names are matched as whole tokens split on `_`, `-`, `/`, `.` and camelCase. `submit`, `send`, `pay` and `sign` are refused. `design` and `assign` are not. Anything not on the allowlist is refused.
+
+## Agent spawn, env and mode
+
+The agent starts in a fresh empty temp directory, removed on exit. `session/new` and `session/load` `cwd` are rewritten to that directory.
+
+The child env is `PATH`, `HOME`, plus only the auth keys listed here:
+
+| Agent | Extra env | Start args | Read-only / plan mode |
+| --- | --- | --- | --- |
+| grok | `XAI_API_KEY` | `grok agent stdio` | No client-toggleable ACP read-only mode. The bridge does not pass `--always-approve`. |
+| claude | `ANTHROPIC_API_KEY`, `CLAUDE_CODE_EXECUTABLE` | `claude-agent-acp` | After `session/new`, mode is set to `plan`. |
+| agy | none beyond `PATH` and `HOME` | `agy acp --sandbox` | After `session/new`, mode is set to `plan`. Plan mode is not a hard write wall on every agy build. |
+
+Page-sent `session/set_mode` or `session/set_config_option` that would leave the read-only mode is refused.
 
 ## Security model
 
 - Listen on loopback only. The socket is not bound to `0.0.0.0` or `::`.
 - Require an allowed browser origin and a one-time pairing token.
 - Forward only the read and prepare tools listed above.
-- Refuse submit, send, pay and sign by name.
+- Refuse submit, send, pay and sign as whole name tokens.
+- Answer `session/request_permission` in the bridge. Auto-reject any kind other than `read`, `search`, `fetch` or `think`. Relay only `read` requests to the page. A page allow on execute or edit never reaches the agent.
+- Refuse `fs/write_text_file` and every `terminal/*` method in both directions.
+- Rewrite `initialize` so `fs.writeTextFile` is false and `terminal` is false.
 - Keep no logs by default. `--debug` writes redacted metadata only: method names and sizes. Payloads, tokens and paths are not logged.
 
 ## Add a transport later

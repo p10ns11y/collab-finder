@@ -9,7 +9,9 @@ export const ALLOWED_TOOLS = [
 export type AllowedTool = (typeof ALLOWED_TOOLS)[number];
 
 const ALLOWED = new Set<string>(ALLOWED_TOOLS);
-const FORBIDDEN = /submit|send|pay|sign/i;
+const FORBIDDEN_TOKENS = new Set(['submit', 'send', 'pay', 'sign']);
+export const RELAY_PERMISSION_KINDS = new Set(['read']);
+export const OPEN_PERMISSION_KINDS = new Set(['read', 'search', 'fetch', 'think']);
 
 const PROTOCOL_METHODS = new Set([
   'initialize',
@@ -29,12 +31,6 @@ const PROTOCOL_METHODS = new Set([
   'session/update',
   'session/request_permission',
   'fs/read_text_file',
-  'fs/write_text_file',
-  'terminal/create',
-  'terminal/output',
-  'terminal/release',
-  'terminal/wait_for_exit',
-  'terminal/kill',
 ]);
 
 export type JsonRpcMessage = {
@@ -50,10 +46,21 @@ export type PolicyDecision =
   | { action: 'forward' }
   | { action: 'refuse'; reason: string };
 
-const asRecord = (value: unknown): Record<string, unknown> | null =>
+export const asRecord = (value: unknown): Record<string, unknown> | null =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
+
+export const nameTokens = (name: string): string[] => {
+  const spaced = name.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+  return spaced
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map((token) => token.toLowerCase());
+};
+
+export const hasForbiddenToken = (name: string): boolean =>
+  nameTokens(name).some((token) => FORBIDDEN_TOKENS.has(token));
 
 const pushName = (names: string[], value: unknown) => {
   if (typeof value === 'string' && value.length > 0) names.push(value);
@@ -80,6 +87,11 @@ export const namesIn = (message: JsonRpcMessage): string[] => {
   return names;
 };
 
+export const blockedMethod = (method: string | undefined): boolean => {
+  if (!method) return false;
+  return method === 'fs/write_text_file' || method.startsWith('terminal/');
+};
+
 const toolNameOf = (message: JsonRpcMessage): string | null => {
   const method = message.method ?? '';
   if (method === 'tools/call' || method === 'tools/invoke') {
@@ -96,8 +108,11 @@ const toolNameOf = (message: JsonRpcMessage): string | null => {
 };
 
 export const decide = (message: JsonRpcMessage): PolicyDecision => {
+  if (blockedMethod(message.method)) {
+    return { action: 'refuse', reason: `refused blocked method: ${message.method}` };
+  }
   for (const name of namesIn(message)) {
-    if (FORBIDDEN.test(name)) {
+    if (hasForbiddenToken(name)) {
       return { action: 'refuse', reason: `refused forbidden name: ${name}` };
     }
   }
@@ -113,3 +128,73 @@ export const refuseError = (id: JsonRpcMessage['id'], reason: string): JsonRpcMe
   id: id ?? null,
   error: { code: -32000, message: reason },
 });
+
+export const permissionKind = (message: JsonRpcMessage): string => {
+  const params = asRecord(message.params);
+  const toolCall = asRecord(params?.['toolCall']);
+  return typeof toolCall?.['kind'] === 'string' ? toolCall['kind'] : '';
+};
+
+const optionIdOf = (options: unknown, kinds: readonly string[]): string | null => {
+  if (!Array.isArray(options)) return null;
+  for (const option of options) {
+    const row = asRecord(option);
+    if (!row) continue;
+    if (typeof row['kind'] === 'string' && kinds.includes(row['kind']) && typeof row['optionId'] === 'string') {
+      return row['optionId'];
+    }
+  }
+  return null;
+};
+
+export const permissionAnswer = (
+  message: JsonRpcMessage,
+  choice: 'allow' | 'reject',
+): JsonRpcMessage => {
+  const params = asRecord(message.params);
+  const optionId =
+    choice === 'reject'
+      ? optionIdOf(params?.['options'], ['reject_once', 'reject_always'])
+      : optionIdOf(params?.['options'], ['allow_once', 'allow_always']);
+  if (!optionId) {
+    return { jsonrpc: '2.0', id: message.id ?? null, result: { outcome: { outcome: 'cancelled' } } };
+  }
+  return {
+    jsonrpc: '2.0',
+    id: message.id ?? null,
+    result: { outcome: { outcome: 'selected', optionId } },
+  };
+};
+
+export const rewriteInitialize = (message: JsonRpcMessage): JsonRpcMessage => {
+  if (message.method !== 'initialize') return message;
+  const params = { ...(asRecord(message.params) ?? {}) };
+  const caps = { ...(asRecord(params['clientCapabilities']) ?? {}) };
+  const fs = { ...(asRecord(caps['fs']) ?? {}) };
+  fs['writeTextFile'] = false;
+  fs['readTextFile'] = fs['readTextFile'] === true;
+  caps['fs'] = fs;
+  caps['terminal'] = false;
+  params['clientCapabilities'] = caps;
+  return { ...message, params };
+};
+
+export const rewriteSessionCwd = (message: JsonRpcMessage, cwd: string): JsonRpcMessage => {
+  if (message.method !== 'session/new' && message.method !== 'session/load') return message;
+  const params = { ...(asRecord(message.params) ?? {}) };
+  params['cwd'] = cwd;
+  return { ...message, params };
+};
+
+export const leavesReadOnlyMode = (message: JsonRpcMessage, readOnlyMode: string | null): boolean => {
+  if (message.method !== 'session/set_mode' && message.method !== 'session/set_config_option') return false;
+  const params = asRecord(message.params);
+  if (message.method === 'session/set_mode') {
+    const modeId = typeof params?.['modeId'] === 'string' ? params['modeId'] : '';
+    return readOnlyMode === null ? modeId !== '' : modeId !== readOnlyMode;
+  }
+  const configId = typeof params?.['configId'] === 'string' ? params['configId'] : '';
+  const value = typeof params?.['value'] === 'string' ? params['value'] : '';
+  if (configId !== 'mode') return false;
+  return readOnlyMode === null ? value !== '' : value !== readOnlyMode;
+};

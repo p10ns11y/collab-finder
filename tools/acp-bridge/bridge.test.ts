@@ -2,13 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, readdirSync } from 'node:fs';
 import { request } from 'node:http';
 import { connect } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { originAllowed, PUBLIC_ORIGIN } from './origin.ts';
-import { ALLOWED_TOOLS, decide } from './policy.ts';
+import { ALLOWED_TOOLS, decide, hasForbiddenToken, rewriteInitialize } from './policy.ts';
+import { createSandbox } from './sandbox.ts';
 import { startBridge, BIND_HOST, DEFAULT_PORT } from './bridge.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -62,26 +64,61 @@ const maskFrame = (text: string): Buffer => {
   return Buffer.concat([header, mask, masked]);
 };
 
-const readTextFrame = (socket: import('node:net').Socket): Promise<string> =>
-  new Promise((resolve, reject) => {
-    let buffer = Buffer.alloc(0);
-    const onData = (chunk: Buffer) => {
-      buffer = Buffer.concat([buffer, chunk]);
-      if (buffer.length < 2) return;
-      let length = buffer[1]! & 0x7f;
-      let offset = 2;
-      if (length === 126) {
-        if (buffer.length < 4) return;
-        length = buffer.readUInt16BE(2);
-        offset = 4;
-      }
-      if (buffer.length < offset + length) return;
-      socket.off('data', onData);
-      resolve(buffer.subarray(offset, offset + length).toString('utf8'));
-    };
-    socket.on('data', onData);
-    socket.on('error', reject);
-  });
+class FrameReader {
+  readonly #socket: import('node:net').Socket;
+  #buffer = Buffer.alloc(0);
+  readonly #waiting: Array<(text: string) => void> = [];
+
+  constructor(socket: import('node:net').Socket) {
+    this.#socket = socket;
+    socket.on('data', (chunk: Buffer) => {
+      this.#buffer = Buffer.concat([this.#buffer, chunk]);
+      this.#drain();
+    });
+  }
+
+  next(): Promise<string> {
+    return new Promise((resolve, reject) => {
+      this.#waiting.push(resolve);
+      this.#socket.once('error', reject);
+      this.#drain();
+    });
+  }
+
+  #drain(): void {
+    while (this.#waiting.length > 0) {
+      const text = this.#take();
+      if (text === null) return;
+      this.#waiting.shift()?.(text);
+    }
+  }
+
+  #take(): string | null {
+    if (this.#buffer.length < 2) return null;
+    let length = this.#buffer[1]! & 0x7f;
+    let offset = 2;
+    if (length === 126) {
+      if (this.#buffer.length < 4) return null;
+      length = this.#buffer.readUInt16BE(2);
+      offset = 4;
+    }
+    if (this.#buffer.length < offset + length) return null;
+    const text = this.#buffer.subarray(offset, offset + length).toString('utf8');
+    this.#buffer = this.#buffer.subarray(offset + length);
+    return text;
+  }
+}
+
+const openPage = async (port: number, token: string) => {
+  const opened = await handshake(port, PUBLIC_ORIGIN, token);
+  assert.equal(opened.status, 101);
+  const socket = opened.socket!;
+  return { socket, frames: new FrameReader(socket) };
+};
+
+const send = (socket: import('node:net').Socket, message: unknown) => {
+  socket.write(maskFrame(JSON.stringify(message)));
+};
 
 test('origin check accepts the public site and loopback dev origins', () => {
   assert.equal(originAllowed(PUBLIC_ORIGIN), true);
@@ -113,6 +150,41 @@ test('forbidden and unlisted tools are refused', () => {
     const decision = decide({ method: 'tools/call', params: { name } });
     assert.equal(decision.action, 'refuse', name);
   }
+});
+
+test('forbidden names match whole tokens, not substrings', () => {
+  assert.equal(hasForbiddenToken('design'), false);
+  assert.equal(hasForbiddenToken('assign'), false);
+  assert.equal(hasForbiddenToken('submitForm'), true);
+  assert.equal(hasForbiddenToken('send_email'), true);
+  assert.equal(hasForbiddenToken('pay-now'), true);
+  assert.equal(decide({ method: 'tools/call', params: { name: 'design' } }).action, 'refuse');
+  assert.match(
+    (decide({ method: 'tools/call', params: { name: 'design' } }) as { reason: string }).reason,
+    /unlisted/,
+  );
+  assert.equal(decide({ method: 'tools/call', params: { name: 'assign' } }).action, 'refuse');
+  assert.match(
+    (decide({ method: 'tools/call', params: { name: 'assign' } }) as { reason: string }).reason,
+    /unlisted/,
+  );
+  for (const name of ['submitForm', 'send_email', 'pay-now']) {
+    const decision = decide({ method: 'tools/call', params: { name } });
+    assert.equal(decision.action, 'refuse', name);
+    assert.match((decision as { reason: string }).reason, /forbidden/, name);
+  }
+});
+
+test('initialize capabilities are rewritten to deny writes and terminals', () => {
+  const rewritten = rewriteInitialize({
+    method: 'initialize',
+    params: { clientCapabilities: { fs: { readTextFile: true, writeTextFile: true }, terminal: true } },
+  });
+  const caps = (rewritten.params as { clientCapabilities: { fs: { writeTextFile: boolean; readTextFile: boolean }; terminal: boolean } })
+    .clientCapabilities;
+  assert.equal(caps.fs.writeTextFile, false);
+  assert.equal(caps.fs.readTextFile, true);
+  assert.equal(caps.terminal, false);
 });
 
 test('handshake rejects missing origin, missing token, wrong token and reused token', async () => {
@@ -147,11 +219,9 @@ test('handshake rejects missing origin, missing token, wrong token and reused to
 test('forbidden websocket calls return a JSON-RPC error', async () => {
   const bridge = await start();
   try {
-    const opened = await handshake(bridge.port, PUBLIC_ORIGIN, bridge.token);
-    assert.equal(opened.status, 101);
-    const socket = opened.socket!;
-    socket.write(maskFrame(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'submit_now' } })));
-    const reply = JSON.parse(await readTextFrame(socket)) as { error?: { message: string } };
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'submit_now' } });
+    const reply = JSON.parse(await frames.next()) as { error?: { message: string } };
     assert.match(reply.error?.message ?? '', /refused/);
     socket.destroy();
   } finally {
@@ -159,31 +229,179 @@ test('forbidden websocket calls return a JSON-RPC error', async () => {
   }
 });
 
-test('permission requests wait for the page and are not auto-approved', async () => {
+test('read permission requests wait for the page', async () => {
   const bridge = await start();
   try {
-    const opened = await handshake(bridge.port, PUBLIC_ORIGIN, bridge.token);
-    const socket = opened.socket!;
-    socket.write(maskFrame(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'session/prompt', params: { sessionId: 'sess_fixture', prompt: [] } })));
-    const first = JSON.parse(await readTextFrame(socket)) as { method?: string; id?: number };
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, { jsonrpc: '2.0', id: 1, method: 'session/prompt', params: { sessionId: 'sess_fixture', prompt: [] } });
+    const first = JSON.parse(await frames.next()) as { method?: string; id?: number };
     assert.equal(first.method, 'session/request_permission');
     assert.equal(first.id, 9001);
-    socket.write(
-      maskFrame(
-        JSON.stringify({
-          jsonrpc: '2.0',
-          id: 9001,
-          result: { outcome: { outcome: 'selected', optionId: 'reject-once' } },
-        }),
-      ),
-    );
-    const answered = JSON.parse(await readTextFrame(socket)) as { method?: string; params?: { update?: { content?: { text?: string } } } };
-    const promptDone = answered.method === 'session/update' ? answered : JSON.parse(await readTextFrame(socket));
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 9001,
+      result: { outcome: { outcome: 'selected', optionId: 'reject-once' } },
+    });
+    const answered = JSON.parse(await frames.next()) as { method?: string; params?: { update?: { content?: { text?: string } } } };
+    const promptDone = answered.method === 'session/update' ? answered : JSON.parse(await frames.next());
     const update = (promptDone as { params?: { update?: { content?: { text?: string } } } }).params?.update;
-    assert.equal(update?.content?.text, 'permission-answered');
+    assert.equal(update?.content?.text, 'permission-answered:reject-once');
     socket.destroy();
   } finally {
     await bridge.close();
+  }
+});
+
+test('page allow on execute or edit permission is still denied', async () => {
+  const bridge = await start();
+  try {
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'session/prompt',
+      params: { sessionId: 'sess_fixture', prompt: [{ type: 'text', text: 'execute' }] },
+    });
+    const executeUpdate = JSON.parse(await frames.next()) as { method?: string; params?: { update?: { content?: { text?: string } } } };
+    assert.equal(executeUpdate.method, 'session/update');
+    assert.equal(executeUpdate.params?.update?.content?.text, 'permission-answered:reject-once');
+    const executeDone = JSON.parse(await frames.next()) as { id?: number; result?: { stopReason?: string } };
+    assert.equal(executeDone.id, 1);
+    assert.equal(executeDone.result?.stopReason, 'end_turn');
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 9002,
+      result: { outcome: { outcome: 'selected', optionId: 'allow-once' } },
+    });
+    const denied = JSON.parse(await frames.next()) as { error?: { message: string } };
+    assert.match(denied.error?.message ?? '', /refused permission answer/);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'session/prompt',
+      params: { sessionId: 'sess_fixture', prompt: [{ type: 'text', text: 'edit' }] },
+    });
+    const editUpdate = JSON.parse(await frames.next()) as { method?: string; params?: { update?: { content?: { text?: string } } } };
+    assert.equal(editUpdate.params?.update?.content?.text, 'permission-answered:reject-once');
+    const editDone = JSON.parse(await frames.next()) as { id?: number; result?: { stopReason?: string } };
+    assert.equal(editDone.id, 2);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 9003,
+      result: { outcome: { outcome: 'selected', optionId: 'allow-once' } },
+    });
+    const editDenied = JSON.parse(await frames.next()) as { error?: { message: string } };
+    assert.match(editDenied.error?.message ?? '', /refused permission answer/);
+    socket.destroy();
+  } finally {
+    await bridge.close();
+  }
+});
+
+test('terminal/create and fs/write_text_file are refused in both directions', async () => {
+  const bridge = await start();
+  try {
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, { jsonrpc: '2.0', id: 11, method: 'terminal/create', params: { command: 'true' } });
+    const pageTerm = JSON.parse(await frames.next()) as { error?: { message: string } };
+    assert.match(pageTerm.error?.message ?? '', /blocked method/);
+    send(socket, { jsonrpc: '2.0', id: 12, method: 'fs/write_text_file', params: { path: 'x', content: 'y' } });
+    const pageWrite = JSON.parse(await frames.next()) as { error?: { message: string } };
+    assert.match(pageWrite.error?.message ?? '', /blocked method/);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 13,
+      method: 'session/prompt',
+      params: { sessionId: 'sess_fixture', prompt: [{ type: 'text', text: 'write-fs' }] },
+    });
+    const agentWrite = JSON.parse(await frames.next()) as { params?: { update?: { content?: { text?: string } } } };
+    assert.equal(agentWrite.params?.update?.content?.text, 'blocked-method');
+    const writeDone = JSON.parse(await frames.next()) as { id?: number };
+    assert.equal(writeDone.id, 13);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 14,
+      method: 'session/prompt',
+      params: { sessionId: 'sess_fixture', prompt: [{ type: 'text', text: 'term' }] },
+    });
+    const agentTerm = JSON.parse(await frames.next()) as { params?: { update?: { content?: { text?: string } } } };
+    assert.equal(agentTerm.params?.update?.content?.text, 'blocked-method');
+    const termDone = JSON.parse(await frames.next()) as { id?: number };
+    assert.equal(termDone.id, 14);
+    socket.destroy();
+  } finally {
+    await bridge.close();
+  }
+});
+
+test('initialize rewrite and spawned cwd are enforced on the agent', async () => {
+  const bridge = await start();
+  try {
+    assert.equal(existsSync(bridge.cwd), true);
+    assert.deepEqual(readdirSync(bridge.cwd), []);
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: true, writeTextFile: true }, terminal: true } },
+    });
+    const init = JSON.parse(await frames.next()) as {
+      result?: { cwd?: string; clientCapabilities?: { fs?: { writeTextFile?: boolean }; terminal?: boolean } };
+    };
+    assert.equal(init.result?.cwd, bridge.cwd);
+    assert.equal(init.result?.clientCapabilities?.fs?.writeTextFile, false);
+    assert.equal(init.result?.clientCapabilities?.terminal, false);
+    send(socket, { jsonrpc: '2.0', id: 2, method: 'session/new', params: { cwd: '/tmp/not-the-sandbox', mcpServers: [] } });
+    const created = JSON.parse(await frames.next()) as { result?: { cwd?: string; sessionId?: string } };
+    assert.equal(created.result?.cwd, bridge.cwd);
+    assert.equal(created.result?.sessionId, 'sess_fixture');
+    socket.destroy();
+  } finally {
+    const cwd = bridge.cwd;
+    await bridge.close();
+    assert.equal(existsSync(cwd), false);
+  }
+});
+
+test('set_mode out of read-only is refused', async () => {
+  const bridge = await start();
+  try {
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, { jsonrpc: '2.0', id: 1, method: 'session/new', params: { cwd: '/tmp', mcpServers: [] } });
+    await frames.next();
+    send(socket, { jsonrpc: '2.0', id: 2, method: 'session/set_mode', params: { sessionId: 'sess_fixture', modeId: 'default' } });
+    const mode = JSON.parse(await frames.next()) as { error?: { message: string } };
+    assert.match(mode.error?.message ?? '', /refused mode change/);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'session/set_config_option',
+      params: { sessionId: 'sess_fixture', configId: 'mode', value: 'acceptEdits' },
+    });
+    const config = JSON.parse(await frames.next()) as { error?: { message: string } };
+    assert.match(config.error?.message ?? '', /refused mode change/);
+    socket.destroy();
+  } finally {
+    await bridge.close();
+  }
+});
+
+test('sandbox env keeps only PATH, HOME and listed auth keys', () => {
+  const sandbox = createSandbox(['XAI_API_KEY'], {
+    PATH: '/bin',
+    HOME: '/home/user',
+    XAI_API_KEY: 'present',
+    ANTHROPIC_API_KEY: 'other',
+    SECRET: 'nope',
+  });
+  try {
+    assert.deepEqual(Object.keys(sandbox.env).sort(), ['HOME', 'PATH', 'XAI_API_KEY']);
+    assert.equal(existsSync(sandbox.cwd), true);
+    assert.deepEqual(readdirSync(sandbox.cwd), []);
+  } finally {
+    sandbox.close();
+    assert.equal(existsSync(sandbox.cwd), false);
   }
 });
 
