@@ -29,6 +29,6 @@ test('liturgy check fails when a transition is dropped from the live graph', () 
 });
 
 test('pnpm liturgy exits 0 on the current machines', () => {
-  const run = spawnSync('bash', ['scripts/liturgy-guard.sh'], { cwd: root, encoding: 'utf8' });
+  const run = spawnSync('bash', ['scripts/liturgy-guard-liturgy.sh'], { cwd: root, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr || run.stdout);
 });
