@@ -5,7 +5,6 @@
   "buildCommand": "node scripts/deploy-build.ts",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "rewrites": [{ "source": "/compare", "destination": "/" }],
   "headers": [
     {
       "source": "/(.*)",

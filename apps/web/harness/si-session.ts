@@ -21,11 +21,10 @@ import {
   parseRolePick,
   summarizeRoles,
 } from '../src/page-tools.ts';
-import { resultsMachine, type ResultsEvent } from '../src/results-machine.ts';
 import { PAGE_TOOLS } from '../src/tool-catalog.ts';
 import { EMPTY_ABOUT_ME } from '../src/tracking-store.ts';
 
-export type MachineName = 'flow' | 'results' | 'direction';
+export type MachineName = 'flow' | 'direction';
 
 export const PERSON_ONLY_EVENTS = ['HE_APPROVES', 'HE_MOVED'] as const;
 
@@ -59,16 +58,6 @@ const flowEventsOf = (step: string): string[] => {
     pack: ['EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM'],
     postingOpened: ['EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM'],
     confirming: ['REQUEST_CONFIRM', 'CONFIRM', 'CANCEL', 'CONFIRM_FAILED'],
-  } as const;
-  return [...(states[step as keyof typeof states] ?? [])];
-};
-
-const resultsEventsOf = (step: string): string[] => {
-  const states = {
-    ask: ['MATCHED'],
-    results: ['OPEN_ROLE', 'OPEN_FILTERS', 'SHOW_MORE', 'EDIT', 'MATCHED'],
-    detail: ['CLOSE', 'OPEN_ROLE', 'EDIT'],
-    filters: ['CLOSE', 'EDIT', 'MATCHED'],
   } as const;
   return [...(states[step as keyof typeof states] ?? [])];
 };
@@ -108,7 +97,6 @@ export class SiSession {
   goal = '';
   lastAsk: { ask: MatchProfile; pool: PublicPool } | null = null;
   lastResult: MatchResult | null = null;
-  results = createActor(resultsMachine).start();
   direction = createActor(directionMachine).start();
   dryRun = true;
   applied = false as const;
@@ -121,8 +109,6 @@ export class SiSession {
     this.goal = '';
     this.lastAsk = null;
     this.lastResult = null;
-    this.results.stop();
-    this.results = createActor(resultsMachine).start();
     this.direction.stop();
     this.direction = createActor(directionMachine).start();
     this.pool = loadPublicPool();
@@ -143,20 +129,6 @@ export class SiSession {
         nextEvents: directionEventsOf(step),
         viewKind: this.snap.view.kind,
         confirming: step === 'awaitingApproval',
-        dryRun: true,
-        applied: false,
-        sent: false,
-      };
-    }
-    if (this.machine === 'results') {
-      const step = String(this.results.getSnapshot().value);
-      return {
-        machine: 'results',
-        step,
-        version: this.snap.version,
-        nextEvents: resultsEventsOf(step),
-        viewKind: this.snap.view.kind,
-        confirming: false,
         dryRun: true,
         applied: false,
         sent: false,
@@ -191,18 +163,6 @@ export class SiSession {
       const before = this.direction.getSnapshot();
       if (!before.can(event)) return { error: `event ${type} refused in ${stateKeyOf(before.value)}`, refused: true, ...this.readState() };
       this.direction.send(event);
-      return this.readState();
-    }
-    if (this.machine === 'results') {
-      const event = type === 'OPEN_ROLE' && typeof input['id'] === 'string'
-        ? { type: 'OPEN_ROLE' as const, id: input['id'] }
-        : { type } as ResultsEvent;
-      const before = this.results.getSnapshot();
-      this.results.send(event);
-      const after = this.results.getSnapshot();
-      if (before.value === after.value && before.context === after.context && type !== 'SHOW_MORE' && type !== 'MATCHED' && type !== 'OPEN_ROLE') {
-        return { error: `event ${type} refused`, ...this.readState() };
-      }
       return this.readState();
     }
     if (type === 'CONFIRM') {
@@ -259,7 +219,6 @@ export class SiSession {
       this.lastResult = result.value;
       const taken = next(this.snap, { type: 'MATCHED', view: { kind: 'results', result: result.value, ms: 1 } });
       if (taken) this.snap = taken;
-      if (this.machine === 'results') this.results.send({ type: 'MATCHED' });
       const gap = gapGuidance(ask, this.pool, result.value);
       return { ...summarizeRoles({ stateVersion: this.snap.version, result: result.value, verdict: 'results', error: null }), gap };
     }
@@ -438,8 +397,8 @@ export const HARNESS_TOOLS = [
   {
     name: 'start_flow',
     title: 'Start flow',
-    description: 'Load the public pool and start the web flow, results, or direction machine.',
-    inputSchema: { type: 'object', properties: { machine: { enum: ['flow', 'results', 'direction'] } } },
+    description: 'Load the public pool and start the web flow or direction machine.',
+    inputSchema: { type: 'object', properties: { machine: { enum: ['flow', 'direction'] } } },
   },
   {
     name: 'read_flow_state',
@@ -476,7 +435,7 @@ export const callHarnessTool = (session: SiSession, name: string, input: Record<
   switch (name) {
     case 'start_flow': {
       const m = input['machine'];
-      return session.start(m === 'results' || m === 'direction' ? m : 'flow');
+      return session.start(m === 'direction' ? m : 'flow');
     }
     case 'read_flow_state':
       return session.readState();

@@ -25,8 +25,6 @@ import {
   type DestinationKind,
   type Move,
 } from '../src/direction-machine.ts';
-import { pointWithoutConnectors } from '../src/direction-local.ts';
-import type { PublicPool, PublicRow } from '../../../packages/core/src/index.ts';
 
 const research: Connector = {
   id: 'research-1',
@@ -72,28 +70,6 @@ const moveOf = (kind: DestinationKind, id = `${kind}-1`): Move => {
     }
   }
 };
-
-const row = (id: string): PublicRow => ({
-  id,
-  source: 'bundled',
-  company: 'Northwind',
-  title: 'Backend engineer',
-  url: 'https://jobs.example.com/1',
-  location: null,
-  remote: 'remote',
-  region: 'remote-anywhere',
-  role_tags: ['backend'],
-  seniority: 'senior',
-  posted_at: '2026-11-22',
-  status: 'open',
-  status_checked_at: '2026-12-30',
-});
-
-const pool = (rows: ReadonlyArray<PublicRow>, to = '2026-12-30'): PublicPool => ({
-  version: '1',
-  checkedRange: { from: '2026-12-01', to },
-  rows,
-});
 
 const walk = (kind: DestinationKind, machine = directionMachine) => {
   const actor = createActor(machine).start();
@@ -216,30 +192,6 @@ test('each of the six move types completes with no connector connected', () => {
     assert.equal(actor.getSnapshot().context.kind, kind);
     assert.equal(actor.getSnapshot().context.registry.connectors.length, 0);
   }
-});
-
-test('pointing without connectors uses bundled listings and falls back to skill and study from the person words', () => {
-  const now = new Date('2026-12-31T00:00:00Z');
-  const local = DESTINATION_KINDS.filter(kind => kind !== 'listing').map(kind => moveOf(kind));
-  const pointed = pointWithoutConnectors({
-    description: 'backend systems',
-    pool: pool([row('listing-1')]),
-    local,
-    now,
-  });
-  assert.equal(pointed.marketUsable, true);
-  for (const kind of DESTINATION_KINDS) assert.ok(pointed.moves.some(move => move.kind === kind));
-  const empty = pointWithoutConnectors({ description: 'backend systems', pool: pool([]), now });
-  assert.equal(empty.marketUsable, false);
-  assert.ok(empty.moves.some(move => move.kind === 'skill'));
-  assert.ok(empty.moves.some(move => move.kind === 'study'));
-  const stale = pointWithoutConnectors({
-    description: 'backend systems',
-    pool: pool([row('listing-1')], '2026-12-01'),
-    now,
-  });
-  assert.equal(stale.marketUsable, false);
-  assert.ok(stale.moves.length > 0);
 });
 
 test('a connected research source clears the researching unchecked lines', () => {

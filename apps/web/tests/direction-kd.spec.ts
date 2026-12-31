@@ -572,7 +572,7 @@ test('KD-26: light only under light, dark, stored dark preference, all routes an
 
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    for (const path of ['/', '/compare', '/privacy']) {
+    for (const path of ['/', '/privacy']) {
       await page.goto(path);
       const colors = await page.evaluate(() => ({
         scheme: getComputedStyle(document.documentElement).colorScheme,

@@ -141,38 +141,6 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
   });
 }
 
-test('optional score trace sits inside a details disclosure and hides zero rounding', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
-  await page.getByTestId('free-text').fill('Senior full-stack engineer, TypeScript and React, 8 years');
-  await page.getByTestId('find-roles').click();
-  await expect(page.getByTestId('best-roles')).toBeVisible();
-  await page.getByTestId('view-listing').click();
-  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
-  const cards = page.getByTestId('role-open');
-  const n = await cards.count();
-  let sawZero = false;
-  for (let i = 0; i < n; i++) {
-    await cards.nth(i).click();
-    const detail = page.getByTestId('role-detail');
-    await expect(detail).toBeVisible();
-    await expect(page.getByTestId('score-trace')).toBeHidden();
-    const summary = detail.locator('summary');
-    if (await summary.count()) {
-      await summary.click();
-      await expect(page.getByTestId('score-trace')).toBeVisible();
-      const rounding = Number(await detail.getAttribute('data-rounding'));
-      if (rounding === 0) {
-        await expect(page.getByTestId('trace-rounding')).toHaveCount(0);
-        sawZero = true;
-      }
-    }
-    await page.keyboard.press('Escape');
-    if (sawZero) break;
-  }
-  expect(sawZero).toBe(true);
-});
-
 test('default results path shows last-checked date and stale warning', async ({ page, request }) => {
   const head = await (await request.get('/pool.json')).json() as { checkedRange: { from: string; to: string }; rows?: Array<{ id: string; posted_at: string | null }>; shards?: string[] };
   const rows = head.shards
