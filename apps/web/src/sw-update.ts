@@ -7,6 +7,17 @@ export type UpdateHost = {
 
 const MARK = 'sw-refresh';
 
+export const pageBuild = (doc: Document) => doc.querySelector('meta[name="kanithanj-build"]')?.getAttribute('content') ?? '';
+
+export const hasUnsavedInput = (doc: Document) =>
+  [...doc.querySelectorAll('input, textarea')].some((node) => {
+    const field = node as HTMLInputElement | HTMLTextAreaElement;
+    if ('type' in field && (field.type === 'hidden' || field.type === 'button' || field.type === 'submit' || field.type === 'checkbox' || field.type === 'radio')) return false;
+    return field.value !== '' && field.value !== field.defaultValue;
+  });
+
+export const answerHello = (doc: Document) => ({ type: 'sw-hello' as const, build: pageBuild(doc), unsaved: hasUnsavedInput(doc) });
+
 export const watchUpdates = async (host: UpdateHost) => {
   let interacted = false;
   let refreshing = host.store.getItem(MARK) === '1';
@@ -46,6 +57,12 @@ export const watchUpdates = async (host: UpdateHost) => {
     if (!interacted) reloadOnce();
     else show();
   };
+
+  host.sw.addEventListener('message', (event) => {
+    const data = event.data as { type?: string } | undefined;
+    if (data?.type === 'sw-hello') event.ports[0]?.postMessage(answerHello(host.doc));
+    if (data?.type === 'sw-refresh') show();
+  });
 
   host.sw.addEventListener('controllerchange', () => {
     if (!hadController) {

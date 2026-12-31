@@ -20,7 +20,7 @@ flowchart LR
 | `npx playwright test` | 0 requests carry the description, trap states, offline, 30 abuse inputs, axe |
 | `STAGE_DIR=… bash scripts/stage-deploy.sh` | build, rescan the bundled pool, write a deploy manifest |
 
-The production service worker takes over at once (`skipWaiting`, `clients.claim`) and deletes every cache except the current one. Navigations go to the network first and use the cached HTML only when the network fails, so a returning visitor gets the new build. Hashed static assets stay cache-first. `/sw.js` is served with `Cache-Control: no-cache`. If a new worker is waiting or takes control before the visitor interacts, the page reloads once. After a pointer, key or input, a bottom notice reads "New version available" with a Refresh button and waits.
+The production service worker takes over at once (`skipWaiting`, `clients.claim`) and deletes every cache except the current one. After claim, it asks each open window for its build id. A window that does not answer, or that reports another build and has no typed field, is navigated once onto the new build. A window already on the current build is left alone. A window with unsaved typed input keeps the page and shows the Refresh notice. Navigations go to the network first and use the cached HTML only when the network fails, so a returning visitor gets the new build. Hashed static assets stay cache-first. `/sw.js` is served with `Cache-Control: no-cache`. If a new worker is waiting or takes control before the visitor interacts, the page reloads once. After a pointer, key or input, a bottom notice reads "New version available" with a Refresh button and waits.
 
 ## What the checks prove
 

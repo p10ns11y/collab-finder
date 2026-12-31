@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { watchUpdates, type UpdateHost } from '../src/sw-update.ts';
 
-type Handler = (event?: { type?: string }) => void;
+type Handler = (event?: { type?: string; data?: unknown; ports?: MessagePort[] }) => void;
 
 const fakeHost = (opts: { controller: object | null; waiting?: object | null }) => {
   const listeners = new Map<string, Handler[]>();
@@ -12,8 +12,8 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
   const add = (map: Map<string, Handler[]>, type: string, fn: Handler) => {
     map.set(type, [...(map.get(type) ?? []), fn]);
   };
-  const fire = (map: Map<string, Handler[]>, type: string) => {
-    for (const fn of map.get(type) ?? []) fn({ type });
+  const fire = (map: Map<string, Handler[]>, type: string, extra: { data?: unknown; ports?: MessagePort[] } = {}) => {
+    for (const fn of map.get(type) ?? []) fn({ type, ...extra });
   };
   const makeEl = (tag: string) => {
     const el: Record<string, unknown> = {
@@ -56,7 +56,7 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
   return {
     host: host as unknown as UpdateHost, nodes, registration,
     reloads: () => reloads,
-    fireSw: (type: string) => fire(listeners, type),
+    fireSw: (type: string, extra?: { data?: unknown; ports?: MessagePort[] }) => fire(listeners, type, extra),
     fireWin: (type: string) => fire(winListeners, type),
     notice: () => nodes.find(n => n['id'] === 'sw-refresh'),
   };
@@ -107,6 +107,22 @@ test('auto-reload once when a new worker takes control before any interaction', 
   env.fireSw('controllerchange');
   assert.equal(env.reloads(), 1);
   assert.equal(env.notice(), undefined);
+});
+
+test('the page answers the build handshake and reports unsaved typed fields', async () => {
+  const { answerHello, hasUnsavedInput } = await import('../src/sw-update.ts');
+  const field = { value: 'typed role', defaultValue: '' };
+  const doc = { querySelector: () => ({ getAttribute: () => 'kanithanj-v2-now' }), querySelectorAll: () => [field] };
+  assert.equal(hasUnsavedInput(doc as unknown as Document), true);
+  assert.deepEqual(answerHello(doc as unknown as Document), { type: 'sw-hello', build: 'kanithanj-v2-now', unsaved: true });
+});
+
+test('a sw-refresh message shows the existing notice', async () => {
+  const env = fakeHost({ controller: {}, waiting: null });
+  await watchUpdates(env.host);
+  env.fireSw('message', { data: { type: 'sw-refresh' } });
+  assert.ok(env.notice());
+  assert.equal(env.reloads(), 0);
 });
 
 test('first install neither reloads nor shows the refresher', async () => {

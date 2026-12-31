@@ -28,9 +28,38 @@ self.addEventListener('install', event => {
   );
 });
 
+const HELLO_MS = 50;
+const hello = (client) => new Promise((resolve) => {
+  const channel = new MessageChannel();
+  const finish = (value) => {
+    clearTimeout(timer);
+    channel.port1.close();
+    resolve(value);
+  };
+  const timer = setTimeout(() => finish(null), HELLO_MS);
+  channel.port1.onmessage = (event) => finish(event.data ?? null);
+  try {
+    client.postMessage({ type: 'sw-hello' }, [channel.port2]);
+  } catch {
+    finish(null);
+  }
+});
+const refreshWindows = async () => {
+  const windows = await self.clients.matchAll({ type: 'window' });
+  await Promise.all(windows.map(async (client) => {
+    const reply = await hello(client);
+    if (reply && reply.build === CACHE) return;
+    if (reply && reply.unsaved) {
+      client.postMessage({ type: 'sw-refresh' });
+      return;
+    }
+    if (typeof client.navigate === 'function') await client.navigate(client.url);
+  }));
+};
+
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()).then(() => refreshWindows()),
   );
 });
 
