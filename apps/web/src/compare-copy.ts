@@ -15,13 +15,14 @@ export const intro: readonly string[] = [
   'kanithanj.ai is the public site for collab-finder. This page compares it with career-ops and with Visualizer.',
   'This site is served at https://kanithanj-ai.vercel.app.',
   'career-ops is an open project. It helps a person prepare, apply and follow up. Thank you to the career-ops maintainers for that open work.',
-  'The same page is on the public site at `/compare`.',
+  'The page is live at https://kanithanj-ai.vercel.app/compare.',
+  'The plan is to move shared logic into this public repo and keep private data separate.',
 ];
 
 export const statusHelp: readonly { status: Status; text: string }[] = [
   { status: 'Built', text: 'The behavior is in this project and the public site uses it.' },
   { status: 'Built in part', text: 'Part of the work is in this repository. The public site does not finish it.' },
-  { status: 'Planned', text: 'This repository does not have it yet. These statuses describe the code on main. The live site may be an older deployment.' },
+  { status: 'Planned', text: 'This repository does not have it yet. These statuses describe the code on main.' },
 ];
 
 export const sectionBorrow = 'What collab-finder could borrow from career-ops';
@@ -103,7 +104,7 @@ export const borrowFromHere: readonly CompareItem[] = [
     text: [
       'This public repository ships MCP and WebMCP read tools. The Model Context Protocol (MCP) tool is named match_roles. It is read-only, it matches roles on the machine, and it sends nothing.',
       'The page tools can find roles, show a CV outline and show an apply pack. They do not apply and they do not send. A person must confirm before the page shows an apply step. The public page does not submit.',
-      'The plan is to move shared logic into this public repo and keep private data separate.',
+      'Today the private-engine adapters read, rank and prepare. By design they cannot reach submit. Only the apply command with a signed approval can submit. A harness that runs the flow to the end is planned. It is not built.',
     ],
   },
   {
@@ -111,7 +112,7 @@ export const borrowFromHere: readonly CompareItem[] = [
     status: 'Built in part',
     text: [
       'This public repository ships MCP and WebMCP read tools. The desktop app has an ACP client route. This public repository does not ship A2A or AG-UI.',
-      'The plan is to move shared logic into this public repo and keep private data separate. career-ops runs in whichever coding CLI you already use.',
+      'The private engine ships MCP, ACP, A2A and AG-UI adapters. A2UI is not in the engine yet. career-ops runs in whichever coding CLI you already use.',
     ],
   },
   {
@@ -125,8 +126,8 @@ export const borrowFromHere: readonly CompareItem[] = [
     title: 'Submit only after approval',
     status: 'Built in part',
     text: [
+      'The dry-run stops before Submit. The private engine has a live submit for Ashby forms. It runs only after a signed approval. Harness-driven submit is planned. It is not built.',
       'This repository can check a signed approval and can keep a ledger of application states. The public page does not submit an application. A person confirms on the page before an apply step is shown. That confirm is not a signature yet.',
-      'The plan is to move shared logic into this public repo and keep private data separate.',
     ],
   },
   {
@@ -176,7 +177,7 @@ export const workParts: readonly WorkPart[] = [
         why: 'The reader gets a short list, not a feed.',
       },
       {
-        text: 'The engine writes one apply pack per role. A pack holds the form answers, a CV and a source for each claim. This step is built. The public site shows a checklist and a link to the posting.',
+        text: 'The engine writes one apply pack per role. A pack holds the form answers, a CV and a source for each claim. This step is built.',
         why: 'Every answer has a source.',
       },
       {
