@@ -35,8 +35,15 @@
     white-space: nowrap;
     scroll-snap-align: start;
   }
-  @media (pointer: coarse) {
-    a, button, summary, select, input[type='checkbox'], input[type='radio'] { min-height: 44px; }
+  @media (min-width: 1024px) {
+    .chip-rail {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      scroll-snap-type: none;
+      padding-inline: 2px;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .reveal, .pop { animation: none; }
@@ -44,4 +51,8 @@
     ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   }
   form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }
+}
+
+@media (pointer: coarse) {
+  a, button, summary, select, input[type='checkbox'], input[type='radio'] { min-height: 44px; }
 }

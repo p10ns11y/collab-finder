@@ -1,9 +1,11 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fixtureCatalogMoves } from './fixtures/direction-catalog.fixture.ts';
 
 const DESCRIPTION = 'Senior backend engineer, Go and Postgres, distributed systems';
 const ALL_KINDS = ['listing', 'project', 'collaboration', 'study', 'person', 'skill'] as const;
+const UNCONNECTED_KINDS = ['project', 'collaboration', 'study', 'person'] as const;
 
 const answerQuestion = async (page: Page, text = DESCRIPTION) => {
   await page.getByTestId('free-text').fill(text);
@@ -42,18 +44,40 @@ test('KD-01, KD-06, KD-15: no overflow, clipping or overlap from 280 to 3840 px 
     const contained = await page.evaluate(vw => {
       const items = [...document.querySelectorAll('[data-testid="reveal"] [data-testid="likely-stale"], [data-testid="reveal"] button, [data-testid="reveal"] article, [data-testid="move-type-views"]')];
       return items.every(el => {
-        if (el.tagName === 'BUTTON' && el.closest('[data-testid="move-type-views"]')) return true;
+        if (vw < 1024 && el.tagName === 'BUTTON' && el.closest('[data-testid="move-type-views"]')) return true;
         const r = el.getBoundingClientRect();
         return r.width === 0 || (r.left >= -1 && r.right <= vw + 1);
       });
     }, width);
     expect(contained, `containment at ${label}`).toBe(true);
 
-    const chipRows = await page.evaluate(() => {
-      const tops = [...document.querySelectorAll('[data-testid="move-type-views"] button')].map(el => Math.round(el.getBoundingClientRect().top));
-      return new Set(tops).size;
+    const chipLayout = await page.evaluate(() => {
+      const rail = document.querySelector('[data-testid="move-type-views"]')!;
+      const railRect = rail.getBoundingClientRect();
+      const style = getComputedStyle(rail);
+      const buttons = [...rail.querySelectorAll('button')];
+      const tops = buttons.map(el => Math.round(el.getBoundingClientRect().top));
+      const allInsideRail = buttons.every(el => {
+        const r = el.getBoundingClientRect();
+        return r.left >= railRect.left - 1 && r.right <= railRect.right + 1;
+      });
+      return {
+        rows: new Set(tops).size,
+        maskImage: style.maskImage || style.webkitMaskImage || 'none',
+        overflowX: style.overflowX,
+        railOverflow: rail.scrollWidth - rail.clientWidth,
+        allInsideRail,
+      };
     });
-    expect(chipRows, `move-type chips single row at ${label}`).toBe(1);
+    if (width >= 1024) {
+      expect(chipLayout.maskImage, `no mask at ${label}`).toBe('none');
+      expect(chipLayout.overflowX, `no sideways scroll at ${label}`).toBe('visible');
+      expect(chipLayout.railOverflow, `no rail overflow at ${label}`).toBeLessThanOrEqual(1);
+      expect(chipLayout.allInsideRail, `all move-type chips including Skills fully visible at ${label}`).toBe(true);
+    } else {
+      expect(chipLayout.rows, `move-type chips single row at ${label}`).toBe(1);
+      expect(chipLayout.maskImage, `edge fade below 1024 at ${label}`).toContain('linear-gradient');
+    }
 
     if (shotDir && ['1280', '1024', '390', '360', '320', '844x390'].includes(label)) {
       await page.screenshot({ path: join(shotDir, `direction-${label}.png`), fullPage: true });
@@ -72,39 +96,57 @@ test('KD-02: at 200% zoom the direction sentence, first move and action remain r
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('KD-03 & KD-04: targets >= 44 px on touch and >= 24 px on desktop, inputs >= 16 px on mobile', async ({ page, browser }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
-  await answerQuestion(page);
-  const desktopMin = await page.evaluate(() => {
-    const controls = [...document.querySelectorAll('a, button, summary')].filter(el => (el as HTMLElement).offsetParent !== null);
-    return Math.min(...controls.map(el => el.getBoundingClientRect().height));
-  });
-  expect(desktopMin).toBeGreaterThanOrEqual(24);
+test('KD-03 & KD-04: every button and control stays >= 44 px tall at every width and on coarse pointers, inputs >= 16 px on mobile', async ({ page, browser }) => {
+  const minControlHeight = (p: Page, selector = 'a, button, summary, select, input:not([type="checkbox"]):not([type="radio"])') =>
+    p.evaluate(sel => {
+      const controls = [...document.querySelectorAll(sel)].filter(el => (el as HTMLElement).offsetParent !== null);
+      return Math.min(...controls.map(el => el.getBoundingClientRect().height));
+    }, selector);
 
-  const touchCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const touchPage = await touchCtx.newPage();
-  await touchPage.goto('/');
-  const askInputSizes = await touchPage.evaluate(() =>
-    [...document.querySelectorAll('textarea, input, select')].filter(el => (el as HTMLElement).offsetParent !== null)
-      .map(el => parseFloat(getComputedStyle(el).fontSize)));
-  expect(Math.min(...askInputSizes)).toBeGreaterThanOrEqual(16);
+  for (const [width, height] of [[1024, 768], [1280, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    expect(await minControlHeight(page), `ask min height at ${width}`).toBeGreaterThanOrEqual(44);
+    await answerQuestion(page);
+    expect(await minControlHeight(page), `results min height at ${width}`).toBeGreaterThanOrEqual(44);
+    if (await page.getByTestId('flagged-toggle').count()) {
+      await page.getByTestId('flagged-toggle').click();
+      expect(await minControlHeight(page), `flagged open min height at ${width}`).toBeGreaterThanOrEqual(44);
+    }
+    await page.getByTestId('about-me-trigger').click();
+    await expect(page.getByTestId('about-me-dialog')).toBeVisible();
+    expect(await minControlHeight(page), `dialog min height at ${width}`).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Escape');
+  }
 
-  const askTouchMin = await touchPage.evaluate(() =>
-    Math.min(...[...document.querySelectorAll('a, button, summary')].filter(el => (el as HTMLElement).offsetParent !== null).map(el => el.getBoundingClientRect().height)));
-  expect(askTouchMin).toBeGreaterThanOrEqual(44);
+  for (const [width, height] of [[390, 844], [1024, 768], [1280, 800]] as const) {
+    const touchCtx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const touchPage = await touchCtx.newPage();
+    await touchPage.goto('/');
+    expect(await touchPage.evaluate(() => window.matchMedia('(pointer: coarse)').matches), `coarse pointer at ${width}`).toBe(true);
+    const askInputSizes = await touchPage.evaluate(() =>
+      [...document.querySelectorAll('textarea, input, select')].filter(el => (el as HTMLElement).offsetParent !== null)
+        .map(el => parseFloat(getComputedStyle(el).fontSize)));
+    expect(Math.min(...askInputSizes)).toBeGreaterThanOrEqual(16);
 
-  await answerQuestion(touchPage);
-  const resTouchMin = await touchPage.evaluate(() =>
-    Math.min(...[...document.querySelectorAll('a, button, summary')].filter(el => (el as HTMLElement).offsetParent !== null).map(el => el.getBoundingClientRect().height)));
-  expect(resTouchMin).toBeGreaterThanOrEqual(44);
+    expect(await minControlHeight(touchPage, 'a, button, summary, select, input[type="checkbox"], input[type="radio"]'), `ask coarse min height at ${width}`).toBeGreaterThanOrEqual(44);
 
-  await touchPage.getByTestId('about-me-trigger').click();
-  await expect(touchPage.getByTestId('about-me-dialog')).toBeVisible();
-  const dialogInputSizes = await touchPage.evaluate(() =>
-    [...document.querySelectorAll('dialog input[type="text"], dialog input:not([type])')].map(el => parseFloat(getComputedStyle(el).fontSize)));
-  expect(Math.min(...dialogInputSizes)).toBeGreaterThanOrEqual(16);
-  await touchCtx.close();
+    await answerQuestion(touchPage);
+    expect(await minControlHeight(touchPage, 'a, button, summary, select, input[type="checkbox"], input[type="radio"]'), `results coarse min height at ${width}`).toBeGreaterThanOrEqual(44);
+
+    if (await touchPage.getByTestId('flagged-toggle').count()) {
+      await touchPage.getByTestId('flagged-toggle').click();
+      expect(await minControlHeight(touchPage, 'a, button, summary, select, input[type="checkbox"], input[type="radio"]'), `flagged coarse min height at ${width}`).toBeGreaterThanOrEqual(44);
+    }
+
+    await touchPage.getByTestId('about-me-trigger').click();
+    await expect(touchPage.getByTestId('about-me-dialog')).toBeVisible();
+    expect(await minControlHeight(touchPage, 'a, button, summary, select, input[type="checkbox"], input[type="radio"]'), `dialog coarse min height at ${width}`).toBeGreaterThanOrEqual(44);
+    const dialogInputSizes = await touchPage.evaluate(() =>
+      [...document.querySelectorAll('dialog input[type="text"], dialog input:not([type])')].map(el => parseFloat(getComputedStyle(el).fontSize)));
+    expect(Math.min(...dialogInputSizes)).toBeGreaterThanOrEqual(16);
+    await touchCtx.close();
+  }
 });
 
 test('KD-05: stage line, direction sentence, Change link and next action stay in view and do not move across viewports', async ({ page }) => {
@@ -188,12 +230,13 @@ test('KD-07, KD-08, KD-09: axe clean, no looping animations, instant swaps under
   expect(checks.animName).toBe('none');
 });
 
-test('KD-10 & KD-25: every move of every type shows kind 1st, posted date 2nd, checked date beside it, plain reason, and dwell label', async ({ page }) => {
+test('KD-10 & KD-25: active moves show kind 1st, posted date 2nd, checked date beside it, plain reason, and unconnected kinds show No source connected yet', async ({ page }) => {
   await page.goto('/');
   await answerQuestion(page);
 
-  for (const kind of ALL_KINDS) {
+  for (const kind of ['listing', 'skill'] as const) {
     await page.getByTestId(`view-${kind}`).click();
+    await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'results');
     const card = page.getByTestId('best-roles').locator('article').first();
     await expect(card).toBeVisible();
     const order = await card.evaluate(el => {
@@ -218,6 +261,14 @@ test('KD-10 & KD-25: every move of every type shows kind 1st, posted date 2nd, c
     expect(order.postedText).toMatch(/^Posted: /);
     expect(order.checkedText).toMatch(/^checked /);
     expect(order.reasonText.length).toBeGreaterThan(5);
+  }
+
+  for (const kind of UNCONNECTED_KINDS) {
+    await page.getByTestId(`view-${kind}`).click();
+    await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
+    await expect(page.getByTestId('alternatives-panel')).toContainText('No source connected yet');
+    expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
+    await expect(page.getByTestId('best-roles')).not.toContainText('Open Storage Collective');
   }
 
   await page.getByTestId('view-skill').click();
@@ -403,11 +454,11 @@ test('KD-14, KD-16, KD-17, KD-18, KD-19: privacy, stale demotion, same-org flagg
   await expect(page.getByText('Hidden roles')).toHaveCount(0);
 });
 
-test('KD-23 & KD-24: all six move types enter destinationOpen.<kind>, optional connector works, empty types enter alternatives', async ({ page }) => {
+test('KD-23 & KD-24: unconnected kinds show No source connected yet, fixture connectors open all six destinationOpen.<kind>, and empty types enter alternatives', async ({ browser, page }) => {
   await page.goto('/');
   await answerQuestion(page);
 
-  for (const kind of ALL_KINDS) {
+  for (const kind of ['listing', 'skill'] as const) {
     await page.getByTestId(`view-${kind}`).click();
     await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'results');
     await page.getByTestId('role-open').first().click();
@@ -415,23 +466,63 @@ test('KD-23 & KD-24: all six move types enter destinationOpen.<kind>, optional c
     await page.keyboard.press('Escape');
   }
 
-  for (const emptyKind of ALL_KINDS) {
-    await page.addInitScript(k => {
-      (window as unknown as { __kanithanjEmptyKinds: string[] }).__kanithanjEmptyKinds = [k];
-    }, emptyKind);
-    await page.goto('/');
-    await answerQuestion(page);
-    await page.getByTestId(`view-${emptyKind}`).click();
+  for (const kind of UNCONNECTED_KINDS) {
+    await page.getByTestId(`view-${kind}`).click();
     await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
+    await expect(page.getByTestId('alternatives-panel')).toContainText('No source connected yet');
     expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
-    const other = ALL_KINDS.find(k => k !== emptyKind)!;
-    await page.getByTestId(`view-${other}`).click();
-    await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'results');
   }
 
-  await page.addInitScript(() => {
-    const w = window as unknown as { __kanithanjEmptyKinds: string[]; __kanithanjConnectors: unknown[] };
-    w.__kanithanjEmptyKinds = ['project'];
+  const fixtureMoves = fixtureCatalogMoves('2026-12-30');
+  const connectedCtx = await browser.newContext();
+  const connectedPage = await connectedCtx.newPage();
+  await connectedPage.addInitScript(moves => {
+    const w = window as unknown as { __kanithanjConnectors: unknown[] };
+    w.__kanithanjConnectors = [{
+      id: 'fixture-all-sources',
+      name: 'Fixture Sources',
+      kind: 'source',
+      capabilities: ['pointing'],
+      destinationKinds: ['project', 'collaboration', 'study', 'person'],
+      asOf: '2026-12-30',
+      reads: ['public'],
+      writes: 'none',
+      fetchMoves: () => ({ ok: true, asOf: '2026-12-30', data: moves }),
+    }];
+  }, fixtureMoves);
+  await connectedPage.goto('/');
+  await answerQuestion(connectedPage);
+
+  for (const kind of ALL_KINDS) {
+    await connectedPage.getByTestId(`view-${kind}`).click();
+    await expect(connectedPage.getByTestId('reveal')).toHaveAttribute('data-step', 'results');
+    await connectedPage.getByTestId('role-open').first().click();
+    await expect(connectedPage.getByTestId('reveal')).toHaveAttribute('data-step', `destinationOpen.${kind}`);
+    await connectedPage.keyboard.press('Escape');
+  }
+  await connectedCtx.close();
+
+  for (const emptyKind of ['listing', 'skill'] as const) {
+    const emptyCtx = await browser.newContext();
+    const emptyPage = await emptyCtx.newPage();
+    await emptyPage.addInitScript(k => {
+      (window as unknown as { __kanithanjEmptyKinds: string[] }).__kanithanjEmptyKinds = [k];
+    }, emptyKind);
+    await emptyPage.goto('/');
+    await answerQuestion(emptyPage);
+    await emptyPage.getByTestId(`view-${emptyKind}`).click();
+    await expect(emptyPage.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
+    expect(await emptyPage.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
+    const other = emptyKind === 'listing' ? 'skill' : 'listing';
+    await emptyPage.getByTestId(`view-${other}`).click();
+    await expect(emptyPage.getByTestId('reveal')).toHaveAttribute('data-step', 'results');
+    await emptyCtx.close();
+  }
+
+  const singleConnCtx = await browser.newContext();
+  const singleConnPage = await singleConnCtx.newPage();
+  await singleConnPage.addInitScript(() => {
+    const w = window as unknown as { __kanithanjConnectors: unknown[] };
     w.__kanithanjConnectors = [{
       id: 'test-proj-conn',
       name: 'Test Projects',
@@ -458,12 +549,13 @@ test('KD-23 & KD-24: all six move types enter destinationOpen.<kind>, optional c
       }),
     }];
   });
-  await page.goto('/');
-  await answerQuestion(page);
-  await page.getByTestId('view-project').click();
-  await expect(page.getByTestId('best-roles')).toContainText('Connector project move');
-  await page.getByTestId('role-open').first().click();
-  await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'destinationOpen.project');
+  await singleConnPage.goto('/');
+  await answerQuestion(singleConnPage);
+  await singleConnPage.getByTestId('view-project').click();
+  await expect(singleConnPage.getByTestId('best-roles')).toContainText('Connector project move');
+  await singleConnPage.getByTestId('role-open').first().click();
+  await expect(singleConnPage.getByTestId('reveal')).toHaveAttribute('data-step', 'destinationOpen.project');
+  await singleConnCtx.close();
 });
 
 test('KD-26: light only under light, dark, stored dark preference, all routes and offline service worker', async ({ page, context }) => {

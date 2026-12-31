@@ -11,7 +11,7 @@ const buttonVariants = cva(
         outline: 'border border-border bg-transparent text-text hover:bg-surface-alt',
         ghost: 'bg-transparent text-text hover:bg-surface-alt',
       },
-      size: { default: 'min-h-11 px-5 py-2', sm: 'min-h-11 px-3 py-1.5 lg:min-h-9' },
+      size: { default: 'min-h-11 px-5 py-2', sm: 'min-h-11 px-3 py-1.5' },
     },
     defaultVariants: { variant: 'default', size: 'default' },
   },

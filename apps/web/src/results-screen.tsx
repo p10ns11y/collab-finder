@@ -109,11 +109,26 @@ const machineMoveList = (
   active: ReadonlyArray<DirectionMove>,
   alternatives: ReadonlyArray<DirectionMove>,
   flagged: ReadonlyArray<DirectionMove>,
+  marketUsable: boolean,
 ): ReadonlyArray<DirectionMove> => {
-  const base = active.length > 0 ? active : alternatives;
+  const base = marketUsable && active.length > 0 ? active : alternatives;
   const byId = new Map<string, DirectionMove>();
   for (const m of [...base, ...flagged]) byId.set(m.id, m);
   return [...byId.values()];
+};
+
+const CONNECTOR_BACKED_KINDS: ReadonlySet<DestinationKind> = new Set(['project', 'collaboration', 'study', 'person']);
+
+const alternativesLeadText = (shown: DestinationKind | 'all'): string => {
+  if (shown === 'all') {
+    return 'No matching roles are available from the current source. Here are real alternatives built from your own words and the job pool.';
+  }
+  const hasSource = !CONNECTOR_BACKED_KINDS.has(shown)
+    || runtimeConnectors().some(c => c.destinationKinds.includes(shown));
+  if (!hasSource) {
+    return `No source connected yet for ${KIND_PLURAL[shown].toLowerCase()}. Here are real alternatives built from your own words and the job pool.`;
+  }
+  return `No ${KIND_PLURAL[shown].toLowerCase()} are available right now. Here are real alternatives built from your own words and the job pool.`;
 };
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
@@ -183,7 +198,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
       type: 'POINTED',
       destinations: moves.length,
       marketUsable,
-      moves: machineMoveList(moves, alternatives, flaggedMoves),
+      moves: machineMoveList(moves, alternatives, flaggedMoves, marketUsable),
     });
     if (viewKind !== 'all') fresh.send({ type: 'SHOW_TYPE', kind: viewKind });
     setOpenId(null);
@@ -215,7 +230,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     setMore(false);
     setOpenId(null);
     const a = actorRef.current;
-    const allKnown = machineMoveList(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves);
+    const allKnown = machineMoveList(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable);
     if (stateKeyOf(a.getSnapshot().value) === 'ask') {
       a.send({ type: 'DESCRIBE', text: description });
       a.send({ type: 'POINTED', destinations: nextBuilt.activeMoves.length, marketUsable: nextBuilt.marketUsable, moves: allKnown });
@@ -549,11 +564,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
           {stateKey === 'alternatives' && (
             <Alert tone="info" data-testid="alternatives-panel" className="grid gap-2">
-              <p>
-                {shown === 'all'
-                  ? 'No matching roles are available from the current source. Here are concrete moves you can take now.'
-                  : `No ${KIND_PLURAL[shown].toLowerCase()} are available right now. Here are useful moves of other types.`}
-              </p>
+              <p>{alternativesLeadText(shown)}</p>
               <UncheckedLines lines={snap.context.unchecked} className="grid gap-1 text-sm text-current" />
             </Alert>
           )}

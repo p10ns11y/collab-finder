@@ -9,6 +9,7 @@ import { UNCHECKED_POINTING } from '../src/connector-registry.ts';
 import { createConnectorRegistry, type Connector } from '../src/connectors.ts';
 import { buildDirection, buildDirectionPack, isLikelyStale, postedLabel } from '../src/direction-data.ts';
 import { DESTINATION_KINDS, directionMachine, stateKeyOf, type DestinationKind } from '../src/direction-machine.ts';
+import { BUNDLED_CATALOG, createFixtureCatalogConnector } from '../tests/fixtures/direction-catalog.fixture.ts';
 import {
   deleteTrackedRecords,
   EMPTY_ABOUT_ME,
@@ -253,7 +254,7 @@ test('KD-20: pack fields contain clean plain text with line breaks and no labels
   }
 });
 
-test('KD-23 & KD-24: all six move types work without connectors, empty types enter alternatives, and connectors plug in cleanly', () => {
+test('KD-23 & KD-24: no invented catalog ships without connectors, unconnected types enter alternatives, and connectors plug in cleanly', () => {
   const pool = samplePool();
   const base = buildDirection({
     description: 'Senior backend engineer, Go and Postgres, distributed systems',
@@ -265,11 +266,24 @@ test('KD-23 & KD-24: all six move types work without connectors, empty types ent
     now: new Date('2026-12-31T00:00:00Z'),
   });
   const presentKinds = new Set(base.activeMoves.map(m => m.kind));
-  for (const kind of DESTINATION_KINDS) {
-    assert.ok(presentKinds.has(kind), `missing kind ${kind}`);
+  assert.deepEqual([...presentKinds].sort(), ['listing', 'skill']);
+  assert.equal(base.activeMoves.some(m => m.source.startsWith('bundled-')), false);
+  assert.ok(base.alternatives.some(m => m.kind === 'skill'));
+  assert.ok(base.alternatives.some(m => m.kind === 'study'));
+
+  const unconnectedKinds: ReadonlyArray<DestinationKind> = ['project', 'collaboration', 'study', 'person'];
+  for (const unconnected of unconnectedKinds) {
+    const actor = createActor(directionMachine).start();
+    actor.send({ type: 'DESCRIBE', text: 'Senior backend engineer, Go and Postgres' });
+    actor.send({ type: 'POINTED', destinations: base.activeMoves.length, marketUsable: base.marketUsable, moves: base.activeMoves });
+    actor.send({ type: 'SHOW_TYPE', kind: unconnected });
+    assert.equal(stateKeyOf(actor.getSnapshot().value), 'alternatives', `unconnected ${unconnected} should enter alternatives`);
+    actor.send({ type: 'SHOW_TYPE', kind: 'listing' });
+    assert.equal(stateKeyOf(actor.getSnapshot().value), 'results', 'listing still works');
+    actor.stop();
   }
 
-  for (const emptyKind of DESTINATION_KINDS) {
+  for (const emptyKind of ['listing', 'skill'] as const) {
     const partial = buildDirection({
       description: 'Senior backend engineer, Go and Postgres, distributed systems',
       pool,
@@ -285,11 +299,25 @@ test('KD-23 & KD-24: all six move types work without connectors, empty types ent
     actor.send({ type: 'POINTED', destinations: partial.activeMoves.length, marketUsable: partial.marketUsable, moves: partial.activeMoves });
     actor.send({ type: 'SHOW_TYPE', kind: emptyKind });
     assert.equal(stateKeyOf(actor.getSnapshot().value), 'alternatives', `empty ${emptyKind} should enter alternatives`);
-    assert.ok(partial.alternatives.some(m => m.kind !== emptyKind), `empty ${emptyKind} should have alternative moves of another type`);
-    const otherKind = DESTINATION_KINDS.find(k => k !== emptyKind)!;
+    const otherKind = emptyKind === 'listing' ? 'skill' : 'listing';
     actor.send({ type: 'SHOW_TYPE', kind: otherKind });
     assert.equal(stateKeyOf(actor.getSnapshot().value), 'results', `other type ${otherKind} still works`);
     actor.stop();
+  }
+
+  const withFixtureCatalog = buildDirection({
+    description: 'Senior backend engineer, Go and Postgres, distributed systems',
+    pool,
+    aboutMe: EMPTY_ABOUT_ME,
+    trackedMoves: [],
+    keptIds: new Set(),
+    droppedIds: new Set(),
+    connectors: [createFixtureCatalogConnector('2026-12-30')],
+    now: new Date('2026-12-31T00:00:00Z'),
+  });
+  const connectedKinds = new Set(withFixtureCatalog.activeMoves.map(m => m.kind));
+  for (const kind of DESTINATION_KINDS) {
+    assert.ok(connectedKinds.has(kind), `missing fixture-connected kind ${kind}`);
   }
 
   const projectConnector: Connector = {
@@ -336,7 +364,6 @@ test('KD-23 & KD-24: all six move types work without connectors, empty types ent
     trackedMoves: [],
     keptIds: new Set(),
     droppedIds: new Set(),
-    emptyKinds: new Set<DestinationKind>(['project']),
     connectors: [projectConnector, brokenConnector],
     now: new Date('2026-12-31T00:00:00Z'),
   });
@@ -398,11 +425,34 @@ test('KD-21: local tracking writes nothing until opt-in, exports JSON, and delet
   assert.deepEqual(readTrackedMoves(), []);
 });
 
-test('catalog checkedAt comes from pool refresh date, stale pool says stale data plainly, and zero-result search enters alternatives', () => {
+test('invented sample catalog stays in test fixtures only, stale pool says stale data plainly, and zero-result search enters alternatives', () => {
+  assert.equal(BUNDLED_CATALOG.length, 11);
   const catalogSource = readFileSync(here('../src/direction-catalog.ts'), 'utf8');
+  assert.doesNotMatch(catalogSource, /BUNDLED_CATALOG|bundled-projects|bundled-collaborations|bundled-study|bundled-people|Open Storage Collective/);
   assert.doesNotMatch(catalogSource, /checkedAt\s*:/);
   assert.doesNotMatch(catalogSource, /2026-11-19T19:42:26Z/);
   assert.match(UNCHECKED_POINTING, /projects, collaborations or people/);
+
+  const dist = here('../dist');
+  assert.ok(existsSync(dist), 'dist must exist');
+  const shipped = walk(dist).filter(f => /\.(js|html)$/.test(f));
+  const forbiddenSample = [
+    /Open Storage Collective/,
+    /Open Web Standards Guild/,
+    /Open Eval Working Group/,
+    /Reliability Notes Group/,
+    /Nordic Builders Circle/,
+    /bundled-projects/,
+    /bundled-collaborations/,
+    /bundled-study/,
+    /bundled-people/,
+  ];
+  for (const file of shipped) {
+    const body = readFileSync(file, 'utf8');
+    for (const pattern of forbiddenSample) {
+      assert.doesNotMatch(body, pattern, `${file} leaked invented catalog data ${pattern}`);
+    }
+  }
 
   const freshDate = '2026-12-29T10:00:00Z';
   const freshPool: PublicPool = { ...samplePool(), checkedRange: { from: freshDate, to: freshDate } };
@@ -416,7 +466,7 @@ test('catalog checkedAt comes from pool refresh date, stale pool says stale data
     now: new Date('2026-12-31T00:00:00Z'),
   });
   assert.equal(freshBuilt.poolStaleWarning, null);
-  for (const move of freshBuilt.activeMoves.filter(m => m.source.startsWith('bundled-'))) {
+  for (const move of freshBuilt.activeMoves.filter(m => m.source === 'browser-derived')) {
     assert.equal(move.checkedAt, freshDate);
   }
 
@@ -433,7 +483,7 @@ test('catalog checkedAt comes from pool refresh date, stale pool says stale data
   });
   assert.ok(staleBuilt.poolStaleWarning && staleBuilt.poolStaleWarning.includes('Stale data'));
   assert.ok(STALE_DAYS > 0);
-  for (const move of staleBuilt.activeMoves.filter(m => m.source.startsWith('bundled-'))) {
+  for (const move of staleBuilt.activeMoves.filter(m => m.source === 'browser-derived')) {
     assert.equal(move.checkedAt, staleDate);
   }
 
@@ -448,5 +498,6 @@ test('catalog checkedAt comes from pool refresh date, stale pool says stale data
   });
   assert.equal(noMatch.error, null);
   assert.equal(noMatch.marketUsable, false);
-  assert.ok(noMatch.alternatives.length >= 1);
+  assert.ok(noMatch.alternatives.some(m => m.kind === 'skill'));
+  assert.ok(noMatch.alternatives.some(m => m.kind === 'study'));
 });

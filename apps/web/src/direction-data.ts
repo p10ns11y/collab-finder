@@ -10,7 +10,7 @@ import {
   type ScoreTrace,
   type Understood,
 } from '../../../packages/core/src/index.ts';
-import { BUNDLED_CATALOG, KIND_APPROVAL, KIND_HANDOFF, KIND_LABEL } from './direction-catalog.ts';
+import { KIND_APPROVAL, KIND_HANDOFF, KIND_LABEL } from './direction-catalog.ts';
 import { DESTINATION_KINDS, type DestinationKind, type Move } from './direction-machine.ts';
 import { createConnectorRegistry, runtimeConnectors, type Connector, type ConnectorFailure } from './connectors.ts';
 import { buildApplyPack, buildCvOutline, typedPhrases } from './page-tools.ts';
@@ -299,55 +299,47 @@ const deriveSkillMoves = (description: string, checkedAt: string, listingRows: R
   }));
 };
 
+const deriveStudyMoves = (description: string, checkedAt: string, listingRows: ReadonlyArray<MatchRow>): DirectionMove[] => {
+  const phrases = typedPhrases(description).slice(0, 3);
+  const topic = phrases.length > 0 ? phrases.join(', ') : 'the work you described';
+  const listingHint = listingRows[0];
+  const title = phrases[0]
+    ? `Self-directed study: ${phrases[0]}`
+    : 'Self-directed study from your direction';
+  const reason = listingHint
+    ? `Built from your words (${topic}) alongside matched roles such as ${listingHint.title}.`
+    : `Built directly from your own words (${topic}) while no study source is connected.`;
+  return [{
+    id: 'study:from-your-words',
+    kind: 'study',
+    kindLabel: KIND_LABEL.study,
+    title,
+    source: 'browser-derived',
+    postedAt: null,
+    checkedAt,
+    reason,
+    provider: null,
+    url: null,
+    organisationName: null,
+    location: null,
+    remote: 'remote',
+    region: 'remote-anywhere',
+    requiredLanguage: null,
+    likelyStale: false,
+    flagged: false,
+    flagReason: null,
+    flagCode: null,
+    visaSponsorship: null,
+    approvalNote: KIND_APPROVAL.study,
+    handoffLabel: KIND_HANDOFF.study,
+    actionUrl: null,
+    gaps: ['Derived locally from your own words; no study source is connected yet.'],
+  }];
+};
+
 const emptyKindOverrides = (): ReadonlySet<DestinationKind> => {
   const host = globalThis as unknown as { __kanithanjEmptyKinds?: ReadonlyArray<DestinationKind> };
   return new Set(Array.isArray(host.__kanithanjEmptyKinds) ? host.__kanithanjEmptyKinds : []);
-};
-
-const bundledMovesFor = (
-  description: string,
-  emptyKinds: ReadonlySet<DestinationKind>,
-  checkedAt: string,
-  now: Date,
-): DirectionMove[] => {
-  const tokens = new Set((description.toLowerCase().match(/[a-z0-9+#-]+/g) ?? []));
-  const scored = BUNDLED_CATALOG
-    .filter(entry => !emptyKinds.has(entry.move.kind))
-    .map(entry => ({
-      entry,
-      hits: entry.tags.filter(t => tokens.has(t)).length,
-    }))
-    .sort((a, b) => b.hits - a.hits);
-
-  const byKind = new Map<DestinationKind, DirectionMove[]>();
-  for (const { entry } of scored) {
-    const k = entry.move.kind;
-    const list = byKind.get(k) ?? [];
-    if (list.length >= 2) continue;
-    const move: Move = { ...entry.move, checkedAt };
-    const org = rowOrg(move);
-    const url = rowUrl(move);
-    list.push({
-      ...move,
-      kindLabel: KIND_LABEL[k],
-      organisationName: org,
-      location: entry.location,
-      remote: entry.remote,
-      region: entry.region,
-      requiredLanguage: entry.requiredLanguage,
-      likelyStale: isLikelyStale(move.postedAt, checkedAt, now),
-      flagged: Boolean(entry.flagReason),
-      flagReason: entry.flagReason ?? null,
-      flagCode: entry.flagCode ?? null,
-      visaSponsorship: null,
-      approvalNote: KIND_APPROVAL[k],
-      handoffLabel: KIND_HANDOFF[k],
-      actionUrl: url,
-      gaps: entry.gaps,
-    });
-    byKind.set(k, list);
-  }
-  return [...byKind.values()].flat();
 };
 
 const enrichConnectorMove = (move: Move, now: Date): DirectionMove => ({
@@ -534,15 +526,17 @@ export function buildDirection(params: {
 
   const registry = createConnectorRegistry(params.connectors ?? runtimeConnectors());
   const connectorRes = registry.queryMoves({ description: params.description, kinds: DESTINATION_KINDS });
-  const connectorMoves = connectorRes.moves.map(m => enrichConnectorMove(m, now));
+  const connectorMoves = connectorRes.moves
+    .filter(m => !emptyKinds.has(m.kind))
+    .map(m => enrichConnectorMove(m, now));
 
-  const bundled = bundledMovesFor(params.description, emptyKinds, checkedFallback, now);
+  const fitsNow = matchResult ? matchResult.groups.fitsNow : [];
   const derivedSkills = emptyKinds.has('skill')
     ? []
-    : deriveSkillMoves(params.description, checkedFallback, matchResult ? matchResult.groups.fitsNow : []);
+    : deriveSkillMoves(params.description, checkedFallback, fitsNow);
 
   const pasted = params.pastedMoves ?? [];
-  const allCandidates = [...listingMoves, ...connectorMoves, ...bundled, ...derivedSkills, ...pasted]
+  const allCandidates = [...listingMoves, ...connectorMoves, ...derivedSkills, ...pasted]
     .filter(m => !params.droppedIds.has(m.id))
     .map(m => applyLanguageScreening(m, params.aboutMe));
 
@@ -555,16 +549,16 @@ export function buildDirection(params: {
 
   const orderedActive = interleaveByKind(screenedActive);
   const poolEmptyOrExpired = params.pool.rows.length === 0 || (poolAge !== null && poolAge > POOL_EXPIRED_DAYS);
-  const hasListingHits = matchResult !== null && (
-    matchResult.groups.fitsNow.length > 0
-    || matchResult.groups.stepTowardGoal.length > 0
-    || matchResult.groups.stretch.length > 0
-  );
+  const hasListingHits = listingMoves.length > 0;
   const marketUsable = !poolEmptyOrExpired && orderedActive.length > 0 && (hasListingHits || connectorMoves.length > 0);
-  const alternatives = orderedActive.filter(m => m.kind !== 'listing');
-  const ensuredAlternatives = alternatives.length > 0
-    ? alternatives
-    : deriveSkillMoves(params.description, checkedFallback, []);
+  const nonListingActive = orderedActive.filter(m => m.kind !== 'listing');
+  const fallbackSkills = nonListingActive.some(m => m.kind === 'skill')
+    ? []
+    : deriveSkillMoves(params.description, checkedFallback, fitsNow);
+  const fallbackStudy = nonListingActive.some(m => m.kind === 'study')
+    ? []
+    : deriveStudyMoves(params.description, checkedFallback, fitsNow);
+  const ensuredAlternatives = interleaveByKind([...nonListingActive, ...fallbackSkills, ...fallbackStudy]);
 
   return {
     directionSentence: deriveDirection(params.description, understood),
