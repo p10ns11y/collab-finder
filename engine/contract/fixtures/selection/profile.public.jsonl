@@ -1,0 +1,17 @@
+{"kind": "node", "id": "skill:typescript", "type": "Skill", "label": "TypeScript", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["typescript"]}
+{"kind": "node", "id": "skill:react", "type": "Skill", "label": "React", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["react", "reactjs"]}
+{"kind": "node", "id": "skill:rust", "type": "Skill", "label": "Rust", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["rust"]}
+{"kind": "node", "id": "skill:tauri", "type": "Skill", "label": "Tauri", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["tauri"]}
+{"kind": "node", "id": "skill:python", "type": "Skill", "label": "Python", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["python"]}
+{"kind": "node", "id": "skill:javascript", "type": "Skill", "label": "JavaScript", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["javascript"]}
+{"kind": "node", "id": "skill:zod", "type": "Skill", "label": "Zod", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["zod"]}
+{"kind": "node", "id": "skill:shell", "type": "Skill", "label": "Shell", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": null}
+{"kind": "node", "id": "skill:elixir", "type": "Skill", "label": "Elixir", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": null}
+{"kind": "node", "id": "skill:sqlite", "type": "Skill", "label": "SQLite", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": null}
+{"kind": "node", "id": "skill:wasm", "type": "Skill", "label": "WASM", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["webassembly", "wasm"]}
+{"kind": "node", "id": "skill:next-js", "type": "Skill", "label": "Next.js", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["nextjs"]}
+{"kind": "node", "id": "skill:mcp", "type": "Skill", "label": "MCP", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["mcp"]}
+{"kind": "node", "id": "niche:adjacent-thinking", "type": "Niche", "label": "Adjacent thinking and creative infusion into product engineering; catches the hardest future bottlenecks early; goes high, deep, wide or long into any software area, even new ones, reaching and constraining the solution space fast", "visibility": "public", "confidence": 1.0, "tier": null, "aliases": null}
+{"kind": "node", "id": "niche:agentic-hitl", "type": "Niche", "label": "SI agent tooling where a person approves before anything ships", "visibility": "public", "confidence": 0.7, "tier": null, "aliases": null}
+{"kind": "node", "id": "goal:senior-role", "type": "Goal", "label": "Permanent senior role: SI/agentic workflows (fullstack, product or FDE), Stockholm or EU remote", "visibility": "public", "confidence": 0.9, "tier": null, "aliases": null}
+{"kind": "node", "id": "skill:tailwind-css", "type": "Skill", "label": "Tailwind CSS", "visibility": "public", "confidence": 0.9, "tier": "core", "aliases": ["tailwindcss"]}

@@ -1,0 +1,4 @@
+{"jobs": [
+ {"absolute_url": "https://boards.greenhouse.io/northwind/jobs/1001?gh_src=abc", "title": "Senior Platform Engineer", "updated_at": "2026-10-15T09:00:00Z", "location": {"name": "Stockholm, Sweden"}},
+ {"absolute_url": "https://boards.greenhouse.io/northwind/jobs/1001", "title": "Senior Platform Engineer (copy)", "updated_at": "2026-10-15T09:00:00Z", "location": {"name": "Stockholm"}},
+ {"absolute_url": "https://boards.greenhouse.io/northwind/jobs/1002", "title": "Frontend Engineer", "updated_at": "2026-09-01T09:00:00Z", "location": {"name": "Berlin, Germany"}}]}

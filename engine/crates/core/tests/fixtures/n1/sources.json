@@ -1,0 +1,8 @@
+{"sources": [
+ {"kind": "greenhouse", "firm": "Northwind Labs", "path": "sources/greenhouse.json"},
+ {"kind": "lever", "firm": "Fabrikam", "path": "sources/lever.json"},
+ {"kind": "ashby", "firm": "Contoso SI", "path": "sources/ashby.json"},
+ {"kind": "teamtailor", "firm": "Tailspin", "path": "sources/teamtailor.json"},
+ {"kind": "platsbanken", "firm": "", "path": "sources/platsbanken.json"},
+ {"kind": "workday", "firm": "Unknown Co", "path": "sources/unknown.json"}],
+ "work_permit_by_country": {"SE": "yes", "EU": "yes", "DE": "yes", "NL": "yes", "US": "no"}}

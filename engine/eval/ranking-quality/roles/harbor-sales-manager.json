@@ -1,0 +1,16 @@
+{
+  "posting_id": "harbor-sales-manager",
+  "url": "https://example.test/jobs/harbor-sales-manager",
+  "firm": "Willow Harbor",
+  "title": "Enterprise Sales Manager",
+  "source": "file",
+  "fetched_at": "2026-11-13T12:00:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-11-01T00:00:00+00:00",
+  "location": "Westport, WW",
+  "country": "WW",
+  "remote": false,
+  "work_permit": "yes",
+  "description": "Own a regional sales book. You will coach account executives, run CRM forecasts and close annual contracts. Security clearance is required. This is on-site in Westport, WW. No software engineering work."
+}

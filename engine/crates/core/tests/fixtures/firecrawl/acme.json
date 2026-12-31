@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "data": {
+    "markdown": "# Careers\n\n# Senior Software Engineer\n\nLocation: Remote - EMEA\n\nAcme is hiring a Senior Software Engineer to build product surfaces in TypeScript and Rust.\n",
+    "json": {
+      "title": "Staff Distinguished Fellow",
+      "location": "Sweden residents welcome",
+      "sweden_eu_resident_eligibility": "Acme is an equal opportunity employer and does not discriminate on the basis of any characteristic protected by applicable law."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "posting_id": "finch-intern",
+  "url": "https://example.test/jobs/finch-intern",
+  "firm": "Alder & Finch",
+  "title": "Software Engineer Intern",
+  "source": "file",
+  "fetched_at": "2026-11-13T12:00:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-11-01T00:00:00+00:00",
+  "location": "Westport, WW",
+  "country": "WW",
+  "remote": false,
+  "work_permit": "yes",
+  "description": "Requirements: TypeScript and Python.\nNice to have: React.\nThis is a summer internship for current students. The role is on-site in Westport, WW."
+}

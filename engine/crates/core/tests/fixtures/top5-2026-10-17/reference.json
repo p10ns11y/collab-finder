@@ -1,0 +1,24 @@
+{
+ "note": "17 Oct 2026 shortlist as picked (public posting data only). published_at is Ashby publishedAt date at 00:00 UTC (time of day unknown). content_hash unknown (empty).",
+ "checked_at": "2026-10-17T19:47:00+00:00",
+ "top5": [
+  "resend",
+  "legora",
+  "elevenlabs",
+  "pleo",
+  "lovable"
+ ],
+ "reserves": [
+  "modal",
+  "enode"
+ ],
+ "engine_top5": [
+  "resend",
+  "pleo",
+  "elevenlabs",
+  "modal",
+  "legora"
+ ],
+ "engine_note": "Pinned output of the rules-only ranker on this fixture (same as tests/rank.rs). Known scores rank first, so modal (64) beats lovable (no score). The 17 Oct human pick chose lovable for a reason not in these inputs.",
+ "min_human_overlap": 4
+}

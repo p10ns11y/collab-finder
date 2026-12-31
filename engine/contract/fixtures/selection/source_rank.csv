@@ -1,0 +1,19 @@
+source,type,quality_tier,quality_note,success_yield_estimate,yield_basis
+SCB (scb.se),official stats,official,high/annual-quarterly,n/a,data only
+Eurostat urban audit (ec.europa.eu/eurostat),official stats,official,high/lag 1-2y,n/a,data only
+OECD regional (oecd.org/regional),official stats,official,high/lag,n/a,data only
+BLS OEWS metro (bls.gov/oes),official stats,official,high/annual,n/a,data only
+Numbeo,crowd-sourced index,crowd_sourced,medium; small samples; bias to expats,n/a,data only
+Levels.fyi,verified-ish comp,verified_commercial,good for US/big tech; thin in SE,n/a,data only
+Glassdoor interviews,crowd-sourced,crowd_sourced,selection bias,n/a,timeline evidence only
+Blind,crowd-sourced anon,crowd_sourced,noisy; US-heavy,n/a,timeline evidence only
+Ashby/Greenhouse public APIs,primary (company),official,live; publish dates,medium est,direct ATS; outcome history stays on the box (estimate)
+Referral,channel,n/a,n/a,highest est,industry consensus that referrals convert several x cold apps (estimate; no ledger rows yet)
+Founder/eng DM (X/LinkedIn),channel,n/a,n/a,high est for <200-person startups,estimate; fastest to first call
+Recruiter outreach,channel,n/a,n/a,medium-high est,existing recruiter threads (estimate)
+LinkedIn Easy Apply,channel,n/a,n/a,lowest est,high volume competition; estimate
+HN Who's Hiring,listing,crowd_sourced,monthly; founder emails,medium est,direct founder contact
+Wellfound/WTTJ,listing,verified_commercial,startup-heavy,medium est,estimate
+Crunchbase/Dealroom,funding data,verified_commercial,good; paywall,n/a,growth signal
+LinkedIn headcount insights,company data,verified_commercial,premium needed,n/a,growth/alumni signal (not pulled)
+Firecrawl scrape (career pages),fallback,unofficial,no ATS API; markdown is evidence; JSON extract is a hint only,n/a,lower than ATS board APIs

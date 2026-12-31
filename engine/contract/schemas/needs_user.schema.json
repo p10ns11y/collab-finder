@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kanithanj.local/contract/needs_user.schema.json",
+  "title": "needs_user / interrupt payload",
+  "type": "object",
+  "description": "Interrupt: run pauses until a user action references it. Must say what is needed.",
+  "anyOf": [
+    {
+      "required": [
+        "field"
+      ]
+    },
+    {
+      "required": [
+        "answer_id"
+      ]
+    },
+    {
+      "required": [
+        "fields"
+      ]
+    },
+    {
+      "required": [
+        "ready",
+        "total"
+      ]
+    },
+    {
+      "required": [
+        "awaits"
+      ]
+    }
+  ],
+  "properties": {
+    "field": {
+      "type": "string"
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "answer_id": {
+      "type": "string"
+    },
+    "ready": {
+      "type": "integer"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "awaits": {
+      "enum": [
+        "confirm_submitted",
+        "approve",
+        "show_field"
+      ]
+    },
+    "answer": {
+      "type": "integer"
+    },
+    "title": {
+      "type": "string"
+    },
+    "draft": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "needs": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "string"
+    }
+  }
+}

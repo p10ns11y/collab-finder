@@ -1,0 +1,15 @@
+{
+  "posting_id": "acme-title",
+  "url": "https://example.test/jobs/acme-title",
+  "firm": "Acme",
+  "title": "Product Engineer",
+  "source": "file",
+  "fetched_at": "2026-10-17T19:47:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-10-16T00:00:00+00:00",
+  "location": "Stockholm",
+  "country": "SE",
+  "remote": false,
+  "work_permit": "yes"
+}

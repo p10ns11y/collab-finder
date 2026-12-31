@@ -303,7 +303,14 @@
         "vendor/**",
         ".github/**",
         "src-tauri/tests/**",
-        "apps/desktop/src/web/fixtures/**"
+        "apps/desktop/src/web/fixtures/**",
+        "engine/**"
+      ]
+    },
+    {
+      "id": "engine",
+      "include": [
+        "engine/**"
       ]
     }
   ]

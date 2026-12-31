@@ -1,0 +1,3 @@
+{"id":"skill:typescript","type":"Skill","visibility":"public","label":"TypeScript","aliases":["typescript","ts"]}
+{"id":"skill:react","type":"Skill","visibility":"public","label":"React","aliases":["react"]}
+{"id":"niche:agentic-hitl","type":"Niche","visibility":"public","label":"Agentic HITL"}

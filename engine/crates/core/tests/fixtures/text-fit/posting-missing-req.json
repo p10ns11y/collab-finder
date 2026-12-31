@@ -1,0 +1,16 @@
+{
+  "posting_id": "acme-swedish",
+  "url": "https://example.test/jobs/acme-swedish",
+  "firm": "Acme",
+  "title": "Senior Product Engineer",
+  "source": "file",
+  "fetched_at": "2026-10-17T19:47:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-10-16T00:00:00+00:00",
+  "location": "Example City",
+  "country": "XX",
+  "remote": true,
+  "work_permit": "yes",
+  "description": "Requirements: TypeScript, React. Nice to have: Kubernetes.\nJoin us as a product engineer building developer tools.\nFluent Swedish is required."
+}

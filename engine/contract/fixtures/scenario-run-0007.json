@@ -1,0 +1,430 @@
+{
+ "run_id": "run-0007",
+ "synthetic": true,
+ "persona": "placeholder (Sam Okoro, example.com)",
+ "host": "laptop-1",
+ "cache_seed": [
+  "pack:answer:1"
+ ],
+ "items": [
+  {
+   "t": 0.4,
+   "sub": "find.sweep",
+   "status": "running",
+   "data": {
+    "phase": "started",
+    "sources": 5
+   }
+  },
+  {
+   "t": 1.2,
+   "sub": "find.sweep",
+   "status": "running",
+   "data": {
+    "phase": "progress",
+    "found": 41
+   }
+  },
+  {
+   "t": 2.0,
+   "sub": "find.rules",
+   "status": "done",
+   "data": {
+    "open": 9,
+    "listed": 5,
+    "hidden_by_rules": 32
+   }
+  },
+  {
+   "t": 2.3,
+   "sub": "pick.fit_rank",
+   "status": "running",
+   "data": {
+    "phase": "hint",
+    "ranked": [
+     {
+      "id": "j1",
+      "firm": "Marigold Systems",
+      "role": "Platform Engineer",
+      "where": "Remote, EU",
+      "p": [
+       24,
+       36
+      ]
+     },
+     {
+      "id": "j2",
+      "firm": "Quillmark",
+      "role": "Backend Engineer (Go)",
+      "where": "Malmö, hybrid",
+      "p": [
+       18,
+       29
+      ]
+     },
+     {
+      "id": "j3",
+      "firm": "Brightline Robotics",
+      "role": "Tools Engineer",
+      "where": "Gothenburg",
+      "p": [
+       12,
+       22
+      ]
+     },
+     {
+      "id": "j4",
+      "firm": "Alder & Finch",
+      "role": "Full-stack Engineer",
+      "where": "Remote",
+      "p": [
+       9,
+       17
+      ]
+     },
+     {
+      "id": "j5",
+      "firm": "Cobalt Harbor",
+      "role": "Site Reliability Engineer",
+      "where": "Stockholm",
+      "p": [
+       7,
+       15
+      ]
+     }
+    ],
+    "basis": "learned from 63 past outcomes"
+   },
+   "s1": {
+    "confidence": 0.88
+   }
+  },
+  {
+   "t": 4.0,
+   "action": {
+    "action": "approve",
+    "target": "pick",
+    "run_id": "run-0007",
+    "step": "pick",
+    "id": "j1"
+   }
+  },
+  {
+   "t": 4.4,
+   "sub": "why.reasons",
+   "status": "running",
+   "data": {
+    "phase": "thinking",
+    "reading": [
+     "posting",
+     "CV",
+     "team page"
+    ]
+   },
+   "cache_key": "why.reasons:6"
+  },
+  {
+   "t": 5.8,
+   "sub": "why.reasons",
+   "status": "running",
+   "data": {
+    "phase": "progress",
+    "reason": 1,
+    "text": "The posting asks for Terraform and Kubernetes at scale. Your CV shows four years running both.",
+    "source": "posting + CV"
+   },
+   "cache_key": "why.reasons:7"
+  },
+  {
+   "t": 6.9,
+   "sub": "why.reasons",
+   "status": "running",
+   "data": {
+    "phase": "progress",
+    "reason": 2,
+    "text": "Six-person team, remote-first inside the EU, which matches what you asked for.",
+    "source": "posting"
+   },
+   "cache_key": "why.reasons:8"
+  },
+  {
+   "t": 8.0,
+   "sub": "why.reasons",
+   "status": "running",
+   "data": {
+    "phase": "progress",
+    "reason": 3,
+    "text": "Gap: no Rust. The posting lists it as nice to have, not required.",
+    "source": "posting"
+   },
+   "cache_key": "why.reasons:9"
+  },
+  {
+   "t": 8.8,
+   "sub": "why.reasons",
+   "status": "done",
+   "data": {
+    "reasons": 3,
+    "range": [
+     20,
+     31
+    ],
+    "range_by": "det over s1",
+    "quick": [
+     24,
+     36
+    ]
+   },
+   "cache_key": "why.reasons:10"
+  },
+  {
+   "t": 9.6,
+   "sub": "pack.cv_variant",
+   "status": "running",
+   "data": {
+    "phase": "hint",
+    "cv": "Platform CV",
+    "note_length": "short"
+   },
+   "s1": {
+    "confidence": 0.82
+   }
+  },
+  {
+   "t": 10.2,
+   "sub": "pack.answers",
+   "status": "running",
+   "data": {
+    "phase": "thinking",
+    "answers": 3
+   },
+   "cache_key": "pack.answers:12"
+  },
+  {
+   "t": 11.6,
+   "sub": "pack.answers",
+   "status": "running",
+   "data": {
+    "phase": "progress",
+    "answer": 1,
+    "title": "Notice period and start",
+    "text": "One month notice. I can start on 1 December.",
+    "state": "ready"
+   },
+   "cache_key": "pack:answer:1"
+  },
+  {
+   "t": 12.5,
+   "sub": "pack.answers",
+   "status": "running",
+   "data": {
+    "phase": "progress",
+    "answer": 2,
+    "title": "Experience with on-call",
+    "text": "Four years in a weekly rotation for a 40-service platform.",
+    "state": "ready"
+   },
+   "cache_key": "pack.answers:14"
+  },
+  {
+   "t": 13.4,
+   "sub": "pack.answers",
+   "status": "needs_user",
+   "data": {
+    "answer": 3,
+    "answer_id": "incident",
+    "title": "Describe an incident you led",
+    "draft": "A database failover stalled our checkout for 14 minutes. I led the call, rolled traffic to the replica, and wrote the runbook we still use."
+   },
+   "cache_key": "pack.answers:15"
+  },
+  {
+   "t": 14.8,
+   "action": {
+    "action": "approve",
+    "target": "answer",
+    "run_id": "run-0007",
+    "step": "pack",
+    "answer_id": "incident"
+   }
+  },
+  {
+   "t": 15.6,
+   "sub": "apply.ats_map",
+   "status": "running",
+   "data": {
+    "phase": "started",
+    "host": "laptop-1",
+    "form_fields": 9
+   }
+  },
+  {
+   "t": 16.0,
+   "sub": "apply.field_match",
+   "status": "running",
+   "data": {
+    "phase": "hint"
+   },
+   "s1": {
+    "matches": [
+     {
+      "field": "name",
+      "label": "Name",
+      "value": "Sam Okoro",
+      "p": 0.99
+     },
+     {
+      "field": "email",
+      "label": "Email",
+      "value": "sam@example.com",
+      "p": 0.99
+     },
+     {
+      "field": "phone",
+      "label": "Phone",
+      "value": "+46 70 000 00 00",
+      "p": 0.97
+     },
+     {
+      "field": "location",
+      "label": "Location",
+      "value": "Stockholm",
+      "p": 0.96
+     },
+     {
+      "field": "profile",
+      "label": "Profile link",
+      "value": "example.com/sam",
+      "p": 0.94
+     },
+     {
+      "field": "notice",
+      "label": "Notice period",
+      "value": "1 month",
+      "p": 0.92
+     },
+     {
+      "field": "work_permit",
+      "label": "Work permit",
+      "p": 0.64
+     }
+    ]
+   }
+  },
+  {
+   "t": 16.5,
+   "sub": "apply.field_escalation",
+   "status": "running",
+   "data": {
+    "phase": "thinking",
+    "field": "work_permit",
+    "label": "Work permit"
+   },
+   "cache_key": "apply.field_escalation:19"
+  },
+  {
+   "t": 17.4,
+   "sub": "apply.field_escalation",
+   "status": "running",
+   "data": {
+    "phase": "progress",
+    "field": "work_permit",
+    "value": "EU citizen",
+    "verdict": "sure",
+    "source": "profile"
+   },
+   "cache_key": "apply.field_escalation:20"
+  },
+  {
+   "t": 17.8,
+   "sub": "apply.free_text",
+   "status": "running",
+   "data": {
+    "phase": "thinking",
+    "field": "why_join",
+    "label": "Why do you want to join?"
+   },
+   "cache_key": "apply.free_text:21"
+  },
+  {
+   "t": 19.6,
+   "sub": "apply.free_text",
+   "status": "running",
+   "data": {
+    "phase": "progress",
+    "field": "why_join",
+    "words": 74,
+    "text": "Your platform team runs the shared infrastructure I like building most: Terraform modules other teams can trust, and Kubernetes clusters that stay boring at 3 am."
+   },
+   "cache_key": "apply.free_text:22"
+  },
+  {
+   "t": 20.2,
+   "sub": "apply.human_fact",
+   "status": "needs_user",
+   "data": {
+    "field": "start_date",
+    "label": "Earliest start date",
+    "needs": "human"
+   }
+  },
+  {
+   "t": 21.6,
+   "action": {
+    "action": "show_field",
+    "run_id": "run-0007",
+    "step": "apply",
+    "field": "start_date"
+   }
+  },
+  {
+   "t": 22.4,
+   "sub": "confirm.await",
+   "status": "needs_user",
+   "data": {
+    "phase": "awaiting_user",
+    "awaits": "confirm_submitted"
+   }
+  },
+  {
+   "t": 23.8,
+   "action": {
+    "action": "confirm_submitted",
+    "run_id": "run-0007",
+    "step": "confirm"
+   }
+  },
+  {
+   "t": 25.0,
+   "sub": "followup.timing",
+   "status": "running",
+   "data": {
+    "phase": "hint",
+    "suggest": "Tue 27 Oct",
+    "window": "replies from similar teams come in 5–8 days"
+   },
+   "s1": {
+    "confidence": 0.74
+   }
+  },
+  {
+   "t": 25.6,
+   "sub": "followup.draft",
+   "status": "running",
+   "data": {
+    "phase": "thinking"
+   },
+   "cache_key": "followup.draft:28"
+  },
+  {
+   "t": 28.0,
+   "sub": "followup.draft",
+   "status": "done",
+   "data": {
+    "draft": "Hi, I applied for the Platform Engineer role on 18 Oct. Happy to walk through the failover runbook I mentioned if that helps.",
+    "send": "you"
+   },
+   "cache_key": "followup.draft:29"
+  }
+ ]
+}

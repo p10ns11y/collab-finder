@@ -1,0 +1,16 @@
+{
+  "posting_id": "marigold-fullstack",
+  "url": "https://example.test/jobs/marigold-fullstack",
+  "firm": "Marigold Systems",
+  "title": "Senior Full-stack Engineer",
+  "source": "file",
+  "fetched_at": "2026-11-13T12:00:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-11-01T00:00:00+00:00",
+  "location": "Example City",
+  "country": "XX",
+  "remote": true,
+  "work_permit": "yes",
+  "description": "Requirements: TypeScript, React and Python. You will work across the web app and the API as a full-stack engineer.\nNice to have: SQLite."
+}

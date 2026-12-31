@@ -1,0 +1,16 @@
+{
+  "posting_id": "tailspin-account-exec",
+  "url": "https://example.test/jobs/tailspin-account-exec",
+  "firm": "Tailspin",
+  "title": "Account Executive",
+  "source": "file",
+  "fetched_at": "2026-11-13T12:00:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-11-01T00:00:00+00:00",
+  "location": "Example City",
+  "country": "XX",
+  "remote": false,
+  "work_permit": "yes",
+  "description": "You will sell our product to regional accounts. Native Swedish is required. Experience with CRM, pipeline management and enterprise sales is the work; this is not a software engineering role."
+}

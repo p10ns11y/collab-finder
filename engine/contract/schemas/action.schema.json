@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kanithanj.local/contract/action.schema.json",
+  "title": "user action (view -> core)",
+  "type": "object",
+  "required": [
+    "action",
+    "run_id"
+  ],
+  "properties": {
+    "action": {
+      "enum": [
+        "approve",
+        "undo_fill",
+        "show_field",
+        "confirm_submitted",
+        "not_yet",
+        "steer"
+      ]
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "t": {
+      "type": "number"
+    },
+    "target": {
+      "enum": [
+        "pick",
+        "answer"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "answer_id": {
+      "type": "string"
+    },
+    "field": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "step": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "enum": [
+              "undo_fill",
+              "show_field"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "field"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "approve"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "target"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "pick"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "id"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "answer"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "answer_id"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "steer"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "note"
+        ]
+      }
+    }
+  ]
+}

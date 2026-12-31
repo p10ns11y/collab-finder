@@ -1,0 +1,58 @@
+{
+  "schema": "kanithanj.ranking_quality.labels/1",
+  "frozen_at": "2026-11-13",
+  "note": "Bands were labelled from the fixture profile and the paraphrased role texts only, before any text_fit score was computed. The committed SHA-256 covers the canonical id-and-band list (sorted by id). Changing a band requires a new hash.",
+  "profile": {
+    "public": "profile.public.jsonl",
+    "facts": "profile.facts.json",
+    "claims": "cv-claims.md"
+  },
+  "pair_rule": "Every higher band must score strictly above every lower band: strong > mid > weak > off-role. Same-band ties are allowed. CI fails on any inversion, a missing score, or a missing why line.",
+  "roles": [
+    {
+      "id": "northwind-product-engineer",
+      "band": "strong",
+      "why_expected": "Senior product-engineer seat whose required stack matches the fixture profile."
+    },
+    {
+      "id": "quillmark-devtools",
+      "band": "strong",
+      "why_expected": "Developer-tools engineer with TypeScript, React and MCP, all in the fixture profile."
+    },
+    {
+      "id": "marigold-fullstack",
+      "band": "strong",
+      "why_expected": "Senior full-stack seat with TypeScript, React and Python, matching seniority and domain."
+    },
+    {
+      "id": "brightline-staff-pe",
+      "band": "mid",
+      "why_expected": "Staff product-engineer title with a matching core web stack plus required Node, Postgres and GraphQL the fixture profile does not claim."
+    },
+    {
+      "id": "alder-frontend-staff",
+      "band": "mid",
+      "why_expected": "Staff frontend seat with a matching core web stack, required Node and GraphQL gaps, and an on-site city the profile does not list."
+    },
+    {
+      "id": "finch-intern",
+      "band": "weak",
+      "why_expected": "Internship with some stack overlap but two or more seniority levels below the senior fixture profile, plus an on-site city mismatch."
+    },
+    {
+      "id": "cobalt-embedded",
+      "band": "weak",
+      "why_expected": "Senior embedded firmware role whose required C, RTOS and firmware skills and embedded domain are outside the fixture profile."
+    },
+    {
+      "id": "tailspin-account-exec",
+      "band": "off-role",
+      "why_expected": "Sales seat with no software-engineering work; native Swedish is required and the profile lists English only."
+    },
+    {
+      "id": "harbor-sales-manager",
+      "band": "off-role",
+      "why_expected": "Enterprise sales management with a clearance requirement and an on-site city mismatch; not an engineering role."
+    }
+  ]
+}

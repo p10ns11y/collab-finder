@@ -70,3 +70,5 @@ when baseline is stable.
 - **crap_report** — when `release_build` (needs WebKit)
 
 Release builds remain on tag push via `.github/workflows/release.yml`.
+
+`.github/workflows/engine.yml` runs `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` in `engine/`.

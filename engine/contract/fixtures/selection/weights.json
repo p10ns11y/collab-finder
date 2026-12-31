@@ -1,0 +1,191 @@
+{
+ "note": "city_weights copied from ops weights.yaml (used upstream to build cities.csv weighted_total). factor_weights and thresholds are initial and uncalibrated (20 Oct 2026); the eval reports how far they are from real outcomes. skill_vocab lists common stack terms outside his public core skills, so a posting can show skills he lacks. Weights revised 20 Oct 2026 17:23 Stockholm (his order): fast clear hiring flow and SpaceXAI path first, then US-HQ company (us_origin, any country), then the rest; joint bonus when flow and spacex_path are both met.",
+ "city_weights": {
+  "quality_of_life": 0.15,
+  "purchasing_power": 0.15,
+  "safety": 0.15,
+  "healthcare": 0.1,
+  "cost_of_living_inv": 0.1,
+  "housing_inv": 0.1,
+  "commute_inv": 0.05,
+  "tech_jobs": 0.1,
+  "si_ecosystem": 0.1
+ },
+ "factor_weights": {
+  "flow": 0.24,
+  "spacex_path": 0.22,
+  "us_origin": 0.18,
+  "role_fit": 0.16,
+  "si_wave": 0.09,
+  "city": 0.06,
+  "freshness": 0.05
+ },
+ "thresholds": {
+  "role_fit": 0.5,
+  "city": 0.6,
+  "flow": 0.6,
+  "si_wave": 0.5,
+  "spacex_path": 0.5,
+  "freshness": 0.33,
+  "us_origin": 0.5
+ },
+ "max_age_days": 21,
+ "title_families": {
+  "fullstack": "full.?stack",
+  "frontend": "front.?end|frontend|web",
+  "product": "product engineer",
+  "agentic": "agent|applied|forward deployed|\\bllm\\b|\\bai engineer\\b|\\bai/ml engineer\\b",
+  "general": "software engineer|member of technical staff"
+ },
+ "family_skills": {
+  "fullstack": [
+   "skill:typescript",
+   "skill:react"
+  ],
+  "frontend": [
+   "skill:typescript",
+   "skill:react"
+  ],
+  "product": [
+   "skill:typescript",
+   "skill:react"
+  ],
+  "agentic": [
+   "niche:agentic-hitl",
+   "skill:mcp"
+  ],
+  "general": [
+   "skill:typescript"
+  ]
+ },
+ "si_wave": {
+  "yes": 1.0,
+  "partial": 0.5,
+  "no": 0.0
+ },
+ "spacex_path": {
+  "direct": 1.0,
+  "high": 0.75,
+  "med": 0.5,
+  "low": 0.25
+ },
+ "skill_vocab": {
+  "vocab:go": [
+   "golang",
+   "go,",
+   "go/",
+   "(go)",
+   "go and",
+   "in go"
+  ],
+  "vocab:java": [
+   "java"
+  ],
+  "vocab:kotlin": [
+   "kotlin"
+  ],
+  "vocab:scala": [
+   "scala"
+  ],
+  "vocab:ruby": [
+   "ruby",
+   "rails"
+  ],
+  "vocab:cpp": [
+   "c++"
+  ],
+  "vocab:csharp": [
+   "c#",
+   ".net"
+  ],
+  "vocab:swift": [
+   "swift"
+  ],
+  "vocab:php": [
+   "php"
+  ],
+  "vocab:node": [
+   "node",
+   "node.js",
+   "nodejs"
+  ],
+  "vocab:kubernetes": [
+   "kubernetes",
+   "k8s"
+  ],
+  "vocab:postgres": [
+   "postgres",
+   "postgresql"
+  ],
+  "vocab:graphql": [
+   "graphql"
+  ],
+  "vocab:aws": [
+   "aws"
+  ],
+  "vocab:gcp": [
+   "gcp"
+  ],
+  "vocab:terraform": [
+   "terraform"
+  ]
+ },
+ "joint_bonus": {
+  "factors": [
+   "flow",
+   "spacex_path"
+  ],
+  "weight": 0.1,
+  "rule": "score = base*(1-weight) + weight*flow*spacex_path when both meet their thresholds, else base*(1-weight)"
+ },
+ "general": {
+  "note": "General expert layer (det), next to the preference layer. Weights can be changed here; unknown factors are left out and the rest renormalized. Final = blend.preference * preference + blend.general * general.",
+  "weights": {
+   "skill_match": 0.2,
+   "hire_likelihood": 0.15,
+   "niche_fit": 0.15,
+   "comp_stability": 0.15,
+   "location_visa": 0.1,
+   "growth": 0.1,
+   "process_cost": 0.1,
+   "culture": 0.05
+  },
+  "blend": {
+   "preference": 0.5,
+   "general": 0.5
+  },
+  "visa_remote": {
+   "note": "Roles that need a visa: location_visa is rebuilt from visa_penalty (0), remote_from_se and timezone_closeness (1 - |h|/max_offset_h), weight x boost. Facts' stockholm_or_eu_remote and timezone_family are superseded, so nothing counts twice.",
+   "boost": 2.0,
+   "max_offset_h": 8,
+   "inputs": {
+    "visa_penalty": 1.0,
+    "remote_from_se": 2.0,
+    "timezone_closeness": 1.0,
+    "sponsored_relocation": 1.0
+   },
+   "tz_offset_h": {
+    "stockholm": 0,
+    "london": -1,
+    "dublin": -1,
+    "lisbon": -1,
+    "berlin": 0,
+    "paris": 0,
+    "amsterdam": 0,
+    "helsinki": 1,
+    "new york": -6,
+    "nyc": -6,
+    "boston": -6,
+    "toronto": -6,
+    "san francisco": -9,
+    "sf": -9,
+    "seattle": -9,
+    "los angeles": -9,
+    "tokyo": 7,
+    "singapore": 6,
+    "dubai": 2,
+    "abu dhabi": 2
+   }
+  }
+ }
+}

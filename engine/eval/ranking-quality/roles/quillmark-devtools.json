@@ -1,0 +1,16 @@
+{
+  "posting_id": "quillmark-devtools",
+  "url": "https://example.test/jobs/quillmark-devtools",
+  "firm": "Quillmark",
+  "title": "Software Engineer, Developer Tools",
+  "source": "file",
+  "fetched_at": "2026-11-13T12:00:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-11-01T00:00:00+00:00",
+  "location": "Remote",
+  "country": "XX",
+  "remote": true,
+  "work_permit": "yes",
+  "description": "Requirements: TypeScript, React and MCP. You will build developer tools and editor integrations for our example lab.\nNice to have: Rust.\nJoin the developer tools group."
+}
