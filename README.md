@@ -8,8 +8,6 @@ The desktop frontend is in `apps/desktop`. The public site is `apps/web`. Shared
 
 Every merge to `main` builds `apps/web` on Vercel and deploys the public site at https://kanithanj-ai.vercel.app with the public job pool. The deployment build and the checks that can fail it are described in [apps/web/README.md#deployment](apps/web/README.md#deployment).
 
-Comparison with career-ops and Visualizer: [docs/COMPARE.md](docs/COMPARE.md). The public site shows the same page at `/compare`.
-
 **Agents:** [AGENTS.md](AGENTS.md) · **Playbook:** [docs/agent-playbook.md](docs/agent-playbook.md) · **Guide:** [docs/GUIDE.md](docs/GUIDE.md)
 
 ---
@@ -60,7 +58,6 @@ See [docs/ci.md](docs/ci.md) for CI jobs.
 | | |
 |--|--|
 | [docs/GUIDE.md](docs/GUIDE.md) | Screens, hunt loop, architecture map |
-| [docs/COMPARE.md](docs/COMPARE.md) | Comparison with career-ops and Visualizer |
 | [vendor/kanithanj-cv/README.md](vendor/kanithanj-cv/README.md) | How to use the apply-CV CLI |
 | [docs/SETUP.md](docs/SETUP.md) | Install, credentials, Arch notes |
 | [docs/config.md](docs/config.md) | Rank packs + operator config |

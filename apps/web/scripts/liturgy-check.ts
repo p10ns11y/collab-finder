@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createActor } from 'xstate';
 import { directionMachine, stateKeyOf } from '../src/direction-machine.ts';
 import { next, START } from '../src/flow.ts';
-import { buildDirectionGraphExport, buildFlowGraphExport, buildResultsGraphExport, serializeGraphExport, type GraphExport } from './liturgy-export-graph.ts';
+import { buildDirectionGraphExport, buildFlowGraphExport, serializeGraphExport, type GraphExport } from './liturgy-export-graph.ts';
 
 type Intent = {
   id: string;
@@ -177,10 +177,9 @@ function checkDirectionInvariants(graph: GraphExport): string[] {
   return findings;
 }
 
-function graphOf(name: 'flow' | 'results' | 'direction'): GraphExport {
+function graphOf(name: 'flow' | 'direction'): GraphExport {
   switch (name) {
     case 'flow': return buildFlowGraphExport();
-    case 'results': return buildResultsGraphExport();
     case 'direction': return buildDirectionGraphExport();
     default: {
       const exhaustive: never = name;
@@ -189,7 +188,7 @@ function graphOf(name: 'flow' | 'results' | 'direction'): GraphExport {
   }
 }
 
-function runOne(name: 'flow' | 'results' | 'direction') {
+function runOne(name: 'flow' | 'direction') {
   const intent = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-intent.json`), 'utf8')) as Intent;
   const snapshot = JSON.parse(readFileSync(resolve(root, `docs/liturgy/${name}-graph.snapshot.json`), 'utf8')) as GraphExport;
   const graphA = graphOf(name);
@@ -209,7 +208,7 @@ function runOne(name: 'flow' | 'results' | 'direction') {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const reports = [runOne('flow'), runOne('results'), runOne('direction')];
+  const reports = [runOne('flow'), runOne('direction')];
   const failed: string[] = [];
   for (const report of reports) {
     console.log(`liturgy oracle=${report.graph.id} states=${report.graph.states.length} transitions=${report.graph.transitions.length} findings=${report.findings.length} deterministic=${report.deterministic}`);

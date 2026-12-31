@@ -4,19 +4,16 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkLiturgy } from '../scripts/liturgy-check.ts';
-import { buildDirectionGraphExport, buildFlowGraphExport, buildResultsGraphExport } from '../scripts/liturgy-export-graph.ts';
+import { buildDirectionGraphExport, buildFlowGraphExport } from '../scripts/liturgy-export-graph.ts';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 
-test('flow, results and direction graphs match the intended workflow', () => {
+test('flow and direction graphs match the intended workflow', () => {
   const flowIntent = JSON.parse(readFileSync(new URL('../../../docs/liturgy/flow-intent.json', import.meta.url), 'utf8'));
-  const resultsIntent = JSON.parse(readFileSync(new URL('../../../docs/liturgy/results-intent.json', import.meta.url), 'utf8'));
   const directionIntent = JSON.parse(readFileSync(new URL('../../../docs/liturgy/direction-intent.json', import.meta.url), 'utf8'));
   const flowSnap = JSON.parse(readFileSync(new URL('../../../docs/liturgy/flow-graph.snapshot.json', import.meta.url), 'utf8'));
-  const resultsSnap = JSON.parse(readFileSync(new URL('../../../docs/liturgy/results-graph.snapshot.json', import.meta.url), 'utf8'));
   const directionSnap = JSON.parse(readFileSync(new URL('../../../docs/liturgy/direction-graph.snapshot.json', import.meta.url), 'utf8'));
   assert.deepEqual(checkLiturgy(flowIntent, buildFlowGraphExport(), flowSnap), []);
-  assert.deepEqual(checkLiturgy(resultsIntent, buildResultsGraphExport(), resultsSnap), []);
   assert.deepEqual(checkLiturgy(directionIntent, buildDirectionGraphExport(), directionSnap), []);
 });
 

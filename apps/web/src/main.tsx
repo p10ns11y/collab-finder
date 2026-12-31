@@ -1,25 +1,11 @@
-import { lazy, StrictMode, Suspense } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { ProofProvider } from './cards.tsx';
 import { browserHost, watchUpdates } from './sw-update.ts';
 import './index.css';
 
-const ComparePage = lazy(() => import('./compare.tsx'));
-
-const cleanPath = (path: string) => {
-  const bare = path.replace(/\/+$/, '');
-  return bare === '' ? '/' : bare;
-};
-
 function Root() {
-  if (cleanPath(window.location.pathname) === '/compare') {
-    return (
-      <Suspense fallback={<p role="status" className="mx-auto max-w-[1440px] px-4 py-6 text-sm text-text-muted">Loading the comparison…</p>}>
-        <ComparePage />
-      </Suspense>
-    );
-  }
   return <ProofProvider><App /></ProofProvider>;
 }
 

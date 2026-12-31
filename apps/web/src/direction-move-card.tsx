@@ -11,8 +11,6 @@ import type { AboutMe } from './tracking-store.ts';
 import { DirectionPack } from './direction-pack.tsx';
 import { Badge, Button, Input } from './ui/index.ts';
 
-const pointsText = (n: number): string => (n > 0 ? `+${n}` : String(n));
-
 function ContextualPromptRow({
   prompt,
   onSave,
@@ -202,32 +200,6 @@ export function MoveRowCard({
                 </a>
               )}
             </div>
-
-            {move.trace && (
-              <details className="mt-4 rounded-md border border-border px-3 py-2" data-testid="trace-details">
-                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-text">
-                  Scoring details
-                </summary>
-                <ul className="mt-2 grid gap-1 pb-2" data-testid="score-trace">
-                  {move.trace.steps.map(s => (
-                    <li key={s.factor} className="flex justify-between gap-3 text-sm">
-                      <span>{s.detail}</span>
-                      <span className="tabular-nums text-right">{pointsText(s.points)}</span>
-                    </li>
-                  ))}
-                  {move.trace.rounding !== 0 && (
-                    <li className="flex justify-between gap-3 text-sm" data-testid="trace-rounding">
-                      <span>Rounding to steps of five</span>
-                      <span className="tabular-nums text-right">{pointsText(move.trace.rounding)}</span>
-                    </li>
-                  )}
-                  <li className="mt-1 flex justify-between gap-3 border-t border-hairline pt-2 text-sm font-semibold" data-testid="trace-shown">
-                    <span>Shown score</span>
-                    <span className="tabular-nums text-right">{move.trace.shown}</span>
-                  </li>
-                </ul>
-              </details>
-            )}
 
             {packOpen && (
               <DirectionPack
