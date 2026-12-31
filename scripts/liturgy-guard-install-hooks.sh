@@ -2,9 +2,12 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
-hook_dir="$root/.git/hooks"
+hook_dir="$(git rev-parse --git-path hooks)"
 if [[ ! -d "$hook_dir" ]]; then
-  echo "missing .git/hooks" >&2
+  mkdir -p "$hook_dir"
+fi
+if [[ -e "$hook_dir/pre-push" ]] && ! grep -q 'liturgy:guard' "$hook_dir/pre-push"; then
+  echo "pre-push already exists and does not run liturgy:guard" >&2
   exit 1
 fi
 cat > "$hook_dir/pre-push" << 'EOF'
@@ -19,4 +22,4 @@ else
 fi
 EOF
 chmod +x "$hook_dir/pre-push"
-echo "installed .git/hooks/pre-push"
+echo "installed pre-push hook"

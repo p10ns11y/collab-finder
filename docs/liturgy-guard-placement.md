@@ -17,9 +17,9 @@ The four new directories add layered proofs. They do not replace `packages/core/
 | Guard scripts | `scripts/liturgy-guard.sh` and `scripts/liturgy-guard-*.sh` |
 | CI | `.github/workflows/liturgy-guard.yml` |
 | Reviewable invariants | `docs/invariants.md` |
-| Pre-push | opt-in installer `scripts/liturgy-guard-install-hooks.sh` writes `.git/hooks/pre-push` |
+| Pre-push | opt-in installer `scripts/liturgy-guard-install-hooks.sh` writes the effective Git hooks directory |
 
-This repo has no committed hook path. Run `bash scripts/liturgy-guard-install-hooks.sh` to install the pre-push hook that runs `pnpm run liturgy:guard`.
+This repo has no committed hook path. Run `bash scripts/liturgy-guard-install-hooks.sh` to install the pre-push hook that runs `pnpm run liturgy:guard`. The installer uses `git rev-parse --git-path hooks`, so it follows `core.hooksPath` when that is set.
 
 ## Existing homes kept intact
 
