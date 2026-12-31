@@ -17,18 +17,18 @@ export function stageIndexFor(stateKey: string): number {
 export function StageLine({ stateKey }: { stateKey: string }) {
   const active = stageIndexFor(stateKey);
   return (
-    <nav aria-label="Progress" data-testid="stage-line" className="border-b border-hairline pb-3">
-      <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-muted">
+    <nav aria-label="Progress" data-testid="stage-line" className="pt-1">
+      <ol className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
         {STAGES.map((label, i) => (
-          <li key={label} aria-current={i === active ? 'step' : undefined} className="flex items-center gap-1.5">
+          <li key={label} aria-current={i === active ? 'step' : undefined} className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
               className={
                 i === active
-                  ? 'inline-block size-2.5 rounded-pill border border-accent bg-accent'
+                  ? 'inline-block size-1.5 rounded-pill border border-accent bg-accent'
                   : i < active
-                    ? 'inline-block size-2 rounded-pill border border-accent bg-transparent'
-                    : 'inline-block size-2 rounded-pill border border-border bg-transparent'
+                    ? 'inline-block size-1.5 rounded-pill border border-accent bg-transparent'
+                    : 'inline-block size-1.5 rounded-pill border border-border bg-transparent'
               }
             />
             <span className={i === active ? 'font-semibold text-text' : ''}>{label}</span>
@@ -60,9 +60,9 @@ export function FlaggedSection({
   const end = start + slice.length;
 
   return (
-    <section aria-label="Flagged moves" data-testid="flagged-section" className="rounded-lg border border-border bg-surface p-3">
+    <section aria-label="Flagged moves" data-testid="flagged-section" className="rounded-md border border-hairline bg-raised p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-text-muted" data-testid="flagged-summary">
+        <p className="text-sm text-muted" data-testid="flagged-summary">
           Flagged: {flagged.length} · each with a reason and the date checked
         </p>
         <Button
@@ -90,7 +90,7 @@ export function FlaggedSection({
                   <p className="text-sm font-semibold text-text break-words">
                     {item.title}{item.organisationName ? ` · ${item.organisationName}` : ''}
                   </p>
-                  <p className="mt-1 text-sm text-text-muted break-words">
+                  <p className="mt-1 text-sm tabular-nums text-flag break-words">
                     {item.flagReason ?? item.reason} · {checkedLabel(item.checkedAt)}
                   </p>
                 </div>
@@ -106,7 +106,7 @@ export function FlaggedSection({
             ))}
           </ul>
           {pageCount > 1 && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 text-xs text-text-muted">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 text-xs tabular-nums text-muted">
               <span>Showing {start + 1}–{end} of {flagged.length}</span>
               <div className="flex gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={safePage === 0} onClick={() => setPage(p => Math.max(0, p - 1))}>
@@ -176,14 +176,14 @@ export function AboutMeDialog({
       aria-labelledby="about-me-title"
       data-testid="about-me-dialog"
       onCancel={e => { e.preventDefault(); onClose(); }}
-      className="fixed inset-0 z-50 m-auto max-h-[85dvh] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-border bg-surface p-0 text-text shadow-lg backdrop:bg-bg/80"
+      className="fixed inset-0 z-50 m-auto max-h-[85dvh] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-hairline bg-raised p-0 text-text shadow-[var(--shadow-raised)] backdrop:bg-surface/80"
     >
       <div className="p-4 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <h2 id="about-me-title" className="text-xl font-semibold">About me</h2>
           <Button type="button" variant="outline" size="sm" onClick={onClose}>Close</Button>
         </div>
-        <p className="mt-2 text-sm text-text-muted">
+        <p className="mt-2 text-sm text-muted">
           Stays in this tab unless you opt in to local tracking.
         </p>
         <div className="mt-4 grid gap-4">
@@ -194,7 +194,7 @@ export function AboutMeDialog({
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="checkbox"
-              className="size-4 accent-text"
+              className="size-4 accent-accent"
               checked={needsSponsorship}
               onChange={e => setNeedsSponsorship(e.target.checked)}
               data-testid="about-sponsorship"

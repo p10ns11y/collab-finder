@@ -450,12 +450,16 @@ test('a follow-up find_roles that matches nothing keeps the roles already shown,
 
 const typeScale = (page: Page) => page.getByTestId('reveal').evaluate(root => {
   const seen = [...root.querySelectorAll('*')].filter(el => (el as HTMLElement).offsetParent !== null && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()));
-  const style = seen.map(el => getComputedStyle(el));
-  return { sizes: [...new Set(style.map(s => s.fontSize))].sort(), weights: [...new Set(style.map(s => s.fontWeight))].sort(), big: style.filter(s => s.fontSize === '36px').length };
+  const style = seen.map(el => ({ size: parseFloat(getComputedStyle(el).fontSize), weight: getComputedStyle(el).fontWeight, display: el.classList.contains('direction-heading') }));
+  return {
+    bodySizes: [...new Set(style.filter(s => !s.display).map(s => s.size))].sort((a, b) => a - b),
+    displaySizes: style.filter(s => s.display).map(s => s.size),
+    weights: [...new Set(style.map(s => s.weight))].sort(),
+  };
 });
 
-for (const [name, width, big] of [['desktop', 1280, 1], ['mobile', 390, 0]] as const) {
-  test(`reveal type scale on ${name}: 12/14/16/22/36 and 400/600 only, ${big} title at 36 px`, async ({ page }) => {
+for (const [name, width] of [['desktop', 1280], ['mobile', 390]] as const) {
+  test(`reveal type scale on ${name}: 13/14/15/16/18 + Newsreader display and 400/500/600 weights only`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'What work have you been doing?' })).toBeVisible();
@@ -463,8 +467,10 @@ for (const [name, width, big] of [['desktop', 1280, 1], ['mobile', 390, 0]] as c
     await page.getByTestId('find-roles').click();
     await expect(page.getByTestId('best-roles')).toBeVisible();
     const t = await typeScale(page);
-    expect(t.sizes.every(s => ['12px', '14px', '16px', '22px', '36px'].includes(s))).toBe(true);
-    expect(t.weights.every(w => ['400', '600'].includes(w))).toBe(true);
-    expect(t.big).toBe(big);
+    expect(t.bodySizes.every(s => [13, 14, 15, 16, 18].includes(s)), `unexpected body sizes: ${t.bodySizes}`).toBe(true);
+    expect(t.displaySizes.length).toBe(1);
+    expect(t.displaySizes[0]).toBeGreaterThanOrEqual(28);
+    expect(t.displaySizes[0]).toBeLessThanOrEqual(40);
+    expect(t.weights.every(w => ['400', '500', '600'].includes(w)), `unexpected weights: ${t.weights}`).toBe(true);
   });
 }

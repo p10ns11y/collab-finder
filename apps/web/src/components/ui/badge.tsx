@@ -2,13 +2,14 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { HTMLAttributes } from 'react';
 import { cn } from '../../lib/utils.ts';
 
-const badgeVariants = cva('inline-flex items-center rounded-pill border px-2 py-0.5 text-xs', {
+const badgeVariants = cva('inline-flex items-center rounded-pill border px-2 py-0.5 text-xs font-medium', {
   variants: {
     tone: {
-      neutral: 'border-border bg-surface-alt text-text',
-      ok: 'border-ok-stroke bg-ok-fill text-ok-text',
-      warn: 'border-warn-stroke bg-warn-fill text-warn-text',
-      trap: 'border-trap-stroke bg-trap-fill text-trap-text',
+      neutral: 'border-hairline bg-surface text-muted',
+      ok: 'border-success/35 bg-success-bg text-success',
+      warn: 'border-flag/35 bg-flag-bg text-flag',
+      stale: 'border-stale/35 bg-stale-bg text-stale',
+      trap: 'border-flag bg-flag-bg text-flag',
     },
   },
   defaultVariants: { tone: 'neutral' },

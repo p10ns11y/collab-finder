@@ -24,13 +24,13 @@ function ContextualPromptRow({
   return (
     <form
       data-testid={`context-prompt-${prompt.kind}`}
-      className="mt-3 flex flex-wrap items-end gap-2 rounded-md border border-hairline bg-bg px-3 py-3"
+      className="mt-4 flex flex-wrap items-end gap-2 rounded-sm bg-flag-bg px-3.5 py-3 text-flag"
       onSubmit={e => {
         e.preventDefault();
         if (val.trim()) onSave(prompt.kind, val.trim());
       }}
     >
-      <label className="grid min-w-0 flex-1 gap-1 text-xs text-text-muted">
+      <label className="grid min-w-0 flex-1 gap-1.5 text-sm font-medium text-flag">
         {prompt.prompt}
         <Input
           value={val}
@@ -109,17 +109,16 @@ export function MoveRowCard({
       if (e.key === 'Escape' && stateKey !== 'awaitingApproval') onToggle();
     };
     window.addEventListener('keydown', onKey);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      detailHeading.current?.focus({ preventScroll: true });
-    }
+    detailHeading.current?.focus({ preventScroll: true });
     return () => window.removeEventListener('keydown', onKey);
   }, [open, stateKey, onToggle]);
 
   return (
     <article
-      className="rounded-lg border border-hairline bg-surface"
+      className={open ? 'move-opened mb-3' : 'move-collapsed'}
       data-move-id={move.id}
       data-move-kind={move.kind}
+      data-move-open={open ? 'true' : 'false'}
       data-likely-stale={move.likelyStale ? 'true' : 'false'}
       onMouseEnter={() => onDwell(move)}
       onMouseLeave={onLeave}
@@ -130,17 +129,21 @@ export function MoveRowCard({
         data-testid="role-open"
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex min-h-11 w-full items-start justify-between gap-3 p-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
+        className={
+          open
+            ? 'flex min-h-11 w-full cursor-pointer items-start justify-between gap-3 px-4 pb-4 pt-5 text-left sm:px-5 focus-visible:outline-2 focus-visible:outline-focus'
+            : 'flex min-h-11 w-full cursor-pointer items-start justify-between gap-3 px-2 py-4 text-left focus-visible:outline-2 focus-visible:outline-focus'
+        }
         onClick={onToggle}
         onFocus={() => onDwell(move)}
         onBlur={onLeave}
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-base font-semibold text-text break-words">{move.title}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-text-muted" data-testid="move-meta">
-            <span data-testid="move-kind">{move.kindLabel}</span>
+          <span className="block text-lg font-semibold leading-[1.3] tracking-[-0.01em] text-text break-words">{move.title}</span>
+          <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-muted" data-testid="move-meta">
+            <span className="font-medium text-accent" data-testid="move-kind">{move.kindLabel}</span>
             <span aria-hidden="true">·</span>
-            <span data-testid="move-posted">{postedLabel(move.postedAt)}</span>
+            <span className={move.postedAt ? undefined : 'font-medium text-stale'} data-testid="move-posted">{postedLabel(move.postedAt)}</span>
             <span aria-hidden="true">·</span>
             <span data-testid="move-checked">{checkedLabel(move.checkedAt)}</span>
             {move.organisationName && (
@@ -155,13 +158,13 @@ export function MoveRowCard({
                 <span>{move.location}</span>
               </>
             )}
-            {move.likelyStale && <Badge tone="warn" data-testid="likely-stale">Likely stale</Badge>}
+            {move.likelyStale && <Badge tone="stale" data-testid="likely-stale">Likely stale</Badge>}
           </span>
-          <span className="mt-2 block text-sm text-text break-words" data-testid="move-reason">{move.reason}</span>
+          <span className="mt-2.5 block text-md leading-[1.5] text-text text-pretty break-words" data-testid="move-reason">{move.reason}</span>
         </span>
-        <span className="flex shrink-0 items-center pt-1 text-text-muted" aria-hidden="true">
+        <span className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-sm text-muted" aria-hidden="true">
           <svg viewBox="0 0 16 16" className={`size-4 ${open ? 'rotate-180' : ''}`}>
-            <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
       </button>
@@ -175,17 +178,25 @@ export function MoveRowCard({
         data-rounding={open && move.trace ? move.trace.rounding : undefined}
       >
         {open && (
-          <div className="border-t border-hairline px-4 pb-4 pt-3">
-            <h3 ref={detailHeading} tabIndex={-1} className="text-base font-semibold text-text outline-none">
+          <div className="border-t border-hairline px-4 pb-5 pt-4 sm:px-5">
+            <h3 ref={detailHeading} tabIndex={-1} className="sr-only outline-none">
               Fit, gaps and next step
             </h3>
-            <p className="mt-2 text-sm text-text" data-testid="next-step">{move.approvalNote}</p>
-            <ul className="mt-2 grid gap-1 text-sm text-text-muted">
-              {move.gaps.map(g => <li key={g}>{g}</li>)}
-            </ul>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
+              <div>
+                <h4 className="text-xs font-semibold text-muted">What fits</h4>
+                <p className="mt-1.5 text-sm text-text" data-testid="next-step">{move.approvalNote}</p>
+              </div>
+              <div>
+                <h4 className="text-xs font-semibold text-muted">Honest gaps</h4>
+                <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-sm text-text">
+                  {move.gaps.map(g => <li key={g}>{g}</li>)}
+                </ul>
+              </div>
+            </div>
             {prompt && <ContextualPromptRow prompt={prompt} onSave={onContextAnswer} />}
 
-            <div className="mt-3 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
               {!packOpen && (
                 <Button type="button" data-testid="prepare-pack" onClick={onPrepare}>
                   Prepare pack
@@ -193,18 +204,18 @@ export function MoveRowCard({
               )}
               {move.actionUrl && (
                 <a
-                  className="inline-flex min-h-11 items-center text-sm text-text underline focus-visible:outline-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center rounded-md border border-border bg-raised px-4 text-sm font-medium text-text hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                   href={move.actionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open source
+                  Open source ↗
                 </a>
               )}
             </div>
 
             {move.trace && (
-              <details className="mt-4 rounded-md border border-border px-3 py-2" data-testid="trace-details">
+              <details className="mt-4 rounded-md border border-hairline bg-surface px-3.5 py-2" data-testid="trace-details">
                 <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-text">
                   Scoring details
                 </summary>

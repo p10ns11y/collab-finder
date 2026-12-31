@@ -1,3 +1,7 @@
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
@@ -14,7 +18,7 @@ const cleanPath = (path: string) => {
 function Root() {
   if (cleanPath(window.location.pathname) === '/compare') {
     return (
-      <Suspense fallback={<p role="status" className="mx-auto max-w-[1440px] px-4 py-6 text-sm text-text-muted">Loading the comparison…</p>}>
+      <Suspense fallback={<p role="status" className="mx-auto max-w-[1440px] px-4 py-6 text-sm text-muted">Loading the comparison…</p>}>
         <ComparePage />
       </Suspense>
     );

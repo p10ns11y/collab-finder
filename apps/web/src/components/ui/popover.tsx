@@ -35,7 +35,7 @@ export function LayoutPopover({
             aria-labelledby={titleId}
             data-presentation={narrow ? 'sheet' : 'popover'}
             className={cn(
-              'z-50 flex flex-col gap-3 border border-hairline bg-surface p-4 text-sm text-text shadow-md',
+              'z-50 flex flex-col gap-3 border border-hairline bg-raised p-4 text-sm text-text shadow-[var(--shadow-raised)]',
               narrow
                 ? 'fixed inset-x-0 bottom-0 max-h-[80vh] w-full overflow-y-auto rounded-t-lg'
                 : 'absolute right-0 top-full mt-2 w-72 rounded-lg',

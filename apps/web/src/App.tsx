@@ -214,27 +214,33 @@ export function App() {
   };
 
   return (
-    <div className={showAll ? 'mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16' : 'mx-auto w-full max-w-[40rem] px-4 py-4 sm:px-6 sm:py-6'} data-step={step}>
-      <header className={showAll ? 'mb-6 lg:mb-12' : 'mb-4 sm:mb-6'} data-column="header">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-sm font-semibold tracking-tight text-text-muted">kanithanj.ai</h1>
-          <a className="inline-flex min-h-11 items-center text-xs text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="/compare">Compare with career-ops</a>
+    <div className={showAll ? 'mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16' : 'shell'} data-step={step}>
+      <header className={showAll ? 'mb-6 lg:mb-12' : 'mb-3'} data-column="header">
+        <div className={showAll ? 'flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4' : 'topbar'}>
+          <h1 className="wordmark m-0">
+            <svg className="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" className="text-accent" />
+              <polygon points="8,3 10,8 8,13 6,8" fill="currentColor" className="text-accent" />
+            </svg>
+            <span>kanithanj.ai</span>
+          </h1>
+          <a className="inline-flex min-h-11 items-center text-xs text-muted underline underline-offset-[3px] decoration-hairline hover:text-text hover:decoration-border focus-visible:outline-2 focus-visible:outline-focus" href="/compare">Compare with career-ops</a>
         </div>
-        <p className="mt-1 text-xs text-text-muted" data-testid="freshness">
+        <p className="mt-2 text-xs tabular-nums text-muted" data-testid="freshness">
           {pool
             ? `${pool.rows.length.toLocaleString('en')} engineering roles at ${companyCount(pool).toLocaleString('en')} tech companies, checked ${pool.checkedRange.to.slice(0, 10)}.`
             : OUT_OF_SCOPE_MSG}
         </p>
       </header>
 
-      {step === 'loading' && <p role="status" className="mb-6 text-text-muted">Loading roles…</p>}
+      {step === 'loading' && <p role="status" className="mb-6 text-muted">Loading roles…</p>}
       {step === 'failed' && (
         <Alert tone="broken" className="mb-6" role="alert">
           Could not load the roles. Check your connection. <Button variant="outline" size="sm" className="ml-2" onClick={loadPool}>Try again</Button>
         </Alert>
       )}
 
-      {!showAll && pool && <Suspense fallback={<p role="status" className="text-text-muted">Loading…</p>}><ResultsScreen pool={pool} /></Suspense>}
+      {!showAll && pool && <Suspense fallback={<p role="status" className="text-muted">Loading…</p>}><ResultsScreen pool={pool} /></Suspense>}
 
       {showAll && <div className="grid items-start gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
       <div>
@@ -245,19 +251,19 @@ export function App() {
           <Textarea id="description" name="description" toolparamdescription="A short self-description of the work you do, without your name, email or phone" value={description} maxLength={MAX_CHARS + 200}
             onChange={e => { setDescription(e.target.value); formChanged(); }}
             placeholder="e.g. Senior backend engineer, 8 years of Go and Postgres, distributed systems" aria-describedby="description-help" autoComplete="off" spellCheck />
-          <p id="description-help" className="text-xs text-text-muted">At least {MIN_CHARS} characters.</p>
+          <p id="description-help" className="text-xs text-muted">At least {MIN_CHARS} characters.</p>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="goal">Where do you want to grow? <span className="text-text-muted">(optional)</span></Label>
+          <Label htmlFor="goal">Where do you want to grow? <span className="text-muted">(optional)</span></Label>
           <Input id="goal" ref={goalRef} name="goal" toolparamdescription="Optional area you want to grow into" value={goal} onChange={e => { setGoal(e.target.value); formChanged(); }} placeholder="e.g. developer tools" autoComplete="off" />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="likes">Companies or interests you like <span className="text-text-muted">(optional)</span></Label>
+          <Label htmlFor="likes">Companies or interests you like <span className="text-muted">(optional)</span></Label>
           <Input id="likes" name="likes" toolparamdescription="Optional companies or interests, separated by commas. Stays in this tab." value={likes} maxLength={MAX_CHARS} onChange={e => { setLikes(e.target.value); formChanged(); }}
             placeholder="e.g. Spotify, fintech, robotics" aria-describedby="likes-help" autoComplete="off" />
-          <p id="likes-help" className="text-xs text-text-muted">Separate with commas.</p>
+          <p id="likes-help" className="text-xs text-muted">Separate with commas.</p>
         </div>
-        <div className="grid gap-6 border-t border-border pt-6">
+        <div className="grid gap-6 border-t border-hairline pt-6">
           <div className="grid gap-2">
             {sdkPath ? (
               <Suspense fallback={<p role="status">Loading regions…</p>}>
@@ -268,19 +274,19 @@ export function App() {
                 <legend className="text-sm font-semibold">Regions</legend>
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                   <label className="flex min-h-11 items-center gap-2 text-sm lg:min-h-0">
-                    <input type="checkbox" checked={!regions.length} className="size-4 accent-text focus-visible:outline-accent" data-testid="worldwide"
+                    <input type="checkbox" checked={!regions.length} className="size-4 accent-accent focus-visible:outline-focus" data-testid="worldwide"
                       onChange={() => { setRegions([]); formChanged(); }} />
                     Worldwide
                   </label>
                   {REGIONS.map(([v, l]) => (
                     <label key={v} className="flex min-h-11 items-center gap-2 text-sm lg:min-h-0">
-                      <input type="checkbox" name="region" value={v} checked={regions.includes(v)} className="size-4 accent-text focus-visible:outline-accent"
+                      <input type="checkbox" name="region" value={v} checked={regions.includes(v)} className="size-4 accent-accent focus-visible:outline-focus"
                         onChange={() => { setRegions(regions.includes(v) ? regions.filter(x => x !== v) : [...regions, v]); formChanged(); }} />
                       {l}
                     </label>
                   ))}
                 </div>
-                <p id="region-help" className="text-xs text-text-muted">Worldwide until you pick a region.</p>
+                <p id="region-help" className="text-xs text-muted">Worldwide until you pick a region.</p>
               </fieldset>
             )}
           </div>
@@ -292,14 +298,14 @@ export function App() {
           </div>
         </div>
         <label className="flex min-h-11 items-center gap-2 text-sm lg:min-h-0 lg:items-start">
-          <input type="checkbox" id="product-only" name="productOnly" toolparamdescription="If set, hide agency, consultancy or freelance-looking roles" checked={productOnly} className="mt-0.5 size-4 accent-text focus-visible:outline-accent" aria-describedby="product-only-help"
+          <input type="checkbox" id="product-only" name="productOnly" toolparamdescription="If set, hide agency, consultancy or freelance-looking roles" checked={productOnly} className="mt-0.5 size-4 accent-accent focus-visible:outline-focus" aria-describedby="product-only-help"
             onChange={() => { setProductOnly(!productOnly); formChanged(); }} />
           <span>
             Product companies only
-            <span id="product-only-help" className="block text-xs text-text-muted">Hides agency, consultancy and freelance roles.</span>
+            <span id="product-only-help" className="block text-xs text-muted">Hides agency, consultancy and freelance roles.</span>
           </span>
         </label>
-        {nonLatin && <p className="text-sm text-text-muted" data-testid="language-hint">Works best in English or Swedish.</p>}
+        {nonLatin && <p className="text-sm text-muted" data-testid="language-hint">Works best in English or Swedish.</p>}
         {livePii.length > 0 && (
           <Alert tone="warn" role="alert" data-testid="pii-warning">
             This looks like personal details ({livePii.join(', ')}). It stays on your device, but matching does not need it.
@@ -328,13 +334,13 @@ export function App() {
         </SoftBoundary>
       )}
 
-      <footer className="mt-12 border-t border-hairline pt-4 text-xs text-text-muted" data-column="footer">
-        <p>Public job facts and links only. Postings belong to the employers; always check the posting before applying.</p>
+      <footer className="mt-12 border-t border-hairline pt-4 text-xs text-muted" data-column="footer">
+        <p>Public job facts and links only. Postings belong to the employers; always check the posting before you submit.</p>
         <p className="mt-2">Sources: employers' public job boards on Greenhouse, Ashby, Lever and Workable, Platsbanken (JobTech, CC0) and Teamtailor career pages. No posting text is copied.</p>
         <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <a className="inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-accent" href={REMOVAL_URL} rel="noopener noreferrer" target="_blank">Ask to remove a listing</a>
-          <a className="inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-accent" href="/compare">Compare with career-ops</a>
-          <a className="inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-accent" href="/privacy">Privacy and terms</a>
+          <a className="inline-flex min-h-11 items-center underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-focus" href={REMOVAL_URL} rel="noopener noreferrer" target="_blank">Ask to remove a listing</a>
+          <a className="inline-flex min-h-11 items-center underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-focus" href="/compare">Compare with career-ops</a>
+          <a className="inline-flex min-h-11 items-center underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-focus" href="/privacy">Privacy and terms</a>
         </p>
       </footer>
     </div>

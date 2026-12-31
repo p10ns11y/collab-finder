@@ -51,9 +51,9 @@ export function RoleCard({ row, label = null, layout = 'card' }: { row: MatchRow
   return (
     <Box className={layout === 'row' ? 'grid gap-x-8 gap-y-3 py-6 sm:grid-cols-[minmax(0,1fr)_auto]' : 'h-full'} data-posting-id={row.id} data-layout={layout}>
       <div className="min-w-0">
-        {label && <p className="mb-1 text-xs uppercase tracking-wider text-text-muted" data-testid="pick-label">{label}</p>}
+        {label && <p className="mb-1 text-xs uppercase tracking-wider text-muted" data-testid="pick-label">{label}</p>}
         <h4 className="text-base font-semibold">{row.title}</h4>
-        <p className="mt-1 text-sm text-text-muted">{company}{row.location ? ` · ${row.location}` : ''}</p>
+        <p className="mt-1 text-sm text-muted">{company}{row.location ? ` · ${row.location}` : ''}</p>
         <p className="mt-2 text-sm text-text" data-testid="why">{row.summary ?? whyLine(row.reasons)}</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {row.region && row.region !== 'other' ? <Badge>{row.region}</Badge> : <Badge tone="warn">Location not confirmed</Badge>}
@@ -70,7 +70,7 @@ export function RoleCard({ row, label = null, layout = 'card' }: { row: MatchRow
           href={row.url} target="_blank" rel="noopener noreferrer" onClick={() => proof?.mark(row.id, false)}>View posting<span className="sr-only"> for {row.title} at {company} (opens in a new tab)</span></a>
         {proof && (
           <button type="button" aria-pressed={noted} disabled={noted} onClick={() => proof.mark(row.id, true)} data-testid="new-to-me"
-            className="inline-block min-h-11 text-text-muted underline underline-offset-4 hover:text-text disabled:no-underline focus-visible:outline-2 focus-visible:outline-accent">
+            className="inline-block min-h-11 text-muted underline underline-offset-4 hover:text-text disabled:no-underline focus-visible:outline-2 focus-visible:outline-focus">
             {noted ? 'Interested' : 'I’m interested'}
           </button>
         )}
@@ -93,13 +93,13 @@ export function Groups({ result, keys }: { result: MatchResult; keys: ReadonlyAr
       {shown.map(g => (
         <section key={g.key} aria-labelledby={`g-${g.key}`} data-testid={`group-${g.key}`}>
           <h3 id={`g-${g.key}`} className="text-base font-semibold">
-            {g.title} <span className="font-normal tabular-nums text-text-muted">({result.groups[g.key].length} of {result.totals[g.key]})</span>
+            {g.title} <span className="font-normal tabular-nums text-muted">({result.groups[g.key].length} of {result.totals[g.key]})</span>
           </h3>
-          <p className="mt-1 text-xs text-text-muted">{g.blurb}</p>
-          <ul className="mt-4 divide-y divide-border border-y border-border">{result.groups[g.key].map(r => <li key={r.id}><RoleCard row={r} layout="row" /></li>)}</ul>
+          <p className="mt-1 text-xs text-muted">{g.blurb}</p>
+          <ul className="mt-4 divide-y divide-hairline border-y border-hairline">{result.groups[g.key].map(r => <li key={r.id}><RoleCard row={r} layout="row" /></li>)}</ul>
         </section>
       ))}
-      {nudge && <p className="text-sm text-text-muted" data-testid="goal-nudge">Add where you want to grow to see roles that move you toward it.</p>}
+      {nudge && <p className="text-sm text-muted" data-testid="goal-nudge">Add where you want to grow to see roles that move you toward it.</p>}
     </div>
   );
 }

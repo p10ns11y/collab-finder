@@ -7,7 +7,7 @@ import { createActor } from 'xstate';
 import { parsePool, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
 import { UNCHECKED_POINTING } from '../src/connector-registry.ts';
 import { createConnectorRegistry, type Connector } from '../src/connectors.ts';
-import { buildDirection, buildDirectionPack, isLikelyStale, postedLabel } from '../src/direction-data.ts';
+import { buildDirection, buildDirectionPack, formatDateShort, isLikelyStale, postedLabel } from '../src/direction-data.ts';
 import { DESTINATION_KINDS, directionMachine, stateKeyOf, type DestinationKind } from '../src/direction-machine.ts';
 import { BUNDLED_CATALOG, createFixtureCatalogConnector } from '../tests/fixtures/direction-catalog.fixture.ts';
 import {
@@ -36,12 +36,11 @@ const walk = (dir: string, out: string[] = []): string[] => {
 test('KD-26: dark tokens exist in source tokens.json and never ship in dist CSS, HTML or scripts', () => {
   const tokens = JSON.parse(readFileSync(here('../src/tokens.json'), 'utf8')) as { dark?: Record<string, string> };
   assert.deepEqual(tokens.dark, {
-    bg: '#141210',
-    surface: '#1d1a17',
-    border: '#6f675c',
-    text: '#f1ebe2',
-    textMuted: '#b9b0a4',
-    accent: '#7fd1bf',
+    surface: 'oklch(0.175 0.014 252)',
+    raised: 'oklch(0.220 0.016 252)',
+    text: 'oklch(0.955 0.006 248)',
+    muted: 'oklch(0.740 0.018 250)',
+    accent: 'oklch(0.720 0.135 256)',
   });
   const dist = here('../dist');
   assert.ok(existsSync(dist), 'dist must exist');
@@ -51,6 +50,19 @@ test('KD-26: dark tokens exist in source tokens.json and never ship in dist CSS,
     /prefers-color-scheme\s*:\s*dark/i,
     /color-scheme\s*:\s*dark/i,
     /light-dark\s*\(/i,
+    /--dark-/i,
+    /oklch\(\s*0\.175\b/i,
+    /oklch\(\s*0\.220?\b/i,
+    /#10151c/i,
+    /#18202a/i,
+    /#eef2f7/i,
+    /#9eabb9/i,
+    /#6da2f8/i,
+    /#f3ede4/i,
+    /#0f5c50/i,
+    /#fff9f0/i,
+    /#eae2d4/i,
+    /#c6e3e6/i,
     /#141210/i,
     /#1d1a17/i,
     /#f1ebe2/i,
@@ -62,7 +74,7 @@ test('KD-26: dark tokens exist in source tokens.json and never ship in dist CSS,
   for (const file of shipped) {
     const body = readFileSync(file, 'utf8');
     for (const pattern of forbidden) {
-      assert.doesNotMatch(body, pattern, `${file} leaked dark style ${pattern}`);
+      assert.doesNotMatch(body, pattern, `${file} leaked dark or old theme style ${pattern}`);
     }
   }
   assert.match(readFileSync(join(dist, 'index.html'), 'utf8'), /name="color-scheme"\s+content="light"/);
@@ -485,6 +497,10 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
     now: new Date('2026-12-31T00:00:00Z'),
   });
   assert.ok(staleBuilt.poolStaleWarning && staleBuilt.poolStaleWarning.includes('Stale data'));
+  assert.ok(staleBuilt.poolStaleWarning.includes('before you submit'));
+  assert.equal(staleBuilt.poolStaleWarning.includes('before you apply'), false);
+  assert.equal(formatDateShort('2026-11-19T19:42:26Z'), '2026-11-19');
+  assert.equal(postedLabel('2026-11-14'), 'Posted: 2026-11-14');
   assert.ok(STALE_DAYS > 0);
   for (const move of staleBuilt.activeMoves.filter(m => m.source === 'browser-derived')) {
     assert.equal(move.checkedAt, staleDate);

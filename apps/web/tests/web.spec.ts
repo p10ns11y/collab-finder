@@ -696,7 +696,7 @@ test('reveal respects reduced motion: no animation on revealed parts', async ({ 
   await expect(page.getByTestId('direction-sentence')).toBeVisible();
   expect(await page.getByTestId('direction-sentence').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  expect(await page.getByTestId('direction-sentence').evaluate(e => getComputedStyle(e).animationName)).toBe('rise');
+  expect(await page.getByTestId('direction-sentence').evaluate(e => getComputedStyle(e).animationName)).toBe('settle-direction');
 });
 
 test.describe('mobile reveal', () => {

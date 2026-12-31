@@ -15,10 +15,10 @@ export default function SourceGaps({ last, view, keptZero = false }: { last: { a
   }, [last, view, keptZero]);
   if (!gap) return null;
   return (
-    <section aria-labelledby="source-gaps-title" data-testid="source-gaps" data-topic={gap.topic} data-region={gap.region} className="my-6 rounded-lg border border-border bg-surface p-4">
+    <section aria-labelledby="source-gaps-title" data-testid="source-gaps" data-topic={gap.topic} data-region={gap.region} className="my-6 rounded-md border border-dashed border-border bg-raised p-4">
       <h3 id="source-gaps-title" className="text-base font-semibold">Sources to add</h3>
       <p className="mt-1 text-sm" data-testid="gap-message">{gap.message}</p>
-      <ul className="mt-3 grid gap-1 text-sm text-text-muted">
+      <ul className="mt-3 grid gap-1 text-sm text-muted">
         {gap.suggestions.map(s => <li key={s.kind} data-kind={s.kind}><span className="font-semibold text-text">{KIND[s.kind]}:</span> {s.hint}</li>)}
       </ul>
     </section>

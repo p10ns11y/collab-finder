@@ -70,6 +70,7 @@ test('KD-01, KD-06, KD-15: no overflow, clipping or overlap from 280 to 3840 px 
       };
     });
     if (width >= 1024) {
+      expect(chipLayout.rows, `move-type chips single row at ${label}`).toBe(1);
       expect(chipLayout.maskImage, `no mask at ${label}`).toBe('none');
       expect(chipLayout.overflowX, `no sideways scroll at ${label}`).toBe('visible');
       expect(chipLayout.railOverflow, `no rail overflow at ${label}`).toBeLessThanOrEqual(1);
@@ -570,18 +571,33 @@ test('KD-26: light only under light, dark, stored dark preference, all routes an
     localStorage.setItem('color-scheme', 'dark');
   });
 
+  const readSurface = (p: Page) => p.evaluate(() => {
+    const toRgb = (css: string) => {
+      const c = document.createElement('canvas');
+      c.width = 1;
+      c.height = 1;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = css;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+    const style = getComputedStyle(document.documentElement);
+    return {
+      scheme: style.colorScheme,
+      bg: toRgb(style.backgroundColor),
+      fg: toRgb(style.color),
+    };
+  });
+
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     for (const path of ['/', '/compare', '/privacy']) {
       await page.goto(path);
-      const colors = await page.evaluate(() => ({
-        scheme: getComputedStyle(document.documentElement).colorScheme,
-        bg: getComputedStyle(document.documentElement).backgroundColor,
-        fg: getComputedStyle(document.documentElement).color,
-      }));
+      const colors = await readSurface(page);
       expect(colors.scheme, `${path} under ${scheme}`).toBe('light');
-      expect(colors.bg, `${path} bg under ${scheme}`).toBe('rgb(243, 237, 228)');
-      expect(colors.fg, `${path} fg under ${scheme}`).toBe('rgb(31, 27, 22)');
+      expect(colors.bg, `${path} bg under ${scheme}`).toBe('rgb(248, 250, 252)');
+      expect(colors.fg, `${path} fg under ${scheme}`).toBe('rgb(20, 27, 36)');
     }
   }
 
@@ -592,11 +608,8 @@ test('KD-26: light only under light, dark, stored dark preference, all routes an
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
   await page.reload();
-  const offlineColors = await page.evaluate(() => ({
-    scheme: getComputedStyle(document.documentElement).colorScheme,
-    bg: getComputedStyle(document.documentElement).backgroundColor,
-  }));
+  const offlineColors = await readSurface(page);
   expect(offlineColors.scheme).toBe('light');
-  expect(offlineColors.bg).toBe('rgb(243, 237, 228)');
+  expect(offlineColors.bg).toBe('rgb(248, 250, 252)');
   await context.setOffline(false);
 });

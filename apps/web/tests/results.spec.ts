@@ -97,7 +97,7 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
 
     const beforeContrast = await page.evaluate(() => {
       const text = document.querySelector('h2');
-      const muted = document.querySelector('.text-text-muted');
+      const muted = document.querySelector('.text-muted');
       const button = document.querySelector('[data-testid="find-roles"]');
       const field = document.querySelector('textarea');
       const bg = getComputedStyle(document.documentElement).backgroundColor;

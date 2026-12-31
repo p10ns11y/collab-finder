@@ -19,7 +19,6 @@ import type { AboutMe, TrackedMove } from './tracking-store.ts';
 export const MONTHS_STALE_DAYS = 90;
 export const POOL_EXPIRED_DAYS = 120;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const DAY_MS = 86_400_000;
 const SWEDISH_HINT = /\b(?:utvecklare|ingenjör|svenska|stockholm|göteborg|malmö)\b/i;
 
@@ -79,8 +78,7 @@ export function formatDateShort(iso: string | null): string {
   if (!iso) return 'Unknown';
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return 'Unknown';
-  const d = new Date(t);
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return new Date(t).toISOString().slice(0, 10);
 }
 
 export function postedLabel(postedAt: string | null): string {
@@ -486,7 +484,7 @@ export function buildDirection(params: {
   const checkedFallback = params.pool.checkedRange.to;
   const poolAge = ageDaysBetween(checkedFallback, now);
   const poolStaleWarning = poolAge !== null && poolAge > STALE_DAYS
-    ? `Stale data: last checked ${formatDateShort(checkedFallback)} (${poolAge} days ago). Some items may have closed.`
+    ? `Stale data: last checked ${formatDateShort(checkedFallback)} (${poolAge} days ago). Confirm each posting is still open before you submit.`
     : null;
 
   const ask: MatchProfile = {

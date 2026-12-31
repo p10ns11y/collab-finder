@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { createActor } from 'xstate';
 import { findPii, MAX_CHARS, MIN_CHARS, redactPii, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
 import { addConnector, EMPTY_REGISTRY, UNCHECKED_SALARY, type ConnectorRegistry } from './connector-registry.ts';
@@ -45,7 +46,7 @@ const TYPE_VIEWS: ReadonlyArray<{ value: DestinationKind | 'all'; label: string 
 const withViewTransition = (fn: () => void) => {
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (!reduced && typeof doc.startViewTransition === 'function') doc.startViewTransition(fn);
+  if (!reduced && typeof doc.startViewTransition === 'function') doc.startViewTransition(() => flushSync(fn));
   else fn();
 };
 
@@ -440,11 +441,11 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
       <StageLine stateKey={stateKey} />
 
       {stateKey === 'ask' ? (
-        <Stack gap={4}>
-          <h2 id="q-work" className="text-xl font-semibold tracking-tight text-balance sm:text-3xl">
+        <Stack gap={4} className="mt-4">
+          <h2 id="q-work" className="direction-heading">
             What work have you been doing?
           </h2>
-          <label className="grid gap-2 text-sm text-text-muted">
+          <label className="grid gap-2 text-sm text-muted">
             A few lines is enough. This stays in this tab.
             <Textarea
               value={description}
@@ -458,18 +459,18 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
               data-testid="free-text"
             />
           </label>
-          <details className="rounded-md border border-border bg-surface px-3 py-2">
+          <details className="rounded-md border border-hairline bg-raised px-3.5 py-2">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-text">
               Paste a link or add your own move (optional)
             </summary>
             <div className="mt-2 grid gap-3 pb-2">
-              <label className="grid gap-1 text-xs text-text-muted">
+              <label className="grid gap-1 text-xs text-muted">
                 Move type
                 <Select value={pasteKind} onChange={e => setPasteKind(e.target.value as DestinationKind)}>
                   {DESTINATION_KINDS.map(k => <option key={k} value={k}>{KIND_PLURAL[k]}</option>)}
                 </Select>
               </label>
-              <label className="grid gap-1 text-xs text-text-muted">
+              <label className="grid gap-1 text-xs text-muted">
                 Link or short description
                 <Input
                   value={pasteText}
@@ -485,7 +486,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                 </Button>
               </div>
               {pastedMoves.length > 0 && (
-                <p className="text-xs text-text-muted">Added {pastedMoves.length} move(s).</p>
+                <p className="text-xs text-muted">Added {pastedMoves.length} move(s).</p>
               )}
             </div>
           </details>
@@ -501,30 +502,33 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             <Button type="button" data-testid="find-roles" onClick={() => run()} disabled={pii.length > 0}>
               Find directions
             </Button>
-            <a className="inline-flex min-h-11 items-center text-sm text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="#all">
+            <a className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-[3px] hover:text-text focus-visible:outline-2 focus-visible:outline-focus" href="#all">
               Show all options
             </a>
           </div>
           {error && <Alert tone="trap" data-testid="out-of-scope">{error}</Alert>}
         </Stack>
       ) : built ? (
-        <div className="grid min-w-0 gap-4" data-testid="results">
-          <div className="grid min-w-0 gap-1.5 border-b border-hairline pb-3" data-testid="direction-header">
-            <p className="text-xs text-text-muted">Where your work points</p>
+        <div className="bearing-column grid min-w-0 gap-4" data-testid="results" data-move-open={openId ? 'true' : 'false'}>
+          <span className="bearing-origin" aria-hidden="true" />
+          <span className="bearing-line" aria-hidden="true" data-testid="bearing-line" />
+
+          <div className="grid min-w-0 gap-1.5" data-testid="direction-header">
+            <p className="m-0 text-xs font-medium tracking-[0.02em] text-accent">Where your work points</p>
             <h2
               id="direction-heading"
               data-testid="direction-sentence"
-              className="reveal text-xl font-semibold tracking-tight text-balance sm:text-3xl"
+              className="direction-heading"
             >
               {built.directionSentence}
             </h2>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-md text-muted">
               <span className="break-words">{built.wordsLine}</span>
               <button
                 type="button"
                 data-testid="change-direction"
                 onClick={handleChange}
-                className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-accent underline focus-visible:outline-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-accent underline underline-offset-[3px] hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-focus"
               >
                 Change
               </button>
@@ -532,48 +536,56 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                 type="button"
                 data-testid="about-me-trigger"
                 onClick={() => setAboutOpen(true)}
-                className="inline-flex min-h-11 cursor-pointer items-center text-sm text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 cursor-pointer items-center text-sm text-muted underline underline-offset-[3px] decoration-hairline hover:text-text hover:decoration-border focus-visible:outline-2 focus-visible:outline-focus"
               >
                 About me
               </button>
             </div>
-            <p className="flex min-h-11 items-center text-sm font-semibold text-text" data-testid="next-action">
+            <p className="flex min-h-11 items-center text-sm text-text" data-testid="next-action">
               {nextActionText(stateKey, openedMove)}
             </p>
           </div>
 
-          <div role="group" aria-label="Move types" className="chip-rail w-full min-w-0" data-testid="move-type-views">
-            {TYPE_VIEWS.map(view => {
-              const active = shown === view.value;
-              return (
-                <button
-                  key={view.value}
-                  type="button"
-                  aria-pressed={active}
-                  data-testid={`view-${view.value}`}
-                  onClick={() => handleSelectType(view.value)}
-                  className={
-                    active
-                      ? 'inline-flex min-h-11 cursor-pointer items-center rounded-pill border border-text bg-surface-alt px-3 text-sm font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-                      : 'inline-flex min-h-11 cursor-pointer items-center rounded-pill border border-border bg-surface px-3 text-sm text-text hover:bg-surface-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
-                  }
-                >
-                  {view.label}
-                </button>
-              );
-            })}
-          </div>
+          <nav aria-label="Move types" className="border-t border-hairline pt-4">
+            <div role="group" aria-label="Move types" className="chip-rail w-full min-w-0" data-testid="move-type-views">
+              {TYPE_VIEWS.map(view => {
+                const active = shown === view.value;
+                return (
+                  <button
+                    key={view.value}
+                    type="button"
+                    aria-pressed={active}
+                    data-testid={`view-${view.value}`}
+                    onClick={() => handleSelectType(view.value)}
+                    className={
+                      active
+                        ? 'inline-flex min-h-11 cursor-pointer items-center rounded-pill border border-accent bg-accent-soft px-[13px] text-sm font-semibold text-accent transition-colors duration-[var(--dur-fast)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+                        : 'inline-flex min-h-11 cursor-pointer items-center rounded-pill border border-hairline bg-transparent px-[13px] text-sm font-medium text-muted transition-colors duration-[var(--dur-fast)] hover:border-border hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+                    }
+                  >
+                    {view.label}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
 
-          <p className="text-sm text-text-muted" data-testid="results-freshness">{freshnessLine(pool, visibleMoves)}</p>
+          {built.poolStaleWarning && (
+            <div role="status" className="rounded-md bg-stale-bg px-3.5 py-2.5 text-xs tabular-nums leading-[1.45] text-stale" data-testid="stale-warning">
+              {built.poolStaleWarning}
+            </div>
+          )}
 
-          <p className="min-h-4 text-xs text-text-muted" aria-live="polite" data-testid="dwell-status">
+          <p className="text-xs tabular-nums text-muted" data-testid="results-freshness">{freshnessLine(pool, visibleMoves)}</p>
+
+          <p className="min-h-4 text-xs tabular-nums text-muted" aria-live="polite" data-testid="dwell-status">
             {dwellText}
           </p>
 
           {stateKey === 'alternatives' && (
             <Alert tone="info" data-testid="alternatives-panel" className="grid gap-2">
-              <p>{alternativesLeadText(shown)}</p>
-              <UncheckedLines lines={alternativesUncheckedLines(shown, snap.context.unchecked)} className="grid gap-1 text-sm text-current" />
+              <p className="font-semibold text-text">{alternativesLeadText(shown)}</p>
+              <UncheckedLines lines={alternativesUncheckedLines(shown, snap.context.unchecked)} className="grid gap-1 text-sm text-muted" />
             </Alert>
           )}
 
@@ -583,15 +595,15 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             </Alert>
           ))}
 
-          <div className="grid gap-3">
-            <h3 className="text-base font-semibold text-text">
+          <div className="grid gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.03em] text-muted">
               {stateKey === 'alternatives'
                 ? 'Alternative moves that keep you moving'
                 : shown === 'all'
-                  ? 'Directions that move you there'
+                  ? 'Moves toward this direction'
                   : KIND_PLURAL[shown]}
             </h3>
-            <ul className="grid gap-3" data-testid="best-roles">
+            <ul className="flex flex-col gap-1" data-testid="best-roles">
               {visibleMoves.map(move => (
                 <li key={move.id} className="min-w-0">
                   <MoveRowCard
@@ -647,7 +659,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
               ))}
             </ul>
             {!more && fallbackMoves.length > initialCount && (
-              <div>
+              <div className="pt-2">
                 <Button type="button" variant="outline" data-testid="show-more" onClick={() => setMore(true)}>
                   Show more ({fallbackMoves.length - initialCount} more)
                 </Button>
@@ -656,12 +668,6 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           </div>
 
           <FlaggedSection flagged={built.flaggedMoves} onKeep={handleKeepFlagged} onDrop={handleDropFlagged} />
-
-          {built.poolStaleWarning && (
-            <div className="rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-text" data-testid="stale-warning">
-              {built.poolStaleWarning}
-            </div>
-          )}
 
           <DirectionTracking
             optedIn={optedIn}
@@ -683,7 +689,11 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             onClose={() => setAboutOpen(false)}
             onSave={handleSaveAboutMe}
           />
-          {stateKey !== 'alternatives' && <UncheckedLines lines={snap.context.unchecked} />}
+          {stateKey !== 'alternatives' && snap.context.unchecked.length > 0 && (
+            <div className="rounded-md border border-dashed border-border bg-raised px-4 py-3.5 text-sm text-muted">
+              <UncheckedLines lines={snap.context.unchecked} className="grid gap-1 text-sm text-muted" />
+            </div>
+          )}
         </div>
       ) : null}
     </section>

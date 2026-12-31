@@ -223,7 +223,7 @@ const subscribe = (handle: { instance: { subscribe: (listener: () => void) => ()
 function RegionTrigger({ handle }: { handle: PrimitiveHandle<typeof regionPicker> }) {
   return usePart(handle, 'trigger', {}, {
     type: 'button',
-    className: 'inline-flex items-center justify-center rounded-md border border-border bg-surface px-3 text-sm font-semibold',
+    className: 'inline-flex items-center justify-center rounded-md border border-border bg-raised px-3 text-sm font-semibold',
     'aria-describedby': 'region-help',
     children: 'Regions',
   }, 'button');
@@ -238,7 +238,7 @@ function RegionSearch() {
     id: 'region-query',
     type: 'text',
     autoComplete: 'off',
-    className: 'mt-2 w-full rounded-md border border-border bg-bg px-3 text-base text-text',
+    className: 'mt-2 w-full rounded-md border border-border bg-raised px-3 text-base text-text',
   }, 'input');
 }
 
@@ -253,7 +253,7 @@ function RegionPopup({ handle }: { handle: PrimitiveHandle<typeof regionPicker> 
   const state = useSyncExternalStore(subscribe(handle), () => handle.instance.get() as RegionState, () => handle.instance.get() as RegionState);
   const items = visibleItems(handle.api.listbox.items());
   return usePart(handle, 'content', { initialFocus: '#region-query' }, {
-    className: 'mt-2 rounded-lg border border-border bg-surface p-3',
+    className: 'mt-2 rounded-lg border border-border bg-raised p-3',
     children: (
       <>
         <RegionTitle />
@@ -281,8 +281,8 @@ export function SdkRegion({ value, onValueChange }: { value: ReadonlyArray<Place
     <div className="grid gap-2">
       <RegionTrigger handle={picker} />
       <RegionPopup handle={picker} />
-      <p className="text-xs text-text-muted">{labels.length ? labels.join(', ') : 'Anywhere'}</p>
-      <p id="region-help" className="text-xs text-text-muted">Worldwide until you pick a region.</p>
+      <p className="text-xs text-muted">{labels.length ? labels.join(', ') : 'Anywhere'}</p>
+      <p id="region-help" className="text-xs text-muted">Worldwide until you pick a region.</p>
     </div>
   );
 }
@@ -302,11 +302,11 @@ function ResultOption({ row, index, start }: { row: Flat; index: number; start: 
   return (
     <div ref={frame} role="presentation">
       {usePart(matchList, 'option', { value: row.id, label: `${row.title} ${displayCompany(row.company)}`, index, start }, {
-        className: 'border border-border bg-surface p-3',
+        className: 'border border-hairline bg-raised p-3',
         children: (
           <>
             <p className="text-base font-semibold">{row.title}</p>
-            <p className="text-sm text-text-muted">{displayCompany(row.company)}{row.location ? ` · ${row.location}` : ''} · {row.group}</p>
+            <p className="text-sm text-muted">{displayCompany(row.company)}{row.location ? ` · ${row.location}` : ''} · {row.group}</p>
           </>
         ),
       }, 'div')}
@@ -356,13 +356,13 @@ export function SdkResults({ result, ms }: { result: MatchResult; ms: number }) 
   return (
     <section aria-labelledby="results-title" data-testid="results">
       <h2 id="results-title" className="text-xl font-semibold">Your matches</h2>
-      {result.likesMiss && <p className="mt-2 text-sm text-text-muted" data-testid="likes-miss">None of those words matched.</p>}
-      <p className="mt-1 text-sm text-text-muted">
+      {result.likesMiss && <p className="mt-2 text-sm text-muted" data-testid="likes-miss">None of those words matched.</p>}
+      <p className="mt-1 text-sm text-muted">
         Matched in {ms} ms.
       </p>
       {stale && stale.kind === 'PoolStale' && (
-        <p className="mt-4 text-sm text-text-muted" data-testid="stale-banner">
-          Statuses were last checked {stale.checkedAt} ({stale.ageDays} days ago). Some roles may have closed since; check the posting.
+        <p className="mt-4 text-sm tabular-nums text-stale" data-testid="stale-banner">
+          Statuses were last checked {stale.checkedAt.slice(0, 10)} ({stale.ageDays} days ago). Confirm each posting is still open before you submit.
         </p>
       )}
       <div className="mt-6">
