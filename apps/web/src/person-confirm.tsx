@@ -106,7 +106,7 @@ function PackPanel({ pack, outline, phase }: { pack: ApplyPack; outline: CvOutli
 }
 
 type PanelProps = { outline: CvOutline | null; pack: ApplyPack | null; step: Step };
-const PHASE: Partial<Record<Step, Phase>> = { confirming: 'waiting', confirmed: 'confirmed' };
+const PHASE: Partial<Record<Step, Phase>> = { confirming: 'waiting', destinationOpen: 'confirmed' };
 const PANELS = {
   outline: ({ outline }: PanelProps) => outline && <OutlinePanel outline={outline} />,
   pack: ({ pack, outline, step }: PanelProps) => pack && <PackPanel pack={pack} outline={outline} phase={PHASE[step] ?? 'ready'} />,

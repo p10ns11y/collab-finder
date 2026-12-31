@@ -38,7 +38,7 @@ class SoftBoundary extends Component<{ onError?: () => void; children: ReactNode
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-const SEARCHED: ReadonlySet<string> = new Set(['matched', 'tailored', 'pack', 'confirming', 'confirmed']);
+const SEARCHED: ReadonlySet<string> = new Set(['matched', 'tailored', 'pack', 'confirming', 'destinationOpen']);
 const REMOTES: ReadonlyArray<[RemotePref, string]> = [['any', 'Any'], ['remote', 'Remote only'], ['hybrid', 'Hybrid or remote'], ['onsite', 'On-site is fine']];
 const OUT_OF_SCOPE_REASON: Readonly<Record<string, string>> = {
   'junior': 'The pool has mid-level and senior roles only, no junior, intern or graduate roles yet.',

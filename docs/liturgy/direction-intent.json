@@ -1,0 +1,393 @@
+{
+  "schema_version": "liturgy-intent.v1",
+  "id": "directionMachine",
+  "initial": "ask",
+  "states": [
+    "alternatives",
+    "approved",
+    "ask",
+    "awaitingApproval",
+    "captured",
+    "declined",
+    "destinationOpen.collaboration",
+    "destinationOpen.listing",
+    "destinationOpen.person",
+    "destinationOpen.project",
+    "destinationOpen.skill",
+    "destinationOpen.study",
+    "dropped",
+    "flagged",
+    "moved",
+    "needsCheck",
+    "nextStage",
+    "packDraft",
+    "packPreview",
+    "pointing",
+    "researching",
+    "results",
+    "screening",
+    "waiting",
+    "watching"
+  ],
+  "events": [
+    "BACK",
+    "CONFIRMATION_SEEN",
+    "DECLINE_SEEN",
+    "DESCRIBE",
+    "DRAFTED",
+    "EDIT",
+    "FEEDBACK_RECORDED",
+    "HE_APPROVES",
+    "HE_CHANGES",
+    "HE_CONFIRMS",
+    "HE_DROPS",
+    "HE_EDITS",
+    "HE_KEEPS",
+    "HE_MOVED",
+    "HE_REVIEWS",
+    "HE_SKIPS",
+    "NEXT_STAGE_SEEN",
+    "NO_CONFIRMATION",
+    "NO_REPLY",
+    "PICK",
+    "POINTED",
+    "PREPARE",
+    "RESEARCHED",
+    "SCREEN_FLAG",
+    "SCREEN_HIDE",
+    "SCREEN_PASS",
+    "SHOW_TYPE"
+  ],
+  "reachable": [
+    "alternatives",
+    "approved",
+    "ask",
+    "awaitingApproval",
+    "captured",
+    "declined",
+    "destinationOpen.collaboration",
+    "destinationOpen.listing",
+    "destinationOpen.person",
+    "destinationOpen.project",
+    "destinationOpen.skill",
+    "destinationOpen.study",
+    "dropped",
+    "flagged",
+    "moved",
+    "needsCheck",
+    "nextStage",
+    "packDraft",
+    "packPreview",
+    "pointing",
+    "researching",
+    "results",
+    "screening",
+    "waiting",
+    "watching"
+  ],
+  "terminal": [
+    "captured",
+    "nextStage"
+  ],
+  "transitions": [
+    {
+      "from": "alternatives",
+      "event": "EDIT",
+      "to": "ask"
+    },
+    {
+      "from": "alternatives",
+      "event": "PICK",
+      "to": "screening"
+    },
+    {
+      "from": "alternatives",
+      "event": "SHOW_TYPE",
+      "to": "alternatives"
+    },
+    {
+      "from": "alternatives",
+      "event": "SHOW_TYPE",
+      "to": "results"
+    },
+    {
+      "from": "approved",
+      "event": "HE_CHANGES",
+      "to": "packPreview"
+    },
+    {
+      "from": "approved",
+      "event": "HE_MOVED",
+      "to": "moved"
+    },
+    {
+      "from": "ask",
+      "event": "DESCRIBE",
+      "to": "pointing"
+    },
+    {
+      "from": "awaitingApproval",
+      "event": "HE_APPROVES",
+      "to": "approved"
+    },
+    {
+      "from": "awaitingApproval",
+      "event": "HE_CHANGES",
+      "to": "packPreview"
+    },
+    {
+      "from": "awaitingApproval",
+      "event": "HE_SKIPS",
+      "to": "dropped"
+    },
+    {
+      "from": "declined",
+      "event": "FEEDBACK_RECORDED",
+      "to": "captured"
+    },
+    {
+      "from": "destinationOpen.collaboration",
+      "event": "BACK",
+      "to": "results"
+    },
+    {
+      "from": "destinationOpen.collaboration",
+      "event": "PREPARE",
+      "to": "researching"
+    },
+    {
+      "from": "destinationOpen.listing",
+      "event": "BACK",
+      "to": "results"
+    },
+    {
+      "from": "destinationOpen.listing",
+      "event": "PREPARE",
+      "to": "researching"
+    },
+    {
+      "from": "destinationOpen.person",
+      "event": "BACK",
+      "to": "results"
+    },
+    {
+      "from": "destinationOpen.person",
+      "event": "PREPARE",
+      "to": "researching"
+    },
+    {
+      "from": "destinationOpen.project",
+      "event": "BACK",
+      "to": "results"
+    },
+    {
+      "from": "destinationOpen.project",
+      "event": "PREPARE",
+      "to": "researching"
+    },
+    {
+      "from": "destinationOpen.skill",
+      "event": "BACK",
+      "to": "results"
+    },
+    {
+      "from": "destinationOpen.skill",
+      "event": "PREPARE",
+      "to": "researching"
+    },
+    {
+      "from": "destinationOpen.study",
+      "event": "BACK",
+      "to": "results"
+    },
+    {
+      "from": "destinationOpen.study",
+      "event": "PREPARE",
+      "to": "researching"
+    },
+    {
+      "from": "dropped",
+      "event": "BACK",
+      "to": "results"
+    },
+    {
+      "from": "flagged",
+      "event": "HE_DROPS",
+      "to": "results"
+    },
+    {
+      "from": "flagged",
+      "event": "HE_KEEPS",
+      "to": "destinationOpen.collaboration"
+    },
+    {
+      "from": "flagged",
+      "event": "HE_KEEPS",
+      "to": "destinationOpen.listing"
+    },
+    {
+      "from": "flagged",
+      "event": "HE_KEEPS",
+      "to": "destinationOpen.person"
+    },
+    {
+      "from": "flagged",
+      "event": "HE_KEEPS",
+      "to": "destinationOpen.project"
+    },
+    {
+      "from": "flagged",
+      "event": "HE_KEEPS",
+      "to": "destinationOpen.skill"
+    },
+    {
+      "from": "flagged",
+      "event": "HE_KEEPS",
+      "to": "destinationOpen.study"
+    },
+    {
+      "from": "moved",
+      "event": "CONFIRMATION_SEEN",
+      "to": "watching"
+    },
+    {
+      "from": "moved",
+      "event": "NO_CONFIRMATION",
+      "to": "needsCheck"
+    },
+    {
+      "from": "needsCheck",
+      "event": "HE_CONFIRMS",
+      "to": "watching"
+    },
+    {
+      "from": "packDraft",
+      "event": "DRAFTED",
+      "to": "packPreview"
+    },
+    {
+      "from": "packPreview",
+      "event": "HE_EDITS",
+      "to": "packDraft"
+    },
+    {
+      "from": "packPreview",
+      "event": "HE_REVIEWS",
+      "to": "awaitingApproval"
+    },
+    {
+      "from": "pointing",
+      "event": "POINTED",
+      "to": "alternatives"
+    },
+    {
+      "from": "pointing",
+      "event": "POINTED",
+      "to": "results"
+    },
+    {
+      "from": "researching",
+      "event": "RESEARCHED",
+      "to": "packDraft"
+    },
+    {
+      "from": "results",
+      "event": "EDIT",
+      "to": "ask"
+    },
+    {
+      "from": "results",
+      "event": "PICK",
+      "to": "screening"
+    },
+    {
+      "from": "results",
+      "event": "SHOW_TYPE",
+      "to": "alternatives"
+    },
+    {
+      "from": "results",
+      "event": "SHOW_TYPE",
+      "to": "results"
+    },
+    {
+      "from": "screening",
+      "event": "SCREEN_FLAG",
+      "to": "flagged"
+    },
+    {
+      "from": "screening",
+      "event": "SCREEN_HIDE",
+      "to": "flagged"
+    },
+    {
+      "from": "screening",
+      "event": "SCREEN_PASS",
+      "to": "destinationOpen.collaboration"
+    },
+    {
+      "from": "screening",
+      "event": "SCREEN_PASS",
+      "to": "destinationOpen.listing"
+    },
+    {
+      "from": "screening",
+      "event": "SCREEN_PASS",
+      "to": "destinationOpen.person"
+    },
+    {
+      "from": "screening",
+      "event": "SCREEN_PASS",
+      "to": "destinationOpen.project"
+    },
+    {
+      "from": "screening",
+      "event": "SCREEN_PASS",
+      "to": "destinationOpen.skill"
+    },
+    {
+      "from": "screening",
+      "event": "SCREEN_PASS",
+      "to": "destinationOpen.study"
+    },
+    {
+      "from": "waiting",
+      "event": "DECLINE_SEEN",
+      "to": "declined"
+    },
+    {
+      "from": "waiting",
+      "event": "NEXT_STAGE_SEEN",
+      "to": "nextStage"
+    },
+    {
+      "from": "watching",
+      "event": "DECLINE_SEEN",
+      "to": "declined"
+    },
+    {
+      "from": "watching",
+      "event": "NEXT_STAGE_SEEN",
+      "to": "nextStage"
+    },
+    {
+      "from": "watching",
+      "event": "NO_REPLY",
+      "to": "waiting"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-DIRECTION-001",
+      "statement": "The direction graph has no hidden state. SCREEN_HIDE and SCREEN_FLAG both enter flagged."
+    },
+    {
+      "id": "INV-DIRECTION-002",
+      "statement": "Only HE_APPROVES enters approved, and only HE_MOVED enters moved."
+    },
+    {
+      "id": "INV-DIRECTION-003",
+      "statement": "Each of the six destination kinds opens its own destinationOpen substate."
+    }
+  ]
+}

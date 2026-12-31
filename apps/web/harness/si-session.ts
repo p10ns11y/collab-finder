@@ -45,7 +45,7 @@ const flowEventsOf = (step: string): string[] => {
     matched: ['EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM'],
     tailored: ['EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM'],
     pack: ['EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM'],
-    confirmed: ['EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM'],
+    destinationOpen: ['EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM'],
     confirming: ['REQUEST_CONFIRM', 'CONFIRM', 'CANCEL', 'CONFIRM_FAILED'],
   } as const;
   return [...(states[step as keyof typeof states] ?? [])];

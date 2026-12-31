@@ -13,8 +13,8 @@ export const EXPECTED: Readonly<Record<Step, Partial<Record<EventType, Step>>>> 
   matched: { ...afterResults },
   tailored: { ...afterResults },
   pack: { ...afterResults },
-  confirmed: { ...afterResults },
-  confirming: { REQUEST_CONFIRM: 'confirming', CONFIRM: 'confirmed', CANCEL: 'matched', CONFIRM_FAILED: 'matched' },
+  destinationOpen: { ...afterResults },
+  confirming: { REQUEST_CONFIRM: 'confirming', CONFIRM: 'destinationOpen', CANCEL: 'matched', CONFIRM_FAILED: 'matched' },
 };
 
 export const STEPS = Object.keys(EXPECTED) as Step[];

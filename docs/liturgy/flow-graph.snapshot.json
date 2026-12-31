@@ -3,8 +3,8 @@
   "id": "flowMachine",
   "initial": "loading",
   "states": [
-    "confirmed",
     "confirming",
+    "destinationOpen",
     "failed",
     "find",
     "loading",
@@ -27,8 +27,8 @@
     "TAILOR"
   ],
   "reachable": [
-    "confirmed",
     "confirming",
+    "destinationOpen",
     "failed",
     "find",
     "loading",
@@ -39,36 +39,6 @@
   "terminal": [],
   "transitions": [
     {
-      "from": "confirmed",
-      "event": "EDIT",
-      "to": "find"
-    },
-    {
-      "from": "confirmed",
-      "event": "MATCH_FAILED",
-      "to": "find"
-    },
-    {
-      "from": "confirmed",
-      "event": "MATCHED",
-      "to": "matched"
-    },
-    {
-      "from": "confirmed",
-      "event": "PACK",
-      "to": "pack"
-    },
-    {
-      "from": "confirmed",
-      "event": "REQUEST_CONFIRM",
-      "to": "confirming"
-    },
-    {
-      "from": "confirmed",
-      "event": "TAILOR",
-      "to": "tailored"
-    },
-    {
       "from": "confirming",
       "event": "CANCEL",
       "to": "matched"
@@ -76,7 +46,7 @@
     {
       "from": "confirming",
       "event": "CONFIRM",
-      "to": "confirmed"
+      "to": "destinationOpen"
     },
     {
       "from": "confirming",
@@ -87,6 +57,36 @@
       "from": "confirming",
       "event": "REQUEST_CONFIRM",
       "to": "confirming"
+    },
+    {
+      "from": "destinationOpen",
+      "event": "EDIT",
+      "to": "find"
+    },
+    {
+      "from": "destinationOpen",
+      "event": "MATCH_FAILED",
+      "to": "find"
+    },
+    {
+      "from": "destinationOpen",
+      "event": "MATCHED",
+      "to": "matched"
+    },
+    {
+      "from": "destinationOpen",
+      "event": "PACK",
+      "to": "pack"
+    },
+    {
+      "from": "destinationOpen",
+      "event": "REQUEST_CONFIRM",
+      "to": "confirming"
+    },
+    {
+      "from": "destinationOpen",
+      "event": "TAILOR",
+      "to": "tailored"
     },
     {
       "from": "failed",
