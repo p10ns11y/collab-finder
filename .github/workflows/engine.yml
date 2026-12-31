@@ -29,11 +29,18 @@ jobs:
         with:
           workspaces: engine
 
+      - uses: taiki-e/install-action@3e258e9f8bebcb4a8b78db183a4c155b8469827b # v2.91.15
+        with:
+          tool: cargo-machete
+
       - name: Format
-        run: cargo fmt --all --check
+        run: cargo fmt --check
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Test
-        run: cargo test --workspace
+        run: cargo test
+
+      - name: Unused dependencies
+        run: cargo machete
