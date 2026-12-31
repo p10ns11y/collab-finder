@@ -6,7 +6,7 @@ This site is served at https://kanithanj-ai.vercel.app.
 
 career-ops is an open project. It helps a person prepare, apply and follow up. Thank you to the career-ops maintainers for that open work.
 
-The `/compare` route is in this repository. The live site does not show this page yet.
+The same page is on the public site at `/compare`.
 
 ## How to read a status
 
