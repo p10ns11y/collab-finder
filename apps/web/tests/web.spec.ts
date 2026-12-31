@@ -565,7 +565,7 @@ test('sources, removal route and privacy page: linked from the footer, no script
   await page.goto('/?all');
   const footer = page.locator('footer');
   await expect(footer).toContainText('Greenhouse, Ashby, Lever and Workable');
-  await expect(footer.getByRole('link', { name: 'Ask to remove a listing' })).toHaveAttribute('href', 'https://github.com/p10ns11y/collab-finder/issues/new?template=remove-listing.yml');
+  await expect(footer.getByRole('link', { name: 'Ask to remove a listing' })).toHaveAttribute('href', 'https://github.com/p10ns11y/kanithanj.ai/issues/new?template=remove-listing.yml');
   await footer.getByRole('link', { name: 'Privacy and terms' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy and terms' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
