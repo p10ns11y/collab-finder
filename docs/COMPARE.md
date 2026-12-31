@@ -2,9 +2,13 @@
 
 kanithanj.ai is the public site for collab-finder. This page compares it with [career-ops](https://github.com/career-ops-hq/career-ops) and with [Visualizer](https://github.com/p10ns11y/visualizer). <!-- pre-push-allow -->
 
+This site is served at https://kanithanj-ai.vercel.app.
+
 career-ops is an open project. It helps a person prepare, apply and follow up. Thank you to the career-ops maintainers for that open work.
 
-The same page is on the public site at `/compare`.
+The page is live at https://kanithanj-ai.vercel.app/compare.
+
+The plan is to move shared logic into this public repo and keep private data separate.
 
 ## How to read a status
 
@@ -12,7 +16,7 @@ The same page is on the public site at `/compare`.
 
 **Built in part.** Part of the work is in this repository. The public site does not finish it.
 
-**Planned.** This repository does not have it yet.
+**Planned.** This repository does not have it yet. These statuses describe the code on main.
 
 ## What collab-finder could borrow from career-ops
 
@@ -28,7 +32,7 @@ This project has no practice set, no story bank and no debrief.
 
 Status: Planned
 
-career-ops blocks a number that is not in the CV. This project does not block a number that is missing from the CV.
+career-ops blocks a number that is not in the CV. This project does not block a number that is missing from the CV. The public page creates only a CV outline. A number check belongs before any CV draft or cover letter is copied or downloaded.
 
 ### Tracking after you apply
 
@@ -50,7 +54,7 @@ Status: Built
 
 The public matcher uses fixed weights. The weights cover the title, covered skills, role tags, the goal, companies you like, a skill-list penalty and a different-specialty penalty.
 
-Each role goes into one group: fits now, a step toward your goal, or a stretch. The code names are fitsNow, stepTowardGoal and stretch. There is no pivot group, and this project does not use a locked set of eight factors.
+Each role goes into one group: fits now, a step toward your goal, or a stretch. The code names are fitsNow, stepTowardGoal and stretch. There is no pivot group, and this project does not use a locked set of eight factors. The guided start can mark one result as a pivot into a different field.
 
 ### A trace for each factor
 
@@ -58,13 +62,13 @@ Status: Planned
 
 A trace should show what each factor added or removed. This project does not write that trace yet.
 
-The matcher writes short reasons, such as a title match or a region. Those reasons are not a trace of each weight.
+The matcher writes short reasons, such as a title match or a region. Those reasons are not a trace of each weight. The trace will list every added and removed point, including adjustments outside the seven fixed weights, and show the rounding to steps of five.
 
 ### Red flags that veto a role
 
 Status: Built in part
 
-Veto rules exist in this repository. A veto rule returns skip for that posting. The public matcher does not call those rules yet.
+Veto rules exist in the Rust desktop code. A veto hides a posting. The public matcher, written in TypeScript, does not use these rules. The public job data also lacks some fields they need, such as sponsorship and scam signals from the full posting.
 
 ### Fixed rules on the public match
 
@@ -112,15 +116,15 @@ This repository can check a signed approval and can keep a ledger of application
 
 ### Visualizer surfaces
 
-Status: Built in part
+Status: Planned
 
-Visualizer has A2UI and AG-UI surfaces. A person confirms each action. career-ops also has a terminal dashboard.
-
-The private engine has an AG-UI adapter. A2UI is not in the engine yet. This public repository does not include those surfaces yet.
+Planned for this site. Visualizer has A2UI and AG-UI surfaces, where a person confirms each action. This public repository does not include them yet.
 
 ## How the work gets done: deterministic code, then any harness
 
 ### Deterministic code, no harness, no model
+
+These steps describe the private engine. The public site shows a checklist and a link to the posting.
 
 This part uses fixed rules. It does not use a harness, and it does not call an SI model.
 
@@ -187,3 +191,5 @@ The public collab-finder app uses the same rule: approval before any submit.
 career-ops is broader: it covers preparation, follow-ups and fact checks.
 
 The approach differs in three ways: fixed weights you can read, a public match that never calls an SI model, and agent tools that cannot submit.
+
+Next: show why each role matched, hide roles the visitor cannot take, and help prepare a truthful application.
