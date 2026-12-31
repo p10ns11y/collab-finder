@@ -40,7 +40,7 @@ const profileArb: fc.Arbitrary<MatchProfile> = fc.record({
 
 const RUNS = { numRuns: 400, seed: 20261119 };
 const allRows = (r: ReturnType<typeof match>) => (r.isOk() ? [...r.value.groups.fitsNow, ...r.value.groups.stepTowardGoal, ...r.value.groups.stretch] : []);
-const OUTPUT_KEYS = new Set(['id', 'title', 'company', 'url', 'location', 'region', 'remote', 'seniority', 'status', 'lastChecked', 'ageDays', 'stale', 'tier', 'relevance', 'score', 'reasons', 'alsoIds']);
+const OUTPUT_KEYS = new Set(['id', 'title', 'summary', 'company', 'url', 'location', 'region', 'remote', 'seniority', 'status', 'lastChecked', 'ageDays', 'stale', 'tier', 'relevance', 'score', 'reasons', 'alsoIds', 'trace']);
 
 
 const ok = (p: MatchProfile, pool: PublicPool, extra: Record<string, unknown> = {}) => match(p, pool, { now: NOW, ...extra });

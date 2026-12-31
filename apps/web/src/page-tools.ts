@@ -148,7 +148,8 @@ export type RoleSummary = {
   error: string | null;
   note?: string;
   readAs: string | null;
-  groups: Record<string, Array<{ id: string; title: string; company: string; reasons: ReadonlyArray<string> }>> | null;
+  groups: Record<string, Array<{ id: string; title: string; company: string; reasons: ReadonlyArray<string>; score: number; trace: MatchRow['trace'] }>> | null;
+  hidden: MatchResult['hidden'] | null;
 };
 
 const readAs = (u: MatchResult['understood']) =>
@@ -162,8 +163,9 @@ export function summarizeRoles(answer: { stateVersion: number; result: MatchResu
     ...(answer.note ? { note: answer.note } : {}),
     readAs: answer.result ? readAs(answer.result.understood) : null,
     groups: answer.result
-      ? Object.fromEntries(Object.entries(answer.result.groups).map(([k, rows]) => [k, rows.slice(0, 10).map(r => ({ id: r.id, title: r.title, company: r.company, reasons: r.reasons }))]))
+      ? Object.fromEntries(Object.entries(answer.result.groups).map(([k, rows]) => [k, rows.slice(0, 10).map(r => ({ id: r.id, title: r.title, company: r.company, reasons: r.reasons, score: r.score, trace: r.trace }))]))
       : null,
+    hidden: answer.result ? answer.result.hidden : null,
   };
 }
 

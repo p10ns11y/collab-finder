@@ -22,7 +22,8 @@ const row = (over: Partial<MatchRow> = {}): MatchRow => ({
   url: 'https://jobs.example.com/ashby/1', location: 'Stockholm', region: 'SE',
   remote: 'remote', seniority: 'senior', status: 'open', lastChecked: '2026-11-20T06:00:00Z',
   ageDays: 5, stale: false, tier: 0, relevance: 10, score: 80,
-  reasons: ['Title matches what you do: backend', 'Tagged with: Go'], alsoIds: [], ...over,
+  reasons: ['Title matches what you do: backend', 'Tagged with: Go'], alsoIds: [],
+  trace: { steps: [{ factor: 'title', points: 80, detail: 'Title matches: backend' }], raw: 80, rounding: 0, shown: 80 }, ...over,
 });
 
 test('parseFindRoles requires a whole-number stateVersion and keeps only known filters', () => {
@@ -110,6 +111,7 @@ test('summarizeRoles lists the first ten rows in each group and keeps the state 
       totals: { fitsNow: 12, stepTowardGoal: 0, stretch: 0 },
       warnings: [], understood: { roles: ['backend'], skills: ['go'], goal: [], seniority: 'senior', places: [], entry: false, nordic: false, learned: [] },
       likesMiss: false,
+      hidden: [],
     },
   });
   assert.equal(out.stateVersion, 2);

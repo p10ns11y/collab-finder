@@ -1,5 +1,4 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Reveal } from './reveal.tsx';
 import {
   poolStats, findPii, match, mostlyNonLatin, readPool, recover, companyCount, redactPii, MIN_CHARS, MAX_CHARS, OUT_OF_SCOPE_MSG,
   type MatchProfile, type MatchResult, type PublicPool, type RemotePref, type VisitorError,
@@ -16,6 +15,7 @@ const REMOVAL_URL = 'https://github.com/p10ns11y/collab-finder/issues/new?templa
 
 const SdkRegion = lazy(() => import('./sdk-path.tsx').then(m => ({ default: m.SdkRegion })));
 const SourceGaps = lazy(() => import('./source-gaps.tsx'));
+const ResultsScreen = lazy(() => import('./results-screen.tsx'));
 
 const retrying = <T,>(first: () => Promise<T>, again: () => Promise<unknown>) => {
   let tries = 0;
@@ -214,8 +214,8 @@ export function App() {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16" data-step={step}>
-      <header className="mb-6 lg:mb-12">
+    <div className={showAll ? 'mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16' : 'mx-auto w-full max-w-2xl px-4 py-8 sm:px-6'} data-step={step}>
+      <header className={showAll ? 'mb-6 lg:mb-12' : 'mb-8'} data-column="header">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-sm font-semibold tracking-tight text-text-muted">kanithanj.ai</h1>
           <a className="text-xs text-text-muted underline" href="/compare">Compare with career-ops</a>
@@ -234,7 +234,7 @@ export function App() {
         </Alert>
       )}
 
-      {!showAll && pool && <Reveal pool={pool} />}
+      {!showAll && pool && <Suspense fallback={<p role="status" className="text-text-muted">Loading…</p>}><ResultsScreen pool={pool} /></Suspense>}
 
       {showAll && <div className="grid items-start gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
       <div>
@@ -328,7 +328,7 @@ export function App() {
         </SoftBoundary>
       )}
 
-      <footer className="mt-12 border-t border-border pt-4 text-xs text-text-muted">
+      <footer className="mt-12 border-t border-hairline pt-4 text-xs text-text-muted" data-column="footer">
         <p>Public job facts and links only. Postings belong to the employers; always check the posting before applying.</p>
         <p className="mt-2">Sources: employers' public job boards on Greenhouse, Ashby, Lever and Workable, Platsbanken (JobTech, CC0) and Teamtailor career pages. No posting text is copied.</p>
         <p className="mt-2">

@@ -43,4 +43,6 @@ export type AppError = VisitorError | AgentError | PoolError | IntelError | Pack
 export type Warning =
   | { kind: 'PoolStale'; checkedAt: string; ageDays: number }
   | { kind: 'StaleOpenStatus'; ids: ReadonlyArray<string> }
-  | { kind: 'VirtualizedPartial'; shown: number; total: number };
+  | { kind: 'VirtualizedPartial'; shown: number; total: number }
+  | { kind: 'SponsorshipUnknown'; ids: ReadonlyArray<string> }
+  | { kind: 'LocationUnknown'; ids: ReadonlyArray<string> };
