@@ -11,8 +11,6 @@ import type { AboutMe } from './tracking-store.ts';
 import { DirectionPack } from './direction-pack.tsx';
 import { Badge, Button, Input } from './ui/index.ts';
 
-const pointsText = (n: number): string => (n > 0 ? `+${n}` : String(n));
-
 function ContextualPromptRow({
   prompt,
   onSave,
@@ -175,11 +173,10 @@ export function MoveRowCard({
         data-open={open}
         inert={!open}
         data-testid={open ? 'role-detail' : undefined}
-        data-rounding={open && move.trace ? move.trace.rounding : undefined}
       >
         {open && (
           <div className="border-t border-hairline px-4 pb-5 pt-4 sm:px-5">
-            <h3 ref={detailHeading} tabIndex={-1} className="sr-only outline-none">
+            <h3 ref={detailHeading} tabIndex={-1} className="mb-3 text-sm font-semibold text-text outline-none">
               Fit, gaps and next step
             </h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
@@ -191,7 +188,7 @@ export function MoveRowCard({
                   </ul>
                 ) : (
                   <p className="mt-1.5 text-sm text-muted" data-testid="fit-empty">
-                    No overlap data for this move.
+                    No clear overlap with your words yet.
                   </p>
                 )}
               </div>
@@ -226,32 +223,6 @@ export function MoveRowCard({
                 </p>
               )}
             </div>
-
-            {move.trace && (
-              <details className="mt-4 rounded-md border border-hairline bg-surface px-3.5 py-2" data-testid="trace-details">
-                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-text">
-                  Scoring details
-                </summary>
-                <ul className="mt-2 grid gap-1 pb-2" data-testid="score-trace">
-                  {move.trace.steps.map(s => (
-                    <li key={s.factor} className="flex justify-between gap-3 text-sm">
-                      <span>{s.detail}</span>
-                      <span className="tabular-nums text-right">{pointsText(s.points)}</span>
-                    </li>
-                  ))}
-                  {move.trace.rounding !== 0 && (
-                    <li className="flex justify-between gap-3 text-sm" data-testid="trace-rounding">
-                      <span>Rounding to steps of five</span>
-                      <span className="tabular-nums text-right">{pointsText(move.trace.rounding)}</span>
-                    </li>
-                  )}
-                  <li className="mt-1 flex justify-between gap-3 border-t border-hairline pt-2 text-sm font-semibold" data-testid="trace-shown">
-                    <span>Shown score</span>
-                    <span className="tabular-nums text-right">{move.trace.shown}</span>
-                  </li>
-                </ul>
-              </details>
-            )}
 
             {packOpen && (
               <DirectionPack

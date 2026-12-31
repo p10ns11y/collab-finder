@@ -13,6 +13,7 @@ import {
 import { KIND_APPROVAL, KIND_HANDOFF, KIND_LABEL } from './direction-catalog.ts';
 import { DESTINATION_KINDS, type DestinationKind, type Move } from './direction-machine.ts';
 import { createConnectorRegistry, runtimeConnectors, type Connector, type ConnectorFailure } from './connectors.ts';
+import { formatDateShort } from './format-date.ts';
 import { buildApplyPack, buildCvOutline, typedPhrases } from './page-tools.ts';
 import type { AboutMe, TrackedMove } from './tracking-store.ts';
 
@@ -75,12 +76,7 @@ export type DirectionBuildResult = {
   error: string | null;
 };
 
-export function formatDateShort(iso: string | null): string {
-  if (!iso) return 'Unknown';
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return 'Unknown';
-  return new Date(t).toISOString().slice(0, 10);
-}
+export { formatDateShort };
 
 export function postedLabel(postedAt: string | null): string {
   return postedAt ? `Posted: ${formatDateShort(postedAt)}` : 'Posted: Unknown';
@@ -188,19 +184,22 @@ export function formatPoolStaleWarning(
   const age = ageDaysBetween(checked, now);
   if (age === null || age <= STALE_DAYS) return null;
   const byId = new Map(pool.rows.map(row => [row.id, row.posted_at]));
-  const poolPosted = [...new Set(shownMoves.flatMap(move => {
-    const p = byId.get(move.id);
-    return p ? [formatDateShort(p)] : [];
-  }))].filter(d => d !== 'Unknown').sort();
-  const posted = poolPosted.length > 0
-    ? poolPosted
-    : [...new Set(shownMoves.flatMap(move => (move.postedAt ? [formatDateShort(move.postedAt)] : [])))].filter(d => d !== 'Unknown').sort();
+  const sortedHumanDates = (raw: ReadonlyArray<string | null | undefined>): string[] => {
+    const iso = [...new Set(raw.flatMap(value => {
+      if (!value) return [];
+      const t = Date.parse(value);
+      return Number.isFinite(t) ? [new Date(t).toISOString().slice(0, 10)] : [];
+    }))].sort();
+    return iso.map(d => formatDateShort(d));
+  };
+  const poolPosted = sortedHumanDates(shownMoves.map(move => byId.get(move.id)));
+  const posted = poolPosted.length > 0 ? poolPosted : sortedHumanDates(shownMoves.map(move => move.postedAt));
   const postedSentence = posted.length === 0
     ? ''
     : posted.length === 1
       ? ` Posting dated ${posted[0]}.`
       : ` Postings dated ${posted[0]} to ${posted[posted.length - 1]}.`;
-  return `Stale data: last checked ${formatDateShort(checked)} (${age} days ago).${postedSentence} Confirm each is still open before you submit.`;
+  return `Stale data: last checked ${formatDateShort(checked)} (${age} days ago).${postedSentence} Check each one is still open before you act.`;
 }
 
 const plainReasonForListing = (row: MatchRow): string => {

@@ -1,0 +1,76 @@
+[
+  {
+    "phrase": "Compare with career-ops",
+    "where": [
+      "apps/web/src/App.tsx",
+      "apps/web/src/compare.tsx",
+      "apps/web/src/compare-copy.ts",
+      "rendered:/",
+      "rendered:/?all",
+      "rendered:/compare"
+    ],
+    "reason": "Comparison navigation links and /compare heading are locked by compare.test.ts and compare.spec.ts; removal is deferred to a later slice."
+  },
+  {
+    "phrase": "collab-finder",
+    "where": [
+      "apps/web/src/compare-copy.ts",
+      "rendered:/compare"
+    ],
+    "reason": "Builder-facing /compare page mirrors docs/COMPARE.md and is locked by compare.test.ts; not shown on seeker screens."
+  },
+  {
+    "phrase": "Shown score",
+    "where": [
+      "apps/web/src/compare-copy.ts",
+      "rendered:/compare"
+    ],
+    "reason": "Explains the scoring formula on the builder-facing /compare page (mirrored with docs/COMPARE.md); removed from seeker cards in slice 0."
+  },
+  {
+    "phrase": "MCP",
+    "where": [
+      "apps/web/src/compare-copy.ts",
+      "rendered:/compare"
+    ],
+    "reason": "Documents read-only tool protocols on the builder-facing /compare page (mirrored with docs/COMPARE.md); not shown on seeker screens."
+  },
+  {
+    "phrase": "Matched in",
+    "where": [
+      "apps/web/src/stage.tsx",
+      "apps/web/src/sdk-path.tsx",
+      "rendered:/?all"
+    ],
+    "reason": "Legacy full-options /?all results timing line; outside the five slice 0 copy fixes and deferred to a later slice."
+  },
+  {
+    "phrase": "Pack approved (v0)",
+    "where": [
+      "rendered:/"
+    ],
+    "reason": "Versioned approval heading in direction-pack.tsx renders v0 before edits; outside the five slice 0 copy fixes and deferred to a later slice."
+  },
+  {
+    "phrase": "v0",
+    "where": [
+      "rendered:/"
+    ],
+    "reason": "Substring of the versioned approval heading in direction-pack.tsx (Pack approved (v0)); deferred to a later slice."
+  },
+  {
+    "phrase": "needsCheck",
+    "where": [
+      "rendered:/"
+    ],
+    "reason": "Raw TrackOutcome key rendered in direction-tracking.tsx when a move has no confirmation yet; outside the five slice 0 copy fixes and deferred to a later slice."
+  },
+  {
+    "phrase": "connector",
+    "where": [
+      "apps/web/src/direction-data.ts",
+      "apps/web/src/connectors.ts"
+    ],
+    "reason": "Fallback gap and unavailable messages for optional runtime connectors; outside the five slice 0 copy fixes and deferred to a later slice."
+  }
+]

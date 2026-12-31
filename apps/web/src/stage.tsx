@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { OUT_OF_SCOPE_MSG, type MatchResult } from '../../../packages/core/src/index.ts';
 import type { View, Step } from './flow.ts';
 import { Groups } from './cards.tsx';
+import { formatDateShort } from './format-date.ts';
 import { Alert } from './components/ui/alert.tsx';
 import { Button } from './components/ui/button.tsx';
 
@@ -64,7 +65,7 @@ function Results({ result, ms }: { result: MatchResult; ms: number }) {
       </p>
       {stale && stale.kind === 'PoolStale' && (
         <Alert tone="stale" className="mt-4 tabular-nums" data-testid="stale-banner" role="status">
-          Statuses were last checked {stale.checkedAt.slice(0, 10)} ({stale.ageDays} days ago). Confirm each posting is still open before you submit.
+          Statuses were last checked {formatDateShort(stale.checkedAt)} ({stale.ageDays} days ago). Confirm each posting is still open before you submit.
         </Alert>
       )}
       <div className="mt-10"><Groups result={result} keys={['fitsNow', 'stepTowardGoal', 'stretch']} /></div>

@@ -9,6 +9,7 @@
     "build:deploy": "node scripts/deploy-build.ts",
     "preview": "vite preview --port 4173 --strictPort",
     "test:e2e": "playwright test",
+    "check:copy": "node --test check/copy.test.ts",
     "liturgy": "bash ../../scripts/liturgy-guard.sh",
     "harness": "node --experimental-strip-types --disable-warning=ExperimentalWarning harness/si-mcp.ts"
   },

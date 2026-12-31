@@ -8,6 +8,7 @@ import { popoverPreset } from '@ui-sdk/core/popover';
 import { usePart, usePrimitive, type PrimitiveHandle } from '@ui-sdk/react/primitive';
 import type { GroupKey, MatchResult, MatchRow } from '../../../packages/core/src/index.ts';
 
+import { formatDateShort } from './format-date.ts';
 import { REGIONS, type Place } from './regions.ts';
 const GROUP_TITLE: Record<GroupKey, string> = {
   fitsNow: 'Fits now', stepTowardGoal: 'Step toward your goal', stretch: 'Stretch',
@@ -362,7 +363,7 @@ export function SdkResults({ result, ms }: { result: MatchResult; ms: number }) 
       </p>
       {stale && stale.kind === 'PoolStale' && (
         <p className="mt-4 text-sm tabular-nums text-stale" data-testid="stale-banner">
-          Statuses were last checked {stale.checkedAt.slice(0, 10)} ({stale.ageDays} days ago). Confirm each posting is still open before you submit.
+          Statuses were last checked {formatDateShort(stale.checkedAt)} ({stale.ageDays} days ago). Confirm each posting is still open before you submit.
         </p>
       )}
       <div className="mt-6">

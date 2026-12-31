@@ -8,6 +8,7 @@ import { Button } from './components/ui/button.tsx';
 import { Input, Label, Select, Textarea } from './components/ui/field.tsx';
 import type { AgentSearch, ConfirmOutcome, WebMcpHost } from './webmcp.ts';
 import type { FlowEvent, Snap, View } from './flow.ts';
+import { formatDateShort } from './format-date.ts';
 import { REGIONS, type Place } from './regions.ts';
 import { uiSdkFlag } from './ui-sdk-flag.ts';
 
@@ -228,7 +229,7 @@ export function App() {
         </div>
         <p className="mt-2 text-xs tabular-nums text-muted" data-testid="freshness">
           {pool
-            ? `${pool.rows.length.toLocaleString('en')} engineering roles at ${companyCount(pool).toLocaleString('en')} tech companies, checked ${pool.checkedRange.to.slice(0, 10)}.`
+            ? `${pool.rows.length.toLocaleString('en')} engineering roles at ${companyCount(pool).toLocaleString('en')} tech companies, checked ${formatDateShort(pool.checkedRange.to)}.`
             : OUT_OF_SCOPE_MSG}
         </p>
       </header>

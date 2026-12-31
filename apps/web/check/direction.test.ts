@@ -497,19 +497,20 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
     now: new Date('2026-12-31T00:00:00Z'),
   });
   assert.ok(staleBuilt.poolStaleWarning && staleBuilt.poolStaleWarning.includes('Stale data'));
-  assert.ok(staleBuilt.poolStaleWarning.includes('Confirm each is still open before you submit.'));
+  assert.ok(staleBuilt.poolStaleWarning.includes('Check each one is still open before you act.'));
   assert.equal(staleBuilt.poolStaleWarning.includes('before you apply'), false);
   const rangedWarning = formatPoolStaleWarning(
     { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
     [
       { id: 'x1', postedAt: '2026-08-18' },
+      { id: 'x3', postedAt: '2026-09-05' },
       { id: 'x2', postedAt: '2026-11-18' },
     ],
     new Date('2026-12-31T20:00:00Z'),
   );
   assert.equal(
     rangedWarning,
-    'Stale data: last checked 2026-11-19 (42 days ago). Postings dated 2026-08-18 to 2026-11-18. Confirm each is still open before you submit.',
+    'Stale data: last checked 19 Nov 2026 (42 days ago). Postings dated 18 Aug 2026 to 18 Nov 2026. Check each one is still open before you act.',
   );
   const singleDateWarning = formatPoolStaleWarning(
     { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
@@ -518,7 +519,7 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
   );
   assert.equal(
     singleDateWarning,
-    'Stale data: last checked 2026-11-19 (42 days ago). Posting dated 2026-11-18. Confirm each is still open before you submit.',
+    'Stale data: last checked 19 Nov 2026 (42 days ago). Posting dated 18 Nov 2026. Check each one is still open before you act.',
   );
   const noDateWarning = formatPoolStaleWarning(
     { ...stalePool, checkedRange: { from: '2026-11-19T19:42:26Z', to: '2026-11-19T19:42:26Z' } },
@@ -527,10 +528,11 @@ test('invented sample catalog stays in test fixtures only, stale pool says stale
   );
   assert.equal(
     noDateWarning,
-    'Stale data: last checked 2026-11-19 (42 days ago). Confirm each is still open before you submit.',
+    'Stale data: last checked 19 Nov 2026 (42 days ago). Check each one is still open before you act.',
   );
-  assert.equal(formatDateShort('2026-11-19T19:42:26Z'), '2026-11-19');
-  assert.equal(postedLabel('2026-11-14'), 'Posted: 2026-11-14');
+  assert.equal(formatDateShort('2026-11-19T19:42:26Z'), '19 Nov 2026');
+  assert.equal(formatDateShort('2026-11-16'), '16 Nov 2026');
+  assert.equal(postedLabel('2026-11-14'), 'Posted: 14 Nov 2026');
   assert.ok(STALE_DAYS > 0);
   for (const move of staleBuilt.activeMoves.filter(m => m.source === 'browser-derived')) {
     assert.equal(move.checkedAt, staleDate);
