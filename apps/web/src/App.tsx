@@ -123,7 +123,7 @@ export function App() {
     }
     setKeptZero(false);
     send(r.isOk() ? { type: 'MATCHED', view: { kind: 'results', result: r.value, ms } } : { type: 'MATCH_FAILED', view: toView(r.error) });
-    requestAnimationFrame(() => resultsRef.current?.focus());
+    requestAnimationFrame(() => resultsRef.current?.focus({ preventScroll: true }));
     return { r, kept: null, widen: [] };
   }, [pool, description, goal, likes, regions, remote, productOnly]);
 
@@ -214,8 +214,8 @@ export function App() {
   };
 
   return (
-    <div className={showAll ? 'mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16' : 'mx-auto w-full max-w-[40rem] px-4 py-8 sm:px-6'} data-step={step}>
-      <header className={showAll ? 'mb-6 lg:mb-12' : 'mb-8'} data-column="header">
+    <div className={showAll ? 'mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-12 lg:py-12 xl:px-16' : 'mx-auto w-full max-w-[40rem] px-4 py-4 sm:px-6 sm:py-6'} data-step={step}>
+      <header className={showAll ? 'mb-6 lg:mb-12' : 'mb-4 sm:mb-6'} data-column="header">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-sm font-semibold tracking-tight text-text-muted">kanithanj.ai</h1>
           <a className="inline-flex min-h-11 items-center text-xs text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="/compare">Compare with career-ops</a>

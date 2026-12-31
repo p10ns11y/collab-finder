@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createActor } from 'xstate';
 import { findPii, MAX_CHARS, MIN_CHARS, redactPii, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
+import { addConnector, EMPTY_REGISTRY, type ConnectorRegistry } from './connector-registry.ts';
 import { createConnectorRegistry, runtimeConnectors } from './connectors.ts';
 import { KIND_PLURAL } from './direction-catalog.ts';
 import {
@@ -11,8 +12,8 @@ import {
   type DirectionMove,
 } from './direction-data.ts';
 import {
+  createDirectionMachine,
   DESTINATION_KINDS,
-  directionMachine,
   stateKeyOf,
   type DestinationKind,
   type MoveRecord,
@@ -58,26 +59,58 @@ const freshnessLine = (pool: PublicPool, shownMoves: ReadonlyArray<DirectionMove
       : `Posted ${posted[0]} to ${posted[posted.length - 1]}.`;
   const ageDays = Math.max(0, Math.floor((Date.now() - Date.parse(pool.checkedRange.to)) / 864e5));
   const staleText = ageDays > STALE_DAYS
-    ? ` Older than ${STALE_DAYS} days (${ageDays} days ago); some roles may have closed since. Check the posting.`
+    ? ` Stale data. Older than ${STALE_DAYS} days (${ageDays} days ago); some roles may have closed since. Check the posting.`
     : '';
   return `Last checked ${checked}. ${postedText}${staleText}`;
 };
 
 const nextActionText = (stateKey: string, move: DirectionMove | null): string => {
-  if (stateKey === 'alternatives') return 'Next action: pick a skill, project or study path below to keep moving.';
-  if (stateKey === 'results') return 'Next action: open a move below to check fit, gaps and build a pack.';
+  if (stateKey === 'alternatives') return 'Next action: pick a move below to keep going.';
+  if (stateKey === 'results') return 'Next action: open a move below to check fit and gaps.';
   if (stateKey.startsWith('destinationOpen')) return 'Next action: prepare the pack inside the opened move.';
-  if (stateKey === 'packPreview') return 'Next action: copy each field you need, then review and approve the pack.';
+  if (stateKey === 'packPreview') return 'Next action: copy fields, then review and approve.';
   if (stateKey === 'awaitingApproval') return 'Next action: confirm your approval in the dialog.';
   if (stateKey === 'approved') return `Next action: ${move ? move.handoffLabel : 'Open the destination form. You press Submit.'}`;
   if (stateKey === 'moved' || stateKey === 'needsCheck') return 'Next action: check whether you received confirmation.';
   return 'Next action: record outcomes as replies arrive.';
 };
 
+const machineRegistry = (): ConnectorRegistry =>
+  runtimeConnectors().reduce(
+    (reg, c) => addConnector(reg, {
+      id: c.id,
+      kind: c.kind,
+      transport: 'webmcp',
+      capabilities: c.capabilities,
+      destinationKinds: c.destinationKinds,
+      asOf: c.asOf,
+      reads: c.reads,
+      writes: [],
+    }),
+    EMPTY_REGISTRY,
+  );
+
+const makeActor = () => createActor(createDirectionMachine(machineRegistry()));
+
 const splitCsv = (s: string): string[] => s.split(',').map(v => v.trim()).filter(Boolean);
 
+const scrollTopInstant = () => {
+  if (typeof window !== 'undefined') window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+};
+
+const machineMoveList = (
+  active: ReadonlyArray<DirectionMove>,
+  alternatives: ReadonlyArray<DirectionMove>,
+  flagged: ReadonlyArray<DirectionMove>,
+): ReadonlyArray<DirectionMove> => {
+  const base = active.length > 0 ? active : alternatives;
+  const byId = new Map<string, DirectionMove>();
+  for (const m of [...base, ...flagged]) byId.set(m.id, m);
+  return [...byId.values()];
+};
+
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
-  const actorRef = useRef(createActor(directionMachine).start());
+  const actorRef = useRef(makeActor().start());
   const [snap, setSnap] = useState(() => actorRef.current.getSnapshot());
   const [description, setDescription] = useState('');
   const [pasteText, setPasteText] = useState('');
@@ -95,7 +128,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const [dwellText, setDwellText] = useState('');
   const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const bindActor = useCallback((nextActor: ReturnType<typeof createActor<typeof directionMachine>>) => {
+  const bindActor = useCallback((nextActor: ReturnType<typeof makeActor>) => {
     actorRef.current.stop();
     actorRef.current = nextActor;
     nextActor.start();
@@ -131,14 +164,20 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
   const resetToResults = useCallback((
     moves: ReadonlyArray<DirectionMove>,
+    alternatives: ReadonlyArray<DirectionMove>,
     flaggedMoves: ReadonlyArray<DirectionMove>,
     marketUsable: boolean,
     viewKind: DestinationKind | 'all' = 'all',
   ) => {
-    const fresh = createActor(directionMachine);
+    const fresh = makeActor();
     bindActor(fresh);
     fresh.send({ type: 'DESCRIBE', text: description });
-    fresh.send({ type: 'POINTED', destinations: moves.length, marketUsable, moves: [...moves, ...flaggedMoves] });
+    fresh.send({
+      type: 'POINTED',
+      destinations: moves.length,
+      marketUsable,
+      moves: machineMoveList(moves, alternatives, flaggedMoves),
+    });
     if (viewKind !== 'all') fresh.send({ type: 'SHOW_TYPE', kind: viewKind });
     setOpenId(null);
   }, [bindActor, description]);
@@ -169,13 +208,14 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     setMore(false);
     setOpenId(null);
     const a = actorRef.current;
-    const allKnown = [...nextBuilt.activeMoves, ...nextBuilt.flaggedMoves];
+    const allKnown = machineMoveList(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves);
     if (stateKeyOf(a.getSnapshot().value) === 'ask') {
       a.send({ type: 'DESCRIBE', text: description });
       a.send({ type: 'POINTED', destinations: nextBuilt.activeMoves.length, marketUsable: nextBuilt.marketUsable, moves: allKnown });
     } else {
-      resetToResults(nextBuilt.activeMoves, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+      resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
     }
+    scrollTopInstant();
   };
 
   const handleAddPaste = () => {
@@ -193,9 +233,10 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     if (cur === 'results' || cur === 'alternatives') {
       a.send({ type: 'EDIT' });
     } else {
-      const fresh = createActor(directionMachine);
+      const fresh = makeActor();
       bindActor(fresh);
     }
+    scrollTopInstant();
   };
 
   const ensureListState = useCallback(() => {
@@ -217,7 +258,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
       a.send({ type: 'BACK' });
       return;
     }
-    if (built) resetToResults(built.activeMoves, built.flaggedMoves, built.marketUsable, shown);
+    if (built) resetToResults(built.activeMoves, built.alternatives, built.flaggedMoves, built.marketUsable, shown);
   }, [built, resetToResults, shown]);
 
   const handleSelectType = (kind: DestinationKind | 'all') => {
@@ -277,7 +318,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     saveAboutMeIfOptedIn(next);
     if (stateKey !== 'ask') {
       const nextBuilt = buildDirection({ description, pool, aboutMe: next, trackedMoves, keptIds, droppedIds, pastedMoves });
-      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
     }
   };
 
@@ -329,20 +370,39 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     setDwellText('');
   };
 
-  const activeMoves = built?.activeMoves ?? [];
-  const filteredMoves = shown === 'all' ? activeMoves : activeMoves.filter(m => m.kind === shown);
+  const moveById = useMemo(() => {
+    const map = new Map<string, DirectionMove>();
+    if (!built) return map;
+    for (const m of [...built.activeMoves, ...built.alternatives, ...built.flaggedMoves]) {
+      map.set(m.id, m);
+    }
+    return map;
+  }, [built]);
+
+  const flaggedIdSet = useMemo(() => new Set((built?.flaggedMoves ?? []).map(m => m.id)), [built]);
+
+  const machineMoves = useMemo(
+    () => snap.context.moves
+      .filter(m => !flaggedIdSet.has(m.id))
+      .map(m => moveById.get(m.id))
+      .filter((m): m is DirectionMove => m !== undefined),
+    [snap.context.moves, flaggedIdSet, moveById],
+  );
+
+  const filteredMoves = shown === 'all' ? machineMoves : machineMoves.filter(m => m.kind === shown);
+  const altFromMachine = machineMoves.filter(m => (shown === 'all' ? m.kind !== 'listing' : m.kind !== shown));
   const displayedMoves = stateKey === 'alternatives'
-    ? (built?.alternatives.filter(m => shown === 'all' || m.kind !== shown) ?? [])
+    ? (altFromMachine.length > 0 ? altFromMachine : (built?.alternatives ?? []))
     : filteredMoves;
   const fallbackMoves = displayedMoves.length > 0 ? displayedMoves : (built?.alternatives ?? []);
-  const initialCount = shown === 'all' ? 6 : 6;
+  const initialCount = 6;
   const visibleMoves = more ? fallbackMoves : fallbackMoves.slice(0, initialCount);
-  const openedMove = visibleMoves.find(m => m.id === openId) ?? activeMoves.find(m => m.id === openId) ?? null;
+  const openedMove = visibleMoves.find(m => m.id === openId) ?? machineMoves.find(m => m.id === openId) ?? (openId ? moveById.get(openId) ?? null : null);
 
   return (
     <section
       aria-labelledby={stateKey === 'ask' ? 'q-work' : 'direction-heading'}
-      className="grid w-full min-w-0 gap-6"
+      className="grid w-full min-w-0 gap-4"
       data-testid="reveal"
       data-column="main"
       data-step={stateKey}
@@ -418,8 +478,8 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           {error && <Alert tone="trap" data-testid="out-of-scope">{error}</Alert>}
         </Stack>
       ) : built ? (
-        <div className="grid min-w-0 gap-5" data-testid="results">
-          <div className="grid min-w-0 gap-2 border-b border-hairline pb-4" data-testid="direction-header">
+        <div className="grid min-w-0 gap-4" data-testid="results">
+          <div className="grid min-w-0 gap-1.5 border-b border-hairline pb-3" data-testid="direction-header">
             <p className="text-xs text-text-muted">Where your work points</p>
             <h2
               id="direction-heading"
@@ -452,7 +512,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             </p>
           </div>
 
-          <div role="group" aria-label="Move types" className="flex flex-wrap gap-2" data-testid="move-type-views">
+          <div role="group" aria-label="Move types" className="chip-rail w-full min-w-0" data-testid="move-type-views">
             {TYPE_VIEWS.map(view => {
               const active = shown === view.value;
               return (
@@ -476,15 +536,18 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
           <p className="text-sm text-text-muted" data-testid="results-freshness">{freshnessLine(pool, visibleMoves)}</p>
 
-          <p className="min-h-6 text-xs text-text-muted" aria-live="polite" data-testid="dwell-status">
+          <p className="min-h-4 text-xs text-text-muted" aria-live="polite" data-testid="dwell-status">
             {dwellText}
           </p>
 
           {stateKey === 'alternatives' && (
-            <Alert tone="info" data-testid="alternatives-panel">
-              {shown === 'all'
-                ? 'The current job source is empty or out of date. Here are concrete moves you can take now.'
-                : `No ${KIND_PLURAL[shown].toLowerCase()} are available right now. Here are useful moves of other types.`}
+            <Alert tone="info" data-testid="alternatives-panel" className="grid gap-2">
+              <p>
+                {shown === 'all'
+                  ? 'No matching roles are available from the current source. Here are concrete moves you can take now.'
+                  : `No ${KIND_PLURAL[shown].toLowerCase()} are available right now. Here are useful moves of other types.`}
+              </p>
+              <UncheckedLines lines={snap.context.unchecked} className="grid gap-1 text-sm text-current" />
             </Alert>
           )}
 
@@ -594,7 +657,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             onClose={() => setAboutOpen(false)}
             onSave={handleSaveAboutMe}
           />
-          <UncheckedLines lines={snap.context.unchecked} />
+          {stateKey !== 'alternatives' && <UncheckedLines lines={snap.context.unchecked} />}
         </div>
       ) : null}
     </section>

@@ -36,8 +36,12 @@ export const KIND_HANDOFF: Readonly<Record<DestinationKind, string>> = {
   skill: 'Add this skill to your own plan. Nothing is sent.',
 };
 
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+export type BundledMove = DistributiveOmit<Move, 'checkedAt'>;
+
 export type BundledEntry = {
-  move: Move;
+  move: BundledMove;
   tags: ReadonlyArray<string>;
   location: string | null;
   remote: 'remote' | 'hybrid' | 'onsite' | 'unknown';
@@ -56,7 +60,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Open-source distributed storage engine',
       source: 'bundled-projects',
       postedAt: '2026-11-10',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Moves you toward platform work with public systems code.',
       organisation: 'Open Storage Collective',
       url: 'https://github.com/topics/distributed-systems',
@@ -75,7 +78,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Accessible web UI primitives toolkit',
       source: 'bundled-projects',
       postedAt: '2026-11-08',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Shows strong client architecture and accessibility craft in public.',
       organisation: 'Open Web Standards Guild',
       url: 'https://github.com/topics/accessibility',
@@ -94,7 +96,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Open evaluation suite for inference latency',
       source: 'bundled-projects',
       postedAt: '2026-11-12',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Builds measurable evaluation work that model teams ask for.',
       organisation: 'Open Eval Working Group',
       url: 'https://github.com/topics/machine-learning',
@@ -113,7 +114,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Systems reliability working group (open call)',
       source: 'bundled-collaborations',
       postedAt: '2026-11-05',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Connects you with engineers designing production reliability patterns.',
       organisation: 'Reliability Notes Group',
       url: 'https://github.com/topics/site-reliability-engineering',
@@ -132,7 +132,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Nordic engineering design review circle',
       source: 'bundled-collaborations',
       postedAt: '2026-11-11',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Peer design reviews across frontend, backend and data systems.',
       organisation: 'Nordic Builders Circle',
       url: 'https://github.com/topics/software-architecture',
@@ -151,7 +150,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Study path: distributed storage and consensus',
       source: 'bundled-study',
       postedAt: '2026-10-28',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Builds the one systems skill senior platform listings ask for.',
       provider: 'MIT OpenCourseWare / Public Systems Syllabus',
       url: 'https://pdos.csail.mit.edu/6.824/',
@@ -170,7 +168,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Study path: state machines and web accessibility',
       source: 'bundled-study',
       postedAt: '2026-11-01',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Deepens architecture and accessibility craft for senior web roles.',
       provider: 'W3C WAI / Open Web Docs',
       url: 'https://www.w3.org/WAI/ARIA/apg/',
@@ -189,7 +186,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Study path: production model evaluation and serving',
       source: 'bundled-study',
       postedAt: '2026-11-04',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Covers offline evals, serving budgets and failure analysis.',
       provider: 'Open ML Systems Syllabus',
       url: 'https://fullstackdeeplearning.com/',
@@ -208,7 +204,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'PostgreSQL community maintainers (public mailing list)',
       source: 'bundled-people',
       postedAt: '2026-11-15',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Public technical forum where storage and database engineers review real patches.',
       publicProfileUrl: 'https://www.postgresql.org/list/',
     },
@@ -226,7 +221,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Open web standards contributors (public working group)',
       source: 'bundled-people',
       postedAt: '2026-11-14',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Public forum for engineers building accessible, resilient web apps.',
       publicProfileUrl: 'https://www.w3.org/groups/',
     },
@@ -244,7 +238,6 @@ export const BUNDLED_CATALOG: ReadonlyArray<BundledEntry> = [
       title: 'Open ML systems practitioners (public forum)',
       source: 'bundled-people',
       postedAt: '2026-11-12',
-      checkedAt: '2026-11-19T19:42:26Z',
       reason: 'Public technical discussions on model serving and evaluation.',
       publicProfileUrl: 'https://discuss.pytorch.org/',
     },

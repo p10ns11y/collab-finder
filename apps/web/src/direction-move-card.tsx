@@ -24,7 +24,7 @@ function ContextualPromptRow({
   return (
     <form
       data-testid={`context-prompt-${prompt.kind}`}
-      className="flex flex-wrap items-end gap-2 border-t border-hairline px-4 py-3"
+      className="mt-3 flex flex-wrap items-end gap-2 rounded-md border border-hairline bg-bg px-3 py-3"
       onSubmit={e => {
         e.preventDefault();
         if (val.trim()) onSave(prompt.kind, val.trim());
@@ -110,7 +110,7 @@ export function MoveRowCard({
     };
     window.addEventListener('keydown', onKey);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      detailHeading.current?.focus();
+      detailHeading.current?.focus({ preventScroll: true });
     }
     return () => window.removeEventListener('keydown', onKey);
   }, [open, stateKey, onToggle]);
@@ -166,8 +166,6 @@ export function MoveRowCard({
         </span>
       </button>
 
-      {prompt && <ContextualPromptRow prompt={prompt} onSave={onContextAnswer} />}
-
       <div
         id={panelId}
         className="role-detail"
@@ -185,6 +183,7 @@ export function MoveRowCard({
             <ul className="mt-2 grid gap-1 text-sm text-text-muted">
               {move.gaps.map(g => <li key={g}>{g}</li>)}
             </ul>
+            {prompt && <ContextualPromptRow prompt={prompt} onSave={onContextAnswer} />}
 
             <div className="mt-3 flex flex-wrap items-center gap-3">
               {!packOpen && (

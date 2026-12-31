@@ -26,7 +26,7 @@ export type ConnectorRead =
 
 export const EMPTY_REGISTRY: ConnectorRegistry = { connectors: [] };
 
-export const UNCHECKED_POINTING = 'Not checked: no source connected for extra destinations';
+export const UNCHECKED_POINTING = 'Not checked: no source connected for projects, collaborations or people';
 export const UNCHECKED_SALARY = 'Not checked: no source connected for salary';
 export const UNCHECKED_SCREENING = 'Not checked: no source connected for legality';
 export const UNCHECKED_RESEARCH = 'Company facts not checked: no research source connected';

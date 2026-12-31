@@ -4,7 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createActor } from 'xstate';
-import { parsePool, type PublicPool } from '../../../packages/core/src/index.ts';
+import { parsePool, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
+import { UNCHECKED_POINTING } from '../src/connector-registry.ts';
 import { createConnectorRegistry, type Connector } from '../src/connectors.ts';
 import { buildDirection, buildDirectionPack, isLikelyStale, postedLabel } from '../src/direction-data.ts';
 import { DESTINATION_KINDS, directionMachine, stateKeyOf, type DestinationKind } from '../src/direction-machine.ts';
@@ -395,4 +396,57 @@ test('KD-21: local tracking writes nothing until opt-in, exports JSON, and delet
   assert.equal(isTrackingOptedIn(), false);
   assert.equal(map.size, 0);
   assert.deepEqual(readTrackedMoves(), []);
+});
+
+test('catalog checkedAt comes from pool refresh date, stale pool says stale data plainly, and zero-result search enters alternatives', () => {
+  const catalogSource = readFileSync(here('../src/direction-catalog.ts'), 'utf8');
+  assert.doesNotMatch(catalogSource, /checkedAt\s*:/);
+  assert.doesNotMatch(catalogSource, /2026-11-19T19:42:26Z/);
+  assert.match(UNCHECKED_POINTING, /projects, collaborations or people/);
+
+  const freshDate = '2026-12-29T10:00:00Z';
+  const freshPool: PublicPool = { ...samplePool(), checkedRange: { from: freshDate, to: freshDate } };
+  const freshBuilt = buildDirection({
+    description: 'Senior backend engineer, Go and Postgres, distributed systems',
+    pool: freshPool,
+    aboutMe: EMPTY_ABOUT_ME,
+    trackedMoves: [],
+    keptIds: new Set(),
+    droppedIds: new Set(),
+    now: new Date('2026-12-31T00:00:00Z'),
+  });
+  assert.equal(freshBuilt.poolStaleWarning, null);
+  for (const move of freshBuilt.activeMoves.filter(m => m.source.startsWith('bundled-'))) {
+    assert.equal(move.checkedAt, freshDate);
+  }
+
+  const staleDate = '2026-12-01T10:00:00Z';
+  const stalePool: PublicPool = { ...samplePool(), checkedRange: { from: staleDate, to: staleDate } };
+  const staleBuilt = buildDirection({
+    description: 'Senior backend engineer, Go and Postgres, distributed systems',
+    pool: stalePool,
+    aboutMe: EMPTY_ABOUT_ME,
+    trackedMoves: [],
+    keptIds: new Set(),
+    droppedIds: new Set(),
+    now: new Date('2026-12-31T00:00:00Z'),
+  });
+  assert.ok(staleBuilt.poolStaleWarning && staleBuilt.poolStaleWarning.includes('Stale data'));
+  assert.ok(STALE_DAYS > 0);
+  for (const move of staleBuilt.activeMoves.filter(m => m.source.startsWith('bundled-'))) {
+    assert.equal(move.checkedAt, staleDate);
+  }
+
+  const noMatch = buildDirection({
+    description: 'Registered nurse with 8 years in intensive care',
+    pool: freshPool,
+    aboutMe: EMPTY_ABOUT_ME,
+    trackedMoves: [],
+    keptIds: new Set(),
+    droppedIds: new Set(),
+    now: new Date('2026-12-31T00:00:00Z'),
+  });
+  assert.equal(noMatch.error, null);
+  assert.equal(noMatch.marketUsable, false);
+  assert.ok(noMatch.alternatives.length >= 1);
 });

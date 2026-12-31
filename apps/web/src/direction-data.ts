@@ -1,5 +1,6 @@
 import {
   match,
+  STALE_DAYS,
   type HiddenRow,
   type MatchProfile,
   type MatchResult,
@@ -16,7 +17,6 @@ import { buildApplyPack, buildCvOutline, typedPhrases } from './page-tools.ts';
 import type { AboutMe, TrackedMove } from './tracking-store.ts';
 
 export const MONTHS_STALE_DAYS = 90;
-export const POOL_WARN_DAYS = 7;
 export const POOL_EXPIRED_DAYS = 120;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
@@ -307,6 +307,7 @@ const emptyKindOverrides = (): ReadonlySet<DestinationKind> => {
 const bundledMovesFor = (
   description: string,
   emptyKinds: ReadonlySet<DestinationKind>,
+  checkedAt: string,
   now: Date,
 ): DirectionMove[] => {
   const tokens = new Set((description.toLowerCase().match(/[a-z0-9+#-]+/g) ?? []));
@@ -323,17 +324,18 @@ const bundledMovesFor = (
     const k = entry.move.kind;
     const list = byKind.get(k) ?? [];
     if (list.length >= 2) continue;
-    const org = rowOrg(entry.move);
-    const url = rowUrl(entry.move);
+    const move: Move = { ...entry.move, checkedAt };
+    const org = rowOrg(move);
+    const url = rowUrl(move);
     list.push({
-      ...entry.move,
+      ...move,
       kindLabel: KIND_LABEL[k],
       organisationName: org,
       location: entry.location,
       remote: entry.remote,
       region: entry.region,
       requiredLanguage: entry.requiredLanguage,
-      likelyStale: isLikelyStale(entry.move.postedAt, entry.move.checkedAt, now),
+      likelyStale: isLikelyStale(move.postedAt, checkedAt, now),
       flagged: Boolean(entry.flagReason),
       flagReason: entry.flagReason ?? null,
       flagCode: entry.flagCode ?? null,
@@ -491,8 +493,8 @@ export function buildDirection(params: {
   const rawById = new Map(params.pool.rows.map(r => [r.id, r]));
   const checkedFallback = params.pool.checkedRange.to;
   const poolAge = ageDaysBetween(checkedFallback, now);
-  const poolStaleWarning = poolAge !== null && poolAge > POOL_WARN_DAYS
-    ? `Data checked ${formatDateShort(checkedFallback)}. Some items may have closed.`
+  const poolStaleWarning = poolAge !== null && poolAge > STALE_DAYS
+    ? `Stale data: last checked ${formatDateShort(checkedFallback)} (${poolAge} days ago). Some items may have closed.`
     : null;
 
   const ask: MatchProfile = {
@@ -534,7 +536,7 @@ export function buildDirection(params: {
   const connectorRes = registry.queryMoves({ description: params.description, kinds: DESTINATION_KINDS });
   const connectorMoves = connectorRes.moves.map(m => enrichConnectorMove(m, now));
 
-  const bundled = bundledMovesFor(params.description, emptyKinds, now);
+  const bundled = bundledMovesFor(params.description, emptyKinds, checkedFallback, now);
   const derivedSkills = emptyKinds.has('skill')
     ? []
     : deriveSkillMoves(params.description, checkedFallback, matchResult ? matchResult.groups.fitsNow : []);
@@ -553,7 +555,12 @@ export function buildDirection(params: {
 
   const orderedActive = interleaveByKind(screenedActive);
   const poolEmptyOrExpired = params.pool.rows.length === 0 || (poolAge !== null && poolAge > POOL_EXPIRED_DAYS);
-  const marketUsable = !poolEmptyOrExpired && orderedActive.length > 0 && (matchResult !== null || connectorMoves.length > 0);
+  const hasListingHits = matchResult !== null && (
+    matchResult.groups.fitsNow.length > 0
+    || matchResult.groups.stepTowardGoal.length > 0
+    || matchResult.groups.stretch.length > 0
+  );
+  const marketUsable = !poolEmptyOrExpired && orderedActive.length > 0 && (hasListingHits || connectorMoves.length > 0);
   const alternatives = orderedActive.filter(m => m.kind !== 'listing');
   const ensuredAlternatives = alternatives.length > 0
     ? alternatives

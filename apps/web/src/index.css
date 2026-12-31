@@ -16,6 +16,25 @@
   .role-detail { overflow: hidden; max-height: 0; transition: max-height 180ms ease-out; }
   .role-detail[data-open='true'] { max-height: 160rem; }
   .handoff-ring { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent); }
+  .chip-rail {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-block: 4px;
+    padding-inline: 2px 1.75rem;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent 100%);
+  }
+  .chip-rail::-webkit-scrollbar { display: none; }
+  .chip-rail > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
   @media (pointer: coarse) {
     a, button, summary, select, input[type='checkbox'], input[type='radio'] { min-height: 44px; }
   }

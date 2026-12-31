@@ -40,13 +40,20 @@ test('KD-01, KD-06, KD-15: no overflow, clipping or overlap from 280 to 3840 px 
     expect(resOverflow, `results overflow at ${label}`).toBeLessThanOrEqual(1);
 
     const contained = await page.evaluate(vw => {
-      const items = [...document.querySelectorAll('[data-testid="reveal"] [data-testid="likely-stale"], [data-testid="reveal"] button, [data-testid="reveal"] article')];
+      const items = [...document.querySelectorAll('[data-testid="reveal"] [data-testid="likely-stale"], [data-testid="reveal"] button, [data-testid="reveal"] article, [data-testid="move-type-views"]')];
       return items.every(el => {
+        if (el.tagName === 'BUTTON' && el.closest('[data-testid="move-type-views"]')) return true;
         const r = el.getBoundingClientRect();
         return r.width === 0 || (r.left >= -1 && r.right <= vw + 1);
       });
     }, width);
     expect(contained, `containment at ${label}`).toBe(true);
+
+    const chipRows = await page.evaluate(() => {
+      const tops = [...document.querySelectorAll('[data-testid="move-type-views"] button')].map(el => Math.round(el.getBoundingClientRect().top));
+      return new Set(tops).size;
+    });
+    expect(chipRows, `move-type chips single row at ${label}`).toBe(1);
 
     if (shotDir && ['1280', '1024', '390', '360', '320', '844x390'].includes(label)) {
       await page.screenshot({ path: join(shotDir, `direction-${label}.png`), fullPage: true });
@@ -100,40 +107,65 @@ test('KD-03 & KD-04: targets >= 44 px on touch and >= 24 px on desktop, inputs >
   await touchCtx.close();
 });
 
-test('KD-05: stage line, Change link and next action do not move when a move opens, a pack loads or a warning appears', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
-  await answerQuestion(page);
+test('KD-05: stage line, direction sentence, Change link and next action stay in view and do not move across viewports', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const viewports: ReadonlyArray<[number, number]> = [
+    [1280, 800],
+    [844, 390],
+    [390, 844],
+    [360, 800],
+    [320, 568],
+  ];
 
-  const coords = async () => page.evaluate(() => {
-    const box = (id: string) => {
-      const r = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
-      return { x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY) };
-    };
-    return { stage: box('stage-line'), change: box('change-direction'), next: box('next-action') };
-  });
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await answerQuestion(page);
 
-  const before = await coords();
-  await page.getByTestId('role-open').first().click();
-  await expect(page.getByTestId('role-detail')).toBeVisible();
-  const afterOpen = await coords();
-  expect(Math.abs(afterOpen.stage.y - before.stage.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(afterOpen.change.y - before.change.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(afterOpen.next.y - before.next.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(afterOpen.stage.x - before.stage.x)).toBeLessThanOrEqual(1);
+    const coords = async () => page.evaluate(() => {
+      const box = (id: string) => {
+        const r = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
+        return { x: Math.round(r.left + window.scrollX), y: Math.round(r.top + window.scrollY), top: Math.round(r.top), bottom: Math.round(r.bottom) };
+      };
+      return {
+        scrollY: Math.round(window.scrollY),
+        stage: box('stage-line'),
+        sentence: box('direction-sentence'),
+        change: box('change-direction'),
+        next: box('next-action'),
+      };
+    });
 
-  await page.getByTestId('prepare-pack').click();
-  await expect(page.getByTestId('direction-pack')).toBeVisible();
-  const afterPack = await coords();
-  expect(Math.abs(afterPack.stage.y - before.stage.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(afterPack.change.y - before.change.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(afterPack.next.y - before.next.y)).toBeLessThanOrEqual(1);
+    const before = await coords();
+    expect(before.scrollY, `scrollY after answer at ${width}x${height}`).toBe(0);
+    expect(before.stage.top, `stage in view at ${width}x${height}`).toBeGreaterThanOrEqual(0);
+    expect(before.sentence.top, `sentence in view at ${width}x${height}`).toBeGreaterThanOrEqual(0);
 
-  await expect(page.getByTestId('stale-warning')).toBeVisible();
-  const afterWarning = await coords();
-  expect(Math.abs(afterWarning.stage.y - before.stage.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(afterWarning.change.y - before.change.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(afterWarning.next.y - before.next.y)).toBeLessThanOrEqual(1);
+    await page.getByTestId('role-open').first().evaluate(el => (el as HTMLButtonElement).click());
+    await expect(page.getByTestId('role-detail')).toBeVisible();
+    const afterOpen = await coords();
+    expect(afterOpen.scrollY, `scrollY after open at ${width}x${height}`).toBe(0);
+    expect(afterOpen.stage.top, `stage stays in view on open at ${width}x${height}`).toBeGreaterThanOrEqual(0);
+    expect(afterOpen.sentence.top, `sentence stays in view on open at ${width}x${height}`).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(afterOpen.stage.y - before.stage.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(afterOpen.change.y - before.change.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(afterOpen.next.y - before.next.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(afterOpen.stage.x - before.stage.x)).toBeLessThanOrEqual(1);
+
+    await page.getByTestId('prepare-pack').evaluate(el => (el as HTMLButtonElement).click());
+    await expect(page.getByTestId('direction-pack')).toBeVisible();
+    const afterPack = await coords();
+    expect(afterPack.scrollY, `scrollY after pack at ${width}x${height}`).toBe(0);
+    expect(Math.abs(afterPack.stage.y - before.stage.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(afterPack.change.y - before.change.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(afterPack.next.y - before.next.y)).toBeLessThanOrEqual(1);
+
+    await expect(page.getByTestId('stale-warning')).toBeVisible();
+    const afterWarning = await coords();
+    expect(Math.abs(afterWarning.stage.y - before.stage.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(afterWarning.change.y - before.change.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(afterWarning.next.y - before.next.y)).toBeLessThanOrEqual(1);
+  }
 });
 
 test('KD-07, KD-08, KD-09: axe clean, no looping animations, instant swaps under reduced motion, no sound', async ({ page }) => {
@@ -195,7 +227,14 @@ test('KD-10 & KD-25: every move of every type shows kind 1st, posted date 2nd, c
   await expect(page.getByTestId('dwell-status')).toContainText(/Posted.*checked/);
 });
 
-test('KD-11: empty or severely stale source enters alternatives with at least one useful move', async ({ page }) => {
+test('KD-11: empty, stale, or zero-match search enters alternatives with useful moves and honest unchecked lines', async ({ page }) => {
+  await page.goto('/');
+  await answerQuestion(page, 'Registered nurse with 8 years in intensive care');
+  await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
+  await expect(page.getByTestId('alternatives-panel')).toBeVisible();
+  await expect(page.getByTestId('alternatives-panel')).toContainText('projects, collaborations or people');
+  expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
+
   await page.route(/\/pool\.json/, route => route.fulfill({
     contentType: 'application/json',
     body: JSON.stringify({ version: 'empty-v1', checkedRange: { from: '2025-01-01T00:00:00Z', to: '2025-01-01T00:00:00Z' }, rows: [] }),
@@ -204,6 +243,7 @@ test('KD-11: empty or severely stale source enters alternatives with at least on
   await answerQuestion(page);
   await expect(page.getByTestId('reveal')).toHaveAttribute('data-step', 'alternatives');
   await expect(page.getByTestId('alternatives-panel')).toBeVisible();
+  await expect(page.getByTestId('alternatives-panel')).toContainText('projects, collaborations or people');
   expect(await page.getByTestId('best-roles').locator('article').count()).toBeGreaterThanOrEqual(1);
 });
 
@@ -333,9 +373,13 @@ test('KD-14, KD-16, KD-17, KD-18, KD-19: privacy, stale demotion, same-org flagg
   expect(listingIds).toEqual(['fresh-row', 'stale-row']);
   await expect(page.locator('[data-move-id="stale-row"] [data-testid="likely-stale"]')).toHaveText('Likely stale');
 
-  const contextPrompt = page.locator('[data-testid^="context-prompt-"]').first();
+  await expect(page.locator('[data-testid^="context-prompt-"]')).toHaveCount(0);
+  await page.locator('[data-move-id="fresh-row"] [data-testid="role-open"]').click();
+  const contextPrompt = page.locator('[data-move-id="fresh-row"] [data-testid="role-detail"] [data-testid^="context-prompt-"]');
   await expect(contextPrompt).toBeVisible();
   await expect(contextPrompt.locator('button[type="submit"]')).toHaveText('Save');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-testid^="context-prompt-"]')).toHaveCount(0);
 
   await expect(page.getByText('Hidden roles')).toHaveCount(0);
   await expect(page.getByTestId('flagged-section')).toBeVisible();
