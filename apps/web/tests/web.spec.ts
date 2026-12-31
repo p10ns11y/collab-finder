@@ -316,9 +316,9 @@ test('tailor_cv returns at once when the form is hidden after clearing the hash'
   const groups = first.groups as Record<string, Array<{ id: string }>> | null;
   const anyId = groups ? Object.values(groups).flat()[0]?.id : undefined;
   expect(anyId).toBeTruthy();
-  await expect(page.getByRole('button', { name: 'Find roles' })).toBeVisible();
+  await expect(page.getByLabel('About you')).toBeVisible();
   await page.evaluate(() => { location.hash = ''; });
-  await expect(page.getByRole('button', { name: 'Find roles' })).toHaveCount(0);
+  await expect(page.getByLabel('About you')).toHaveCount(0);
   const outline = await Promise.race([
     call(page, 'tailor_cv', { id: anyId }),
     new Promise<Record<string, unknown>>(resolve => setTimeout(() => resolve({ error: 'hung' }), 3000)),
@@ -648,76 +648,40 @@ test('second visit: /privacy and /privacy.html load through the installed worker
   await context.setOffline(false);
 });
 
-const chip = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-
-test('reveal: one question first, then breadth, strengths, first 3 fits, growth, never an empty group @firefox', async ({ page }) => {
+test('reveal: one question first, then the three best roles, a trace, and no request carries the description @firefox', async ({ page }) => {
   const requests: Request[] = [];
   page.on('request', r => requests.push(r));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'What have you been doing these last years?' })).toBeVisible();
-  for (const id of ['live-count', 'read-back', 'first-fits', 'results', 'found-line']) await expect(page.getByTestId(id)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Find roles' })).toHaveCount(0);
-  await expect(page.getByTestId('progress')).toHaveAttribute('aria-label', '0 of 4 unlocked');
-
-  await chip(page, 'Back-end systems').click();
-  await expect(page.getByTestId('live-count')).toHaveText(/^[\d,]+ roles .*in \d+ countr/);
-  await expect(page.getByRole('heading', { name: 'Where do you live now?' })).toBeVisible();
-  await expect(page.getByTestId('read-back')).toHaveCount(0);
-
-  await page.getByTestId('free-text').fill(`I use Go and Postgres every day ${MARKER}`);
-  await chip(page, '10+ years').click();
-  await chip(page, 'Sweden').click();
-  await expect(page.getByTestId('read-back')).toContainText('Your strengths carry across fields: 10+ years of seeing work through');
-  await expect(page.getByTestId('read-back')).toContainText('hands-on with Go');
-  await expect(page.getByTestId('read-back')).not.toContainText(/You sound like an? /);
-  const fits = page.getByTestId('first-fits').locator('[data-posting-id]');
-  await expect(fits).toHaveCount(3);
-  for (const why of await page.getByTestId('first-fits').getByTestId('why').allInnerTexts()) expect(why).toMatch(/^[A-Z].+\.$/);
-  await expect(page.getByTestId('first-fits').getByTestId('pick-label')).toContainText(['Outside Sweden, worth a look']);
-  await expect(page.getByTestId('first-fits')).not.toContainText(/Seniority not stated|Last checked/);
-  await expect(page.getByRole('heading', { name: 'Where do you want to grow?' })).toBeVisible();
-  await expect(page.locator('[data-testid^="group-"]')).toHaveCount(0);
-
-  await chip(page, 'AI and machine learning').click();
+  await expect(page.getByRole('heading', { name: 'What work have you been doing?' })).toBeVisible();
+  await expect(page.getByTestId('results')).toHaveCount(0);
+  await expect(page.getByTestId('find-roles')).toBeVisible();
+  await page.getByTestId('free-text').fill(`Senior backend engineer, Go and Postgres, distributed systems ${MARKER}`);
+  await page.getByTestId('find-roles').click();
   await expect(page.getByTestId('results')).toBeVisible();
-  await expect(page.getByTestId('progress')).toHaveAttribute('aria-label', '4 of 4 unlocked');
-  const groups = page.locator('[data-testid^="group-"]');
-  await expect(groups.first()).toBeVisible();
-  for (const g of await groups.all()) expect(await g.locator('[data-posting-id]').count()).toBeGreaterThan(0);
-  await page.getByTestId('first-fits').getByTestId('new-to-me').first().click();
-  await expect(page.getByTestId('found-line')).toHaveText(/^You found 1 new option in \d+ seconds\.$/);
-  const stored = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
-  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('kanithanj.found') ?? 'null'))).toMatchObject({ found: 1, firstMs: expect.any(Number) });
+  await expect(page.getByTestId('best-roles').locator('[data-posting-id]')).toHaveCount(3);
+  await page.getByTestId('role-open').first().click();
+  await expect(page.getByTestId('score-trace')).toBeVisible();
+  await expect(page.getByTestId('next-step')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('show-more')).toBeVisible();
+  await page.getByTestId('show-more').click();
+  expect(await page.getByTestId('best-roles').locator('[data-posting-id]').count()).toBeGreaterThan(3);
+  const stored = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), document.cookie]));
   expect(stored).not.toContain(MARKER);
-  expect(requests.filter(r => carries(r, MARKER) || carries(r, 'Postgres every'))).toHaveLength(0);
+  expect(requests.filter(r => carries(r, MARKER) || carries(r, 'Postgres, distributed'))).toHaveLength(0);
 });
 
-test('reveal: where the pool has fields, the count spans them and one fit is a gentle pivot', async ({ page }) => {
-  const sample = JSON.parse(readFileSync(new URL('../public/pool.json', import.meta.url), 'utf8')) as { rows: Array<Record<string, unknown>> };
-  const cycle = ['fintech', 'healthtech', 'climate', 'devtools', 'security', 'ecommerce'];
-  const pool = { ...sample, rows: sample.rows.map((r, i) => ({ ...r, industries: [cycle[i % cycle.length]] })) };
-  await page.route(/\/pool\.json(\?.*)?$/, route => route.fulfill({ json: pool }));
-  await page.goto('/');
-  await chip(page, 'Back-end systems').click();
-  await expect(page.getByTestId('live-count')).toHaveText(/roles across \d+ fields in \d+ countr/);
-  await chip(page, 'United States').click();
-  await expect(page.getByTestId('first-fits').getByTestId('pick-label').first()).toHaveText(/^A pivot worth a look: /);
-  await expect(page.getByTestId('read-back')).toContainText(/Here they are wanted in /);
-});
-
-test('after load, using the reveal and the proof taps makes no network requests', async ({ page }) => {
+test('after load, using the results screen makes no network requests', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('freshness')).toHaveText(/[\d,]+ engineering roles at [\d,]+ tech companies/);
   await page.waitForLoadState('networkidle');
   const after: string[] = [];
   page.on('request', r => { const u = new URL(r.url()); if (!(u.origin === 'http://127.0.0.1:4173' && /^\/assets\//.test(u.pathname))) after.push(r.url()); });
-  await chip(page, 'Data and reporting').click();
-  await chip(page, 'Back-end systems').click();
-  await chip(page, '15+ years').click();
-  await chip(page, 'United Kingdom').click();
-  await page.getByTestId('first-fits').getByTestId('new-to-me').first().click();
-  await chip(page, 'Not sure yet').click();
-  await expect(page.getByTestId('found-line')).toBeVisible();
+  await page.getByTestId('free-text').fill('Senior backend engineer, Go and Postgres, distributed systems');
+  await page.getByTestId('find-roles').click();
+  await expect(page.getByTestId('results')).toBeVisible();
+  await page.getByTestId('role-open').first().click();
+  await expect(page.getByTestId('score-trace')).toBeVisible();
   await page.waitForTimeout(500);
   expect(after).toEqual([]);
 });
@@ -725,21 +689,20 @@ test('after load, using the reveal and the proof taps makes no network requests'
 test('reveal respects reduced motion: no animation on revealed parts', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await chip(page, 'Back-end systems').click();
-  await expect(page.getByTestId('live-count')).toBeVisible();
-  expect(await page.getByTestId('live-count').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
+  await page.getByTestId('free-text').fill('Senior backend engineer, Go and Postgres, distributed systems');
+  await page.getByTestId('find-roles').click();
+  await expect(page.getByTestId('results')).toBeVisible();
+  expect(await page.getByTestId('results').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  expect(await page.getByTestId('live-count').evaluate(e => getComputedStyle(e).animationName)).toBe('rise');
+  expect(await page.getByTestId('results').evaluate(e => getComputedStyle(e).animationName)).toBe('rise');
 });
 
 test.describe('mobile reveal', () => {
   test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
-  test('one tap puts a live result above the fold and it stays in view', async ({ page }) => {
+  test('the question and Find roles fit above the fold', async ({ page }) => {
     await page.goto('/');
-    await chip(page, 'Whole products, end to end').tap();
-    await expect(page.getByTestId('live-count')).toBeInViewport({ ratio: 1 });
-    await page.mouse.wheel(0, 400);
-    await expect(page.getByTestId('live-count')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('heading', { name: 'What work have you been doing?' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId('find-roles')).toBeInViewport({ ratio: 1 });
   });
 });
 

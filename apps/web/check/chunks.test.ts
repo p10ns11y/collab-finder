@@ -81,8 +81,10 @@ test('xstate runs only inside the lazy flow chunks, each one self-contained so a
   const runtime = (f: string) => readFileSync(join(dist, f), 'utf8').includes('xstate.init');
   const assets = readdirSync(join(dist, 'assets')).filter(f => f.endsWith('.js')).map(f => `/assets/${f}`);
   const flows = assets.filter(f => /\/flow-[^/]+\.js$/.test(f));
+  const results = assets.filter(f => /\/results-screen-[^/]+\.js$/.test(f));
   assert.equal(flows.length, 2);
-  assert.deepEqual(assets.filter(runtime).sort(), [...flows].sort());
+  assert.equal(results.length, 1);
+  assert.deepEqual(assets.filter(runtime).sort(), [...flows, ...results].sort());
   for (const f of flows) assert.doesNotMatch(readFileSync(join(dist, f), 'utf8'), /\bfrom\s*["']\.|\bimport\s*\(?\s*["']\./);
   assert.equal(runtime(src), false);
 });

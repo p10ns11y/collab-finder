@@ -391,22 +391,18 @@ const cyanAnything = (page: Page) => page.evaluate(() => {
     .map(el => (el.textContent ?? '').trim() || el.tagName);
 });
 
-test('design r4: first load uses eight homes and shows worldwide, cyan stays off counts and chips, no safety copy, text holds contrast while it rises', async ({ page }) => {
+test('design r4: first load asks one question, Find roles is the one accent action, no safety copy, text holds contrast while it rises', async ({ page }) => {
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   await page.goto('/');
-  await page.getByRole('button', { name: 'Back-end systems', exact: true }).click();
-  await page.getByRole('button', { name: '5+ years', exact: true }).click();
-  const homes = page.getByRole('group', { name: 'Where do you live now?' }).getByRole('button');
-  await expect(homes).toHaveText(['Sweden', 'Elsewhere in the EU', 'United Kingdom', 'United States', 'Canada', 'Latin America', 'Asia-Pacific', 'Middle East and Africa', 'Somewhere else']);
-  await expect(page.getByTestId('live-count')).toContainText('worldwide');
-  await page.getByRole('button', { name: 'Canada', exact: true }).click();
-  await expect(page.getByTestId('first-fits')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What work have you been doing?' })).toBeVisible();
+  await expect.poll(() => cyanActions(page)).toEqual(['Find roles']);
+  await page.getByTestId('free-text').fill(DESCRIPTION);
+  await page.getByTestId('find-roles').click();
+  await expect(page.getByTestId('best-roles')).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(['wcag2aa']).withRules(['color-contrast']).analyze();
   expect(axe.violations.flatMap(v => v.nodes.map(n => n.target.join(' ')))).toEqual([]);
   const fades = await page.evaluate(() => document.getAnimations().flatMap(a => ((a.effect as KeyframeEffect | null)?.getKeyframes() ?? []).filter(k => 'opacity' in k)).length);
   expect(fades).toBe(0);
-  await expect(page.getByTestId('first-fits').getByTestId('pick-label')).toContainText(['Outside Canada, worth a look']);
-  expect(await cyanAnything(page)).toEqual([]);
   await expect(page.locator('body')).not.toContainText(/nothing you type leaves|Read only from what you typed|didn’t know about this/i);
 
   await page.goto('/?all');
@@ -462,10 +458,10 @@ for (const [name, width, big] of [['desktop', 1280, 1], ['mobile', 390, 0]] as c
   test(`reveal type scale on ${name}: 12/14/16/22/36 and 400/600 only, ${big} title at 36 px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Back-end systems', exact: true }).click();
-    await page.getByRole('button', { name: '5+ years', exact: true }).click();
-    await page.getByRole('button', { name: 'Sweden', exact: true }).click();
-    await expect(page.getByTestId('first-fits')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What work have you been doing?' })).toBeVisible();
+    await page.getByTestId('free-text').fill(DESCRIPTION);
+    await page.getByTestId('find-roles').click();
+    await expect(page.getByTestId('best-roles')).toBeVisible();
     const t = await typeScale(page);
     expect(t.sizes.every(s => ['12px', '14px', '16px', '22px', '36px'].includes(s))).toBe(true);
     expect(t.weights.every(w => ['400', '600'].includes(w))).toBe(true);

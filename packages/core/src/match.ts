@@ -15,7 +15,7 @@ export const DEFAULT_LIMIT = 30;
 export type RegionPref = WorldRegion | 'any';
 export type RemotePref = 'remote' | 'hybrid' | 'onsite' | 'any';
 export type RegionChoice = RegionPref | ReadonlyArray<RegionPref>;
-export type MatchProfile = { description: string; goal?: string; likes?: string; region?: RegionChoice; remote?: RemotePref; productOnly?: boolean };
+export type MatchProfile = { description: string; goal?: string; likes?: string; region?: RegionChoice; remote?: RemotePref; productOnly?: boolean; cities?: ReadonlyArray<string>; needsSponsorship?: boolean; workAuthorizedIn?: ReadonlyArray<string> };
 export const LIKED_POINTS = 15;
 export const MAX_LIKES = 50;
 const LEGAL_SUFFIX = new Set(['ab', 'inc', 'ltd', 'llc', 'gmbh', 'plc', 'corp', 'oy', 'bv', 'as', 'aps', 'sa', 'co']);
@@ -52,16 +52,22 @@ export const WEIGHTS: Weights = Object.freeze({ title: 30, covered: 20, tagRole:
 export type Tier = 0 | 1 | 2;
 export const LEVEL_STEP = 10;
 export const GENERALIST_ROLES: ReadonlySet<string> = new Set(['software', 'fullstack', 'frontend']);
+export type ScoreStep = { factor: string; points: number; detail: string };
+export type ScoreTrace = { steps: ReadonlyArray<ScoreStep>; raw: number; rounding: number; shown: number };
+export type HiddenReason = 'onsite-excluded-city' | 'no-sponsorship' | 'duplicate';
+export type HiddenRow = { id: string; title: string; company: string; url: string; reason: HiddenReason; detail: string };
 export type MatchRow = {
   id: string; title: string; summary?: string; company: string; url: string; location: string | null;
   region: string | null; remote: PublicRow['remote']; seniority: string | null; status: PublicRow['status'];
   lastChecked: string; ageDays: number; stale: boolean; tier: Tier; relevance: number; score: number; reasons: ReadonlyArray<string>; alsoIds: ReadonlyArray<string>;
+  trace: ScoreTrace;
 };
 export type Understood = { roles: ReadonlyArray<string>; skills: ReadonlyArray<string>; goal: ReadonlyArray<string>; seniority: Level | null; places: ReadonlyArray<string>; entry: boolean; nordic: boolean; learned: ReadonlyArray<string> };
 export type MatchResult = {
   coreVersion: string; poolVersion: string;
   groups: Record<GroupKey, ReadonlyArray<MatchRow>>; totals: Record<GroupKey, number>;
   warnings: ReadonlyArray<Warning>; understood: Understood; likesMiss: boolean;
+  hidden: ReadonlyArray<HiddenRow>;
 };
 export type MatchError = VisitorError;
 
@@ -147,8 +153,26 @@ export const inScope = (row: PublicRow): boolean =>
 export const inLeadershipTrack = (u: Pick<Understood, 'roles'>, row: PublicRow): boolean => u.roles.includes('leadership') && isLeadershipRow(row);
 
 type Scored = { group: GroupKey; row: MatchRow; mobile: 'none' | 'covered' | 'bottom' };
-type Prefs = { regions: ReadonlyArray<Exclude<RegionPref, 'any'>>; remote: RemotePref; mobile: boolean; productOnly: boolean; liked: Liked; industries: ReadonlySet<Industry>; weights: Weights; query: ReadonlySet<string>; stats: CorpusStats };
-function judge(u: Understood, p: Prefs, row: PublicRow, now: Date): Scored | null {
+type Prefs = { regions: ReadonlyArray<Exclude<RegionPref, 'any'>>; remote: RemotePref; mobile: boolean; productOnly: boolean; liked: Liked; industries: ReadonlySet<Industry>; weights: Weights; query: ReadonlySet<string>; stats: CorpusStats; cities: ReadonlyArray<string>; needsSponsorship: boolean | undefined; workAuthorizedIn: ReadonlyArray<string> };
+const cityOf = (location: string | null): string | null => {
+  if (!location) return null;
+  const first = location.split(/[,|/]/)[0]?.trim() ?? '';
+  return first ? first : null;
+};
+const sameCity = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+const countryOf = (region: string | null): string | null => {
+  if (!region || region === 'other' || region === 'remote-anywhere') return null;
+  return region;
+};
+export const traceRaw = (steps: ReadonlyArray<ScoreStep>): number => steps.reduce((n, s) => n + s.points, 0);
+export const traceShown = (raw: number): number => Math.floor(raw / SCORE_BUCKET) * SCORE_BUCKET;
+const finishTrace = (steps: ScoreStep[]): ScoreTrace => {
+  const raw = traceRaw(steps);
+  const shown = traceShown(raw);
+  return { steps, raw, rounding: shown - raw, shown };
+};
+type Judged = Scored | { hidden: HiddenRow; warn?: 'location' | 'sponsorship' } | { scored: Scored; warn: 'location' | 'sponsorship' };
+function judge(u: Understood, p: Prefs, row: PublicRow, now: Date): Judged | null {
   if (row.status === 'closed') return null;
   if (!inScope(row) && !inLeadershipTrack(u, row)) return null;
   if (p.productOnly && isAgencyRow(row)) return null;
@@ -211,11 +235,27 @@ function judge(u: Understood, p: Prefs, row: PublicRow, now: Date): Scored | nul
   const placeBonus = (region !== null && u.places.includes(region)) || nordicHit ? 6 : 0;
   const tagDepth = [...rt.tags].filter(k => u.roles.includes(k) || u.skills.includes(k) || u.goal.includes(k) || (k === 'product' && u.roles.includes('fullstack'))).length * 3;
   const w = p.weights;
-  const rawScore = titleHits.length * w.title + coveredHits.length * w.covered + tagRoleHits.length * w.tagRole + skillPoints(skillHits.length) + (genericHit ? 10 : 0) + goalHits.length * w.goal
-    + placeBonus + tagDepth + ((liked || interest || industry) ? w.liked : 0) + (rem === 'yes' && row.remote !== 'unknown' ? 1 : 0)
-    - (levelGap === 1 ? LEVEL_STEP : 0) - (rowLevel ? 0 : 3) - (reg === 'unknown' ? 5 : 0) - (rem === 'unknown' ? 3 : 0) - (row.status === 'open' ? 0 : 20)
-    - (narrowedAway ? w.narrowed : 0) - (isSkillList(row) ? w.skillListPenalty : 0);
-  const shown = Math.floor(rawScore / SCORE_BUCKET) * SCORE_BUCKET;
+  const steps: ScoreStep[] = [];
+  const add = (factor: string, points: number, detail: string) => { if (points !== 0) steps.push({ factor, points, detail }); };
+  add('title', titleHits.length * w.title, titleHits.length ? `Title matches: ${titleHits.map(label).join(', ')}` : 'No title match');
+  add('covered', coveredHits.length * w.covered, coveredHits.length ? `Covered roles: ${coveredHits.map(label).join(', ')}` : 'No covered role');
+  add('tagRole', tagRoleHits.length * w.tagRole, tagRoleHits.length ? `Role tags: ${tagRoleHits.map(label).join(', ')}` : 'No role tag');
+  add('skills', skillPoints(skillHits.length), skillHits.length ? `Covered skills: ${skillHits.map(label).join(', ')}` : 'No covered skill');
+  add('generic', genericHit ? 10 : 0, 'General software engineering title');
+  add('goal', goalHits.length * w.goal, goalHits.length ? `Toward your goal: ${goalHits.map(label).join(', ')}` : 'No goal match');
+  add('liked', (liked || interest || industry) ? w.liked : 0, liked ? 'Company on your list' : interest ? 'Interest you named' : industry ? `Industry you named: ${INDUSTRIES[industry].label}` : 'No liked company');
+  add('place', placeBonus, placeBonus ? 'Place you named' : 'No place boost');
+  add('tagDepth', tagDepth, tagDepth ? 'Tag depth' : 'No tag depth');
+  add('remoteConfirmed', rem === 'yes' && row.remote !== 'unknown' ? 1 : 0, 'Work mode confirmed');
+  add('level', levelGap === 1 ? -LEVEL_STEP : 0, 'One level above yours');
+  add('unknownLevel', rowLevel ? 0 : -3, 'Seniority not stated');
+  add('unknownRegion', reg === 'unknown' ? -5 : 0, 'Location not confirmed');
+  add('unknownRemote', rem === 'unknown' ? -3 : 0, 'Remote policy not stated');
+  add('postingStatus', row.status === 'open' ? 0 : -20, 'Status unknown');
+  add('narrowed', narrowedAway ? -w.narrowed : 0, 'Different specialty');
+  add('skillList', isSkillList(row) ? -w.skillListPenalty : 0, 'Title is mostly a skill list');
+  const trace = finishTrace(steps);
+  const shown = trace.shown;
 
   const certain = row.status === 'open' && reg === 'yes' && rem === 'yes' && levelGap <= 0 && !narrowedAway;
   const strongCore = titleHits.length > 0 || coveredHits.length > 0 || (u.roles.every(k => kindOf(k) !== 'role') && (skillHits.length > 0 || genericHit)) || u.entry;
@@ -227,11 +267,33 @@ function judge(u: Understood, p: Prefs, row: PublicRow, now: Date): Scored | nul
   const rel = Math.round((relevance(p.query, row, p.stats) + ((region !== null && u.places.includes(region)) || nordicHit ? PLACE_RELEVANCE : 0)
     - (levelGap === 1 ? LEVEL_RELEVANCE_STEP : 0)) * 1e4) / 1e4;
   const tier: Tier = reg !== 'yes' ? 2 : row.status === 'open' && rem === 'yes' && levelGap <= 0 ? 0 : 1;
-  return { group, row: {
+  const scored: Scored = { group, row: {
     id: row.id, title: row.title, ...(row.summary ? { summary: row.summary } : {}), company: row.company, url: row.url, location: row.location, region, remote: row.remote,
     seniority: rowLevel, status: row.status, lastChecked: row.status_checked_at, ageDays, stale, tier, relevance: rel, score: shown, reasons, alsoIds: [],
+    trace,
   }, mobile: !mobileMismatch ? 'none' : roleHits.length || skillHits.length || coveredHits.length ? 'covered' : 'bottom' };
+  const veto = vetoOf(p, row, region);
+  if (veto && 'reason' in veto) return { hidden: veto };
+  if (veto && 'warn' in veto) return { scored, warn: veto.warn };
+  return scored;
 }
+
+const vetoOf = (p: Prefs, row: PublicRow, region: string | null): HiddenRow | { warn: 'location' | 'sponsorship' } | null => {
+  if (row.remote === 'onsite' && p.cities.length) {
+    const city = cityOf(row.location);
+    if (!city) return { warn: 'location' };
+    if (!p.cities.some(c => sameCity(c, city))) return { id: row.id, title: row.title, company: row.company, url: row.url, reason: 'onsite-excluded-city', detail: `On-site in ${city}, outside the cities you named` };
+  }
+  if (p.needsSponsorship === true) {
+    const country = countryOf(region);
+    const authorized = country !== null && p.workAuthorizedIn.some(c => c.trim().toUpperCase() === country.toUpperCase());
+    if (!authorized) {
+      if (row.visa_sponsorship === false) return { id: row.id, title: row.title, company: row.company, url: row.url, reason: 'no-sponsorship', detail: 'The posting says it does not sponsor a visa' };
+      if (row.visa_sponsorship !== true) return { warn: 'sponsorship' };
+    }
+  }
+  return null;
+};
 
 const NO_FOCUS: TitleFocus = { skill: false, roles: 0 };
 type Crowd = { sv: boolean; agency: boolean; lead: boolean; lang: boolean; far: boolean };
@@ -353,7 +415,8 @@ export function matchUnder(stats: CorpusStats, profile: MatchProfile, pool: Publ
   const limit = opts.limit ?? DEFAULT_LIMIT;
   return validateProfile(profile).andThen(p => understand(p).andThen(u => {
     const prefs: Prefs = { regions: regionsOf(p.region), remote: p.remote ?? 'any', mobile: MOBILE_TITLE.test(`${p.description}\n${p.goal ?? ''}`), productOnly: p.productOnly === true,
-      liked: likedEntries(p.likes), industries: new Set(likedEntries(p.likes).map(industryOfLike).filter((i): i is Industry => i !== undefined)), weights: opts.weights ?? WEIGHTS, query: new Set([...queryTokens(p.description, p.goal ?? ''), ...queryTokens(p.likes?.slice(0, MAX_CHARS) ?? '')]), stats };
+      liked: likedEntries(p.likes), industries: new Set(likedEntries(p.likes).map(industryOfLike).filter((i): i is Industry => i !== undefined)), weights: opts.weights ?? WEIGHTS, query: new Set([...queryTokens(p.description, p.goal ?? ''), ...queryTokens(p.likes?.slice(0, MAX_CHARS) ?? '')]), stats,
+      cities: [...new Set((p.cities ?? []).map(c => c.trim()).filter(Boolean))], needsSponsorship: p.needsSponsorship, workAuthorizedIn: [...new Set((p.workAuthorizedIn ?? []).map(c => c.trim()).filter(Boolean))] };
     const all: Record<GroupKey, MatchRow[]> = { fitsNow: [], stepTowardGoal: [], stretch: [] };
     const mobileOf = new Map<string, Scored['mobile']>();
     const focusOf = new Map<string, TitleFocus>();
@@ -361,7 +424,26 @@ export function matchUnder(stats: CorpusStats, profile: MatchProfile, pool: Publ
     const english = !hasSwedish(p.description) && !hasSwedish(p.goal ?? '');
     const leadership = u.roles.includes('leadership');
     const excluded = new Set(opts.excludeIds ?? []);
-    for (const row of pool.rows) { if (excluded.has(row.id)) continue; const s = judge(u, prefs, row, now); if (s) { all[s.group].push(s.row); mobileOf.set(s.row.id, s.mobile); focusOf.set(s.row.id, titleFocus(prefs.query, row.title)); crowdOf.set(s.row.id, { sv: swedishOnlyTitle(row.title), agency: isAgencyRow(row), lead: isLeadershipRow(row), lang: unlistedLanguage(prefs.query, row.title, u.skills), far: prefs.regions.includes('SE') && s.row.region === 'remote-anywhere' }); } }
+    const hidden: HiddenRow[] = [];
+    const unknownSponsor: string[] = [];
+    const unknownPlace: string[] = [];
+    const seenUrl = new Set<string>();
+    for (const row of pool.rows) {
+      if (excluded.has(row.id)) continue;
+      const judged = judge(u, prefs, row, now);
+      if (!judged) continue;
+      if ('hidden' in judged) { hidden.push(judged.hidden); continue; }
+      const s = 'scored' in judged ? judged.scored : judged;
+      if ('warn' in judged) {
+        if (judged.warn === 'sponsorship') unknownSponsor.push(s.row.id);
+        else unknownPlace.push(s.row.id);
+      }
+      const url = row.url.trim();
+      const dupKey = url ? `${url}|${row.company.toLowerCase().trim()}|${normalizedTitle(row.title)}` : '';
+      if (dupKey && seenUrl.has(dupKey)) { hidden.push({ id: row.id, title: row.title, company: row.company, url: row.url, reason: 'duplicate', detail: 'Same posting already listed' }); continue; }
+      if (dupKey) seenUrl.add(dupKey);
+      all[s.group].push(s.row); mobileOf.set(s.row.id, s.mobile); focusOf.set(s.row.id, titleFocus(prefs.query, row.title)); crowdOf.set(s.row.id, { sv: swedishOnlyTitle(row.title), agency: isAgencyRow(row), lead: isLeadershipRow(row), lang: unlistedLanguage(prefs.query, row.title, u.skills), far: prefs.regions.includes('SE') && s.row.region === 'remote-anywhere' });
+    }
     const x = acrossGroups(all);
     const rank = byRank(focusOf, crowdOf, english, leadership);
     const fitsNow = capByEmployer(collapse(all.fitsNow.sort(rank), x.keep('fitsNow'), x.carried));
@@ -393,6 +475,8 @@ export function matchUnder(stats: CorpusStats, profile: MatchProfile, pool: Publ
     if (poolAge > STALE_DAYS) warnings.push({ kind: 'PoolStale', checkedAt: `${pool.checkedRange.from} to ${pool.checkedRange.to}`, ageDays: poolAge });
     const staleOpen = [...groups.fitsNow, ...groups.stepTowardGoal].filter(r => r.stale).map(r => r.id);
     if (staleOpen.length) warnings.push({ kind: 'StaleOpenStatus', ids: staleOpen });
-    return ok({ coreVersion: CORE_VERSION, poolVersion: pool.version, groups, totals, warnings, understood: u, likesMiss });
+    if (unknownSponsor.length) warnings.push({ kind: 'SponsorshipUnknown', ids: unknownSponsor });
+    if (unknownPlace.length) warnings.push({ kind: 'LocationUnknown', ids: unknownPlace });
+    return ok({ coreVersion: CORE_VERSION, poolVersion: pool.version, groups, totals, warnings, understood: u, likesMiss, hidden });
   }));
 }

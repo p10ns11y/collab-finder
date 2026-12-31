@@ -13,6 +13,7 @@ export const PublicRowSchema = z.strictObject({
   region: z.string().nullable(), role_tags: z.array(z.string()), seniority: z.string().nullable(),
   posted_at: z.string().nullable(), status: z.enum(['open', 'closed', 'unknown']), status_checked_at: z.string(),
   industries: z.array(z.enum(INDUSTRY_IDS)).optional(),
+  visa_sponsorship: z.boolean().nullable().optional(),
 });
 type Row = z.infer<typeof PublicRowSchema>;
 

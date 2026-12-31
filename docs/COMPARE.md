@@ -56,17 +56,17 @@ Each role goes into one group: fits now, a step toward your goal, or a stretch. 
 
 ### A trace for each factor
 
-Status: Planned
+Status: Built
 
-A trace should show what each factor added or removed. This project does not write that trace yet.
+The matcher writes a trace for each role. Each step names a factor and the points it added or removed.
 
-The matcher writes short reasons, such as a title match or a region. Those reasons are not a trace of each weight. The trace will list every added and removed point, including adjustments outside the seven fixed weights, and show the rounding to steps of five.
+The trace includes the seven fixed weights and every other adjustment: place, tag depth, confirmed work mode, level, unknown fields, posting status, specialty and skill-list penalties, and the rounding to steps of five. The shown score is the rounded sum of the trace. The public site and the local match tool return the same traces.
 
 ### Red flags that veto a role
 
 Status: Built in part
 
-Veto rules exist in the Rust desktop code. A veto hides a posting. The public matcher, written in TypeScript, does not use these rules. The public job data also lacks some fields they need, such as sponsorship and scam signals from the full posting.
+A veto hides a posting. The public matcher now hides an on-site role in a city the visitor excluded, a role that says it does not sponsor a visa when the visitor needs sponsorship and the posting has that field, and a duplicate of the same posting. Missing sponsorship or city data warns and keeps the role. Scam signals and the rest of the desktop veto list still need fields the public job data does not carry.
 
 ### Fixed rules on the public match
 

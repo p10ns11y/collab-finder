@@ -1,0 +1,19 @@
+{
+  "id": "resultsMachine",
+  "initial": "ask",
+  "states": ["ask", "results", "detail", "filters"],
+  "transitions": [
+    { "from": "ask", "event": "MATCHED", "to": "results" },
+    { "from": "results", "event": "OPEN_ROLE", "to": "detail" },
+    { "from": "results", "event": "OPEN_FILTERS", "to": "filters" },
+    { "from": "results", "event": "SHOW_MORE", "to": "results" },
+    { "from": "results", "event": "EDIT", "to": "ask" },
+    { "from": "results", "event": "MATCHED", "to": "results" },
+    { "from": "detail", "event": "CLOSE", "to": "results" },
+    { "from": "detail", "event": "OPEN_ROLE", "to": "detail" },
+    { "from": "detail", "event": "EDIT", "to": "ask" },
+    { "from": "filters", "event": "CLOSE", "to": "results" },
+    { "from": "filters", "event": "EDIT", "to": "ask" },
+    { "from": "filters", "event": "MATCHED", "to": "results" }
+  ]
+}

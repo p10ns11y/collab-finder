@@ -69,9 +69,13 @@ const retryCopy = (): Plugin => ({
   apply: 'build',
   enforce: 'pre',
   async resolveId(source, importer, options) {
-    if (!importer?.endsWith('?r=1') || !(source === 'xstate' || importer.includes('/node_modules/xstate/'))) return null;
-    const hit = await this.resolve(source, importer.slice(0, -4), { ...options, skipSelf: true });
-    return hit && !hit.external ? { ...hit, id: `${hit.id}?r=1` } : null;
+    if (!importer || !(source === 'xstate' || importer.includes('/node_modules/xstate/'))) return null;
+    const tag = importer.endsWith('?r=1') ? '?r=1' : (importer.includes('results-machine') || importer.includes('results-screen') || importer.endsWith('?results') || importer.includes('?results')) ? '?results' : '';
+    if (!tag) return null;
+    const bareImporter = importer.endsWith(tag) ? importer.slice(0, -tag.length) : importer.replace(tag, '');
+    const bareSource = source.endsWith(tag) ? source.slice(0, -tag.length) : source;
+    const hit = await this.resolve(bareSource, bareImporter, { ...options, skipSelf: true });
+    return hit && !hit.external ? { ...hit, id: `${hit.id}${tag}` } : null;
   },
 });
 
