@@ -6,7 +6,7 @@
 #   scripts/install-kanithanj-cv.sh
 # From any machine: clone the repo, then run that installer.
 # Optional:
-#   KANITHANJ_CV_REMOTE  git URL (default https://github.com/p10ns11y/collab-finder.git)
+#   KANITHANJ_CV_REMOTE  git URL (default https://github.com/p10ns11y/kanithanj.ai.git)
 #   KANITHANJ_CV_REF     branch or tag (default main)
 #   KANITHANJ_CV_SRC     local vendor/kanithanj-cv tree
 #   CVDATA_SRC           master cvdata.json to symlink (wins)
@@ -16,7 +16,7 @@ set -euo pipefail
 
 DEST="${KANITHANJ_CV_HOME:-${HOME}/.local/share/kanithanj.cv}"
 BIN="${HOME}/.local/bin/kanithanj.cv"
-REMOTE="${KANITHANJ_CV_REMOTE:-https://github.com/p10ns11y/collab-finder.git}"
+REMOTE="${KANITHANJ_CV_REMOTE:-https://github.com/p10ns11y/kanithanj.ai.git}"
 REF="${KANITHANJ_CV_REF:-main}"
 CF_DATA="${XDG_DATA_HOME:-${HOME}/.local/share}/collab-finder"
 CONFIG_CVDATA="${XDG_CONFIG_HOME:-${HOME}/.config}/kanithanj.cv/cvdata.json"
@@ -31,7 +31,7 @@ if [[ "$SYNC" -eq 1 && -f "$DEST/.install.json" ]]; then
   REMOTE="$(node -e 'const i=require(process.argv[1]); process.stdout.write(i.remote||"")' "$DEST/.install.json")"
   REF="$(node -e 'const i=require(process.argv[1]); process.stdout.write(i.ref||"")' "$DEST/.install.json")"
   RECORDED_VENDOR="$(node -e 'const i=require(process.argv[1]); process.stdout.write(i.vendorPath||"")' "$DEST/.install.json")"
-  if [[ -z "$REMOTE" ]]; then REMOTE="https://github.com/p10ns11y/collab-finder.git"; fi
+  if [[ -z "$REMOTE" ]]; then REMOTE="https://github.com/p10ns11y/kanithanj.ai.git"; fi
   if [[ -z "$REF" ]]; then REF="main"; fi
   if [[ -z "${KANITHANJ_CV_SRC:-}" && -n "${RECORDED_VENDOR:-}" && -f "${RECORDED_VENDOR}/scripts/generate-apply-cv.tsx" ]]; then
     KANITHANJ_CV_SRC="$RECORDED_VENDOR"

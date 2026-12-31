@@ -11,7 +11,7 @@ import type { FlowEvent, Snap, View } from './flow.ts';
 import { REGIONS, type Place } from './regions.ts';
 import { uiSdkFlag } from './ui-sdk-flag.ts';
 
-const REMOVAL_URL = 'https://github.com/p10ns11y/collab-finder/issues/new?template=remove-listing.yml';
+const REMOVAL_URL = 'https://github.com/p10ns11y/kanithanj.ai/issues/new?template=remove-listing.yml';
 
 const SdkRegion = lazy(() => import('./sdk-path.tsx').then(m => ({ default: m.SdkRegion })));
 const SourceGaps = lazy(() => import('./source-gaps.tsx'));
