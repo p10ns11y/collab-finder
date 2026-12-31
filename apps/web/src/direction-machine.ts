@@ -1,4 +1,11 @@
 import { assertEvent, assign, setup } from 'xstate';
+import {
+  EMPTY_REGISTRY,
+  mergeUnchecked,
+  uncheckedFor,
+  type ConnectorCapability,
+  type ConnectorRegistry,
+} from './connector-registry.ts';
 
 export type ListingKind = 'listing';
 export type ProjectKind = 'project';
@@ -140,6 +147,21 @@ type Ctx = {
   flagReason: string | null;
   moves: ReadonlyArray<Move>;
   shown: DestinationKind | 'all';
+  registry: ConnectorRegistry;
+};
+
+const capabilityOf = (state: string): ConnectorCapability | null => {
+  if (state === 'pointing' || state === 'results' || state === 'alternatives') return 'pointing';
+  if (state === 'screening' || state === 'flagged') return 'screening';
+  if (state === 'researching' || state === 'packDraft') return 'researching';
+  if (state === 'packPreview' || state === 'awaitingApproval' || state === 'approved') return 'pack';
+  if (state === 'moved' || state === 'needsCheck' || state === 'watching' || state === 'waiting') return 'watching';
+  return null;
+};
+
+export const uncheckedForState = (state: string, registry: ConnectorRegistry): ReadonlyArray<string> => {
+  const capability = capabilityOf(state);
+  return capability ? uncheckedFor(capability, registry) : [];
 };
 
 const openKind = [
@@ -151,7 +173,7 @@ const openKind = [
   { target: 'destinationOpen.skill', guard: 'isSkill' },
 ] as const;
 
-export const directionMachine = setup({
+export const createDirectionMachine = (registry: ConnectorRegistry = EMPTY_REGISTRY) => setup({
   types: { context: {} as Ctx, events: {} as DirectionEvent },
   guards: {
     shownTypeHasMoves: ({ context, event }) => {
@@ -174,17 +196,24 @@ export const directionMachine = setup({
     isSkill: ({ context }) => context.kind === 'skill',
   },
   actions: {
-    storeMoves: assign(({ event }) => {
+    storeMoves: assign(({ context, event }) => {
       assertEvent(event, 'POINTED');
-      return { moves: event.moves ?? [], shown: 'all' as const };
+      const next = event.destinations > 0 && event.marketUsable ? 'results' : 'alternatives';
+      return { moves: event.moves ?? [], shown: 'all' as const, unchecked: uncheckedForState(next, context.registry) };
     }),
     showType: assign(({ event }) => {
       assertEvent(event, 'SHOW_TYPE');
       return { shown: event.kind };
     }),
-    pick: assign(({ event }) => {
+    pick: assign(({ context, event }) => {
       assertEvent(event, 'PICK');
-      return { id: event.id, kind: event.kind, flagReason: null, unchecked: [], record: null };
+      return {
+        id: event.id,
+        kind: event.kind,
+        flagReason: null,
+        unchecked: uncheckedForState('screening', context.registry),
+        record: null,
+      };
     }),
     resetAsk: assign(() => ({
       kind: null,
@@ -200,16 +229,21 @@ export const directionMachine = setup({
       assertEvent(event, ['SCREEN_HIDE', 'SCREEN_FLAG']);
       return { flagReason: event.reason };
     }),
-    noteUnchecked: assign(({ event }) => {
+    notePointing: assign(({ context }) => ({ unchecked: uncheckedForState('pointing', context.registry) })),
+    noteResearching: assign(({ context }) => ({ unchecked: uncheckedForState('researching', context.registry) })),
+    noteUnchecked: assign(({ context, event }) => {
       assertEvent(event, 'RESEARCHED');
-      return { unchecked: event.unchecked };
+      return { unchecked: mergeUnchecked(event.unchecked, uncheckedForState('researching', context.registry)) };
     }),
+    notePack: assign(({ context }) => ({ unchecked: uncheckedForState('packPreview', context.registry) })),
+    noteWatching: assign(({ context }) => ({ unchecked: uncheckedForState('watching', context.registry) })),
     approve: assign(({ context }) => ({ approvedVersion: context.version })),
     edited: assign(({ context }) => ({ version: context.version + 1, approvedVersion: null })),
-    recordMove: assign(({ event }) => {
+    recordMove: assign(({ context, event }) => {
       assertEvent(event, 'HE_MOVED');
-      return { record: event.record };
+      return { record: event.record, unchecked: uncheckedForState('watching', context.registry) };
     }),
+    notePackDraft: assign(({ context }) => ({ unchecked: uncheckedForState('packDraft', context.registry) })),
   },
 }).createMachine({
   id: 'direction',
@@ -224,9 +258,10 @@ export const directionMachine = setup({
     flagReason: null,
     moves: [],
     shown: 'all',
+    registry,
   },
   states: {
-    ask: { on: { DESCRIBE: 'pointing' } },
+    ask: { on: { DESCRIBE: { target: 'pointing', actions: 'notePointing' } } },
     pointing: {
       on: {
         POINTED: [
@@ -262,7 +297,7 @@ export const directionMachine = setup({
         SCREEN_FLAG: { target: 'flagged', actions: 'flag' },
       },
     },
-    flagged: { on: { HE_KEEPS: openKind, HE_DROPS: 'results' } },
+    flagged: { on: { HE_KEEPS: openKind, HE_DROPS: { target: 'results', actions: 'notePointing' } } },
     destinationOpen: {
       initial: 'listing',
       states: {
@@ -273,13 +308,13 @@ export const directionMachine = setup({
         person: {},
         skill: {},
       },
-      on: { PREPARE: 'researching', BACK: 'results' },
+      on: { PREPARE: { target: 'researching', actions: 'noteResearching' }, BACK: { target: 'results', actions: 'notePointing' } },
     },
     researching: { on: { RESEARCHED: { target: 'packDraft', actions: 'noteUnchecked' } } },
-    packDraft: { on: { DRAFTED: 'packPreview' } },
+    packDraft: { on: { DRAFTED: { target: 'packPreview', actions: 'notePack' } } },
     packPreview: {
       on: {
-        HE_EDITS: { target: 'packDraft', actions: 'edited' },
+        HE_EDITS: { target: 'packDraft', actions: ['edited', 'notePackDraft'] },
         HE_REVIEWS: 'awaitingApproval',
       },
     },
@@ -298,11 +333,11 @@ export const directionMachine = setup({
     },
     moved: {
       on: {
-        CONFIRMATION_SEEN: 'watching',
+        CONFIRMATION_SEEN: { target: 'watching', actions: 'noteWatching' },
         NO_CONFIRMATION: 'needsCheck',
       },
     },
-    needsCheck: { on: { HE_CONFIRMS: 'watching' } },
+    needsCheck: { on: { HE_CONFIRMS: { target: 'watching', actions: 'noteWatching' } } },
     watching: {
       on: {
         DECLINE_SEEN: 'declined',
@@ -314,6 +349,8 @@ export const directionMachine = setup({
     nextStage: {},
     waiting: { on: { DECLINE_SEEN: 'declined', NEXT_STAGE_SEEN: 'nextStage' } },
     captured: {},
-    dropped: { on: { BACK: 'results' } },
+    dropped: { on: { BACK: { target: 'results', actions: 'notePointing' } } },
   },
 });
+
+export const directionMachine = createDirectionMachine();

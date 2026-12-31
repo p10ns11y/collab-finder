@@ -5,6 +5,9 @@ import {
   type HiddenRow, type MatchProfile, type MatchResult, type MatchRow, type PublicPool, type VisitorError,
 } from '../../../packages/core/src/index.ts';
 import { resultsMachine } from './results-machine.ts';
+import { directionMachine } from './direction-machine.ts';
+import { pointWithoutConnectors } from './direction-local.ts';
+import { UncheckedLines } from './unchecked-lines.tsx';
 import { Alert, Badge, Button, Input, LayoutPopover, Stack, Textarea } from './ui/index.ts';
 
 const ranked = (result: MatchResult): MatchRow[] => [...result.groups.fitsNow, ...result.groups.stepTowardGoal, ...result.groups.stretch];
@@ -104,11 +107,17 @@ function RoleCard({ row, open, onToggle }: { row: MatchRow; open: boolean; onTog
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const actor = useMemo(() => createActor(resultsMachine).start(), []);
+  const direction = useMemo(() => createActor(directionMachine).start(), []);
   const [step, setStep] = useState(actor.getSnapshot().value);
+  const [unchecked, setUnchecked] = useState<ReadonlyArray<string>>([]);
   useEffect(() => {
     const sub = actor.subscribe(s => setStep(s.value));
     return () => { sub.unsubscribe(); actor.stop(); };
   }, [actor]);
+  useEffect(() => {
+    const sub = direction.subscribe(s => setUnchecked(s.context.unchecked));
+    return () => { sub.unsubscribe(); direction.stop(); };
+  }, [direction]);
   const [description, setDescription] = useState('');
   const [result, setResult] = useState<MatchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -131,12 +140,24 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     const ask = profile(over);
     if (ask.description.trim().length < MIN_CHARS) { setError(`At least ${MIN_CHARS} characters.`); return; }
     const r = match(ask, pool, { limit: pool.rows.length });
-    if (r.isErr()) { setResult(null); setError(errorText(r.error)); return; }
+    const drive = () => {
+      if (direction.getSnapshot().can({ type: 'EDIT' })) direction.send({ type: 'EDIT' });
+      direction.send({ type: 'DESCRIBE', text: ask.description });
+      const pointed = pointWithoutConnectors({ description: ask.description, pool, now: new Date() });
+      direction.send({ type: 'POINTED', destinations: pointed.destinations, marketUsable: pointed.marketUsable, moves: pointed.moves });
+    };
+    if (r.isErr()) {
+      setResult(null);
+      setError(errorText(r.error));
+      if (r.error.kind === 'ZeroResults') drive();
+      return;
+    }
     setError(null);
     setResult(r.value);
     setMore(false);
     setOpenId(null);
     actor.send({ type: 'MATCHED' });
+    drive();
   };
 
   const rows = result ? ranked(result) : [];
@@ -233,6 +254,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           )}
         </div>
       )}
+      <UncheckedLines lines={unchecked} />
     </section>
   );
 }

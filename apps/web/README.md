@@ -45,3 +45,7 @@ flowchart LR
 ## Page tools (WebMCP)
 
 The official `@w3c/webmcp-polyfill` is loaded after first paint, and only when a native `document.modelContext` or `navigator.modelContext` is missing. The current form is annotated with `toolname="find_roles_form"` (no `toolautosubmit`), a distinct name so it does not collide with the `find_roles` tool, which stays available on the home page. The same page also registers `find_roles`, `tailor_cv` and `show_apply_pack` through `registerTool`, because the polyfill does not yet implement declarative forms. All three stay in the tab and are read-only: they do not apply or send. If a call asks to apply or send, a person must confirm in the page, and the page still does not apply or send. Rebuilding the live surfaces with UI SDK components is a later step.
+
+## Connector contract
+
+The connector registry is empty by default. A connector is read-only: `writes` must be an empty list, and a connector with missing or non-empty writes is refused. A request carries the person's input only after that connector is connected and the person chooses to send it. A connector can never submit, send, pay or sign.
