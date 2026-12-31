@@ -1,48 +1,12 @@
 # Cleanup inventory (phase A)
 
-Phase A only. This file is the keep-or-archive list for review. Nothing is deleted until two reviewers sign off.
+Phase A only. This file is a factual inventory for the product owner (Kanithanj Desk). The Decision column is blank. This inventory does not choose what stays or leaves. Nothing is deleted in this phase.
 
-Scope: `apps/web` (the public site) plus shared repo scripts, `apps/web/check`, and CI workflow steps. `apps/desktop` and `src-tauri` are out of scope and stay untouched.
-
-Job-seeker flow used as the keep test:
-
-1. Open `/`.
-2. Read the header freshness line.
-3. Answer “What work have you been doing?” and choose Find directions.
-4. Read the direction sentence, move cards, last-checked line, and stale banner.
-5. Open a move, prepare a pack, approve, hand off, and optionally track.
-6. Use privacy, compare, listing removal, and offline reload as supporting pages.
-
-Reachability was traced from `apps/web/index.html` → `src/main.tsx` → `/compare` or `ProofProvider` + `App`. `App` shows `ResultsScreen` unless `location.hash === '#all'` or the query has `all`.
+Scope: `apps/web` (the public site) plus shared repo scripts, `apps/web/check`, and CI workflow steps. `apps/desktop` and `src-tauri` are out of scope.
 
 There is no repo-root `check/` directory. Unit checks live in `apps/web/check`. Shared scripts live in `scripts/`.
 
-## Summary
-
-| | Count | Notes |
-|---|---:|---|
-| Inventory rows | 189 | routes, files, deps, CI steps, script groups |
-| KEEP | 146 | on the direction flow or a named check |
-| ARCHIVE | 9 | unused or not end-to-end; restore SHA given |
-| MAYBE | 34 | reviewers decide |
-| Estimated lines removed if ARCHIVE only | 552 | eight unused files; unused CSS rules are extra |
-| Estimated lines if MAYBE old-flow files also leave | ~2,400 plus 36,488 in `docs/visualizer-runs` | only after sign-off |
-| Dependencies removed now | 0 | knip found no unused `apps/web` package; depcheck’s `tailwindcss` hit is a false positive (`@import 'tailwindcss'` in `src/index.css`) |
-| Dependencies that MAYBE leave later | 2 | `@ui-sdk/core`, `@ui-sdk/react` if the `ui-sdk=1` path leaves |
-| Entry chunk now | 391,285 B | `apps/web/dist/assets/index-f-U5kfWc.js`; baseline 377,158 B; cap 396,015 B |
-| Entry impact of ARCHIVE now | ~0 B | ARCHIVE files are not on the default entry graph |
-| Lazy bytes tied to MAYBE old flow / UI SDK | ~242 kB uncompressed | flow×2 83,336; stage×2 8,564; source-gaps UI 1,069; sdk-path 108,189; sheet-presentation 39,229 |
-
-Build used for chunk names: `pnpm --filter @kanithanj/web build`.
-
-Duplicate chunk names:
-
-- `flow-*`, `stage-*`, `person-confirm-*`: intentional retry copies from `import('…?r=1')` in `App.tsx`. Same byte size twice.
-- `source-gaps-*`: two different modules. `source-gaps-e54m0utE.js` is `packages/core` gap guidance (imported by WebMCP). `source-gaps-BYBfSBZ2.js` is the `/?all` panel.
-
-MUST KEEP even if nearby MAYBE files leave: direction screen and move cards; freshness line and stale banner; privacy scans and client-leak checks; `sw.template.js` and `sw-update.ts` (urgent freeze fix in another PR; do not edit); `deploy-build.ts`, `pool-source.json`, `vercel.json`; empty connector registry; WebMCP / polyfill wiring; tests for kept surfaces.
-
-## Reachability
+## How reachability was traced
 
 ```text
 index.html
@@ -55,255 +19,304 @@ index.html
       ?ui-sdk=1 and showAll : sdk-path region picker / results
 ```
 
-Default `/` Playwright coverage: `tests/direction-kd.spec.ts`, `tests/results.spec.ts`, and the reveal cases in `tests/web.spec.ts`. Most of `web.spec.ts` and all of `flow.spec.ts` open `/?all` or `/#all`.
+Reachability classes used below:
+
+- `direction`: reached from `/` or from a page linked on that visit (`/compare`, `/privacy`), or loaded as a module on that visit.
+- `old-route`: reached only when the hash is `#all` or the query has `all` (UI SDK also needs `ui-sdk=1`).
+- `unreachable`: no browser entry and, where noted, no package-script or CI caller.
+- `check`: test, build, deploy, or CI file. Not a browser page.
+- `shared`: desktop or Tauri script or workflow outside the public-site entry graph.
+
+A module can load on `/` while its visible UI appears only on the old route. Those rows say so in the evidence column. `flow.ts` and `stage.tsx` load on every pool load because `App.tsx` waits for both before `setPool`.
+
+Default `/` Playwright coverage: `tests/direction-kd.spec.ts`, `tests/results.spec.ts`, and the reveal cases in `tests/web.spec.ts`. Most of `web.spec.ts` and almost all of `flow.spec.ts` open `/?all` or `/#all`.
+
+## Summary
+
+| Reachability | Count |
+|---|---:|
+| direction | 64 |
+| old-route | 8 |
+| unreachable | 13 |
+| check | 113 |
+| shared | 23 |
+| Inventory rows | 221 |
+
+| Build fact | Value |
+|---|---|
+| Entry chunk | 391,285 B (`apps/web/dist/assets/index-f-U5kfWc.js`) |
+| Entry baseline / cap | 377,158 B / 396,015 B |
+| knip unused files | `public/legal.css` (false: `privacy.html` links it); `scripts/generate-llms.ts` |
+| depcheck unused | `tailwindcss` (false: `@import 'tailwindcss'` in `src/index.css`) |
+| Duplicate chunks | `flow-*`, `stage-*`, `person-confirm-*` are retry copies from `import('…?r=1')`. `source-gaps-*` are two modules: core gap guidance and the old-route panel. |
+
+Build used for chunk names: `pnpm --filter @kanithanj/web build`.
 
 ## Routes and screens
 
-| Path | What it does | Verdict | Reason |
-|---|---|---|---|
-| `/` | Direction ask → moves → pack → track | KEEP | Steps 1–5 of the job-seeker flow |
-| `/compare` | Public comparison page | KEEP | Linked from header and footer; `tests/compare.spec.ts` |
-| `/privacy` | Privacy and terms | KEEP | Footer link; offline privacy test |
-| `/llms.txt`, `/llms-full.txt` | Tool catalog for agents | KEEP | WebMCP / agent discovery; `check/llms.test.ts` |
-| `/robots.txt` | Allow crawl | KEEP | Static deploy file |
-| `/?all` and `#all` | Older describe-yourself form, three groups, CV outline, apply pack | MAYBE | Reachable from “Show all options” and from WebMCP `find_roles` (`showAllOptions` sets `#all`). Not the default `/` path. Open question: keep this second flow, or rewire WebMCP onto the direction screen first? |
-| `/?ui-sdk=1&all` | UI SDK region picker and results | MAYBE | Only when both flags are set. Default direction screen never loads `sdk-path`. Open question: is the UI SDK path still an approved experiment? |
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | Default public page: direction ask, moves, pack, track. | direction | `index.html` loads `main.tsx`. `App` renders `ResultsScreen` unless `location.hash === '#all'` or the query has `all` (`App.tsx` `wantsAll`). | browser entry | `main.tsx` → `ProofProvider` + `App` → `ResultsScreen` | `tests/direction-kd.spec.ts`, `tests/results.spec.ts`, reveal cases in `tests/web.spec.ts` | none | 18 lines, 749 B | `82ece3e2283a04744fc1e8f1f52efbd6a95da956` |  |  |
+| `/compare` | Public comparison page. | direction | `main.tsx` splits `pathname === '/compare'`. Header and footer on `/` link to `/compare`. | `main.tsx` | `compare.tsx`, `compare-copy.ts` | `tests/compare.spec.ts`, `check/compare.test.ts` | none | 202 lines, 7273 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  |  |
+| `/privacy` | Privacy and terms page. | direction | Footer on `/` and `/compare` link `href="/privacy"`. `vercel.json` serves `privacy.html`. | footer links | `public/privacy.html`, `public/legal.css` | offline privacy case in `tests/web.spec.ts`; `check/sw.test.ts` | none | 52 lines, 3086 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  | required by the privacy page the footer links |
+| `/llms.txt and /llms-full.txt` | Tool catalog files for SI tool discovery. | direction | Static files under `public/`. `rg llms.txt apps/web` hits deploy, vercel headers, and `check/llms.test.ts`. | deploy output | `scripts/llms-text.ts` content | `check/llms.test.ts` | none | 25 lines, 2194 B | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |  |  |
+| `/robots.txt` | Crawl allow file. | direction | `public/robots.txt`. `deploy-build.ts` checks deploy output. | deploy output | none | `scripts/deploy-build.ts` | none | 2 lines, 23 B | `43cadfcfc0990590424aaab495bb84d23a6c5274` |  |  |
+| `/?all and #all` | Older describe-yourself form, result groups, CV outline, apply pack. | old-route | `App.tsx`: `wantsAll` is true when hash is `#all` or query has `all`. Direction screen link `href="#all"`. WebMCP `find_roles` calls `showAllOptions`, which sets `#all`. Most `web.spec.ts` cases and almost all `flow.spec.ts` cases call `page.goto('/?all')` or `page.goto('/#all')`. | `App.tsx` when `showAll` | `flow.ts`, `stage.tsx`, `source-gaps.tsx`, `person-confirm.tsx` cards, `cards.tsx` Groups | `tests/flow.spec.ts`, most of `tests/web.spec.ts`, `check/flow.test.ts`, `check/contract.test.ts` | none | 343 lines, 21449 B | `3ab6ee5f1c97d21ea0b4057a954151084e118c30` |  | removing the `#all` form breaks WebMCP `find_roles` reveal and `showCvOutline` / `showApplyPack`, which return false unless `showAll` |
+| `/?ui-sdk=1&all` | UI SDK region picker and results. | old-route | `ui-sdk-flag.ts` reads `ui-sdk=1`. `SdkRegion` renders only inside the `showAll` form. `tests/web.spec.ts` opens `/?ui-sdk=1&all`. | `App.tsx` when both flags are set | `sdk-path.tsx`, `@ui-sdk/core`, `@ui-sdk/react` | ui-sdk case in `tests/web.spec.ts`; `check/chunks.test.ts` and `check/precache.test.ts` keep sdk chunks lazy | none | 378 lines, 15787 B | `823f97be25176d47d2630734be649f945955e851` |  | removing `@ui-sdk/core` or `@ui-sdk/react` breaks `sdk-path.tsx` |
 
-## App shell and direction flow (KEEP)
+## App shell, direction flow, and related modules
 
-| Path | What it does | Verdict | Reason |
-|---|---|---|---|
-| `apps/web/index.html` | HTML entry | KEEP | Real entry |
-| `apps/web/src/main.tsx` | Root render, compare split, service-worker watch | KEEP | Entry; starts update watch in production |
-| `apps/web/src/App.tsx` | Shell: pool load, header freshness, default vs `#all`, WebMCP host | KEEP | Loads the direction screen and WebMCP. The `#all` form inside this file is MAYBE with the old flow |
-| `apps/web/src/results-screen.tsx` | Direction screen | KEEP | Ask, moves, freshness, stale banner, tracking |
-| `apps/web/src/direction-stage.tsx` | Stage line, flagged list, About me | KEEP | Direction progress and About me |
-| `apps/web/src/direction-move-card.tsx` | Move cards | KEEP | Move cards on the direction screen |
-| `apps/web/src/direction-pack.tsx` | Pack prepare / approve / handoff | KEEP | Pack step |
-| `apps/web/src/direction-tracking.tsx` | Opt-in local tracking | KEEP | Track step |
-| `apps/web/src/direction-data.ts` | Build moves, packs, stale warning | KEEP | Direction data |
-| `apps/web/src/direction-machine.ts` | Direction xstate machine | KEEP | Direction state |
-| `apps/web/src/direction-catalog.ts` | Kind labels | KEEP | Move-type chips |
-| `apps/web/src/tracking-store.ts` | Opt-in localStorage | KEEP | Track step |
-| `apps/web/src/unchecked-lines.tsx` | Unchecked connector lines | KEEP | Empty-registry honesty on the direction screen |
-| `apps/web/src/connector-registry.ts` | Empty registry contract | KEEP | MUST KEEP empty connector registry |
-| `apps/web/src/connectors.ts` | Runtime registry used by the direction screen | KEEP | Direction prepare/research; default list is empty |
-| `apps/web/src/page-tools.ts` | CV outline, apply pack, typed phrases | KEEP | Direction packs call `buildCvOutline` / `buildApplyPack`; WebMCP uses the same helpers |
-| `apps/web/src/regions.ts` | Region ids | KEEP | WebMCP filters and old form; still imported by `App.tsx` |
-| `apps/web/src/ui/index.ts` | UI re-exports | KEEP | Direction screen imports Alert/Button/Input/Select/Stack/Badge |
-| `apps/web/src/ui/layout.tsx` | Stack (used); FilterBar and Inline (unused) | KEEP | `ResultsScreen` uses `Stack`. Unused exports noted below |
-| `apps/web/src/components/ui/alert.tsx` | Alert | KEEP | Ask errors, stale/alternatives |
-| `apps/web/src/components/ui/button.tsx` | Button | KEEP | Find directions and pack actions |
-| `apps/web/src/components/ui/badge.tsx` | Badge | KEEP | Move cards and compare |
-| `apps/web/src/components/ui/card.tsx` | Card | KEEP | Compare and person-confirm |
-| `apps/web/src/components/ui/field.tsx` | Input, Label, Select, Textarea | KEEP | Direction paste/About me; Label used on `#all` form |
-| `apps/web/src/lib/utils.ts` | `cn` | KEEP | UI class merge |
-| `apps/web/src/index.css` | App CSS, chips, SW refresh notice | KEEP | Direction layout and update notice |
-| `apps/web/src/tokens.json` | Design tokens | KEEP | `tokens-css.ts` input |
-| `apps/web/src/tokens.css` | Generated theme | KEEP | Imported by `index.css` |
-| `apps/web/src/compare.tsx` | Compare page | KEEP | `/compare` |
-| `apps/web/src/compare-copy.ts` | Compare copy | MAYBE | Page is linked, but copy talks about harnesses, SI models, and unfinished private-engine work. Open question: rewrite for a job seeker, or keep as a public comparison? |
-| `apps/web/src/sw-update.ts` | Service-worker update watch | KEEP | MUST KEEP; do not edit in this cleanup |
-| `apps/web/sw.template.js` | Service worker | KEEP | MUST KEEP; do not edit in this cleanup |
-| `apps/web/src/webmcp.ts` | WebMCP tools + polyfill load | KEEP | MUST KEEP approved WebMCP hooks |
-| `apps/web/src/webmcp-attrs.d.ts` | Declarative tool attributes | KEEP | `#all` form `toolname` attributes |
-| `apps/web/src/tool-catalog.ts` | Tool names and schemas | KEEP | WebMCP + llms |
-| `apps/web/src/person-confirm.tsx` | Confirm dialog and apply-pack cards | KEEP | WebMCP apply/send confirm; also `#all` cards |
-| `apps/web/src/person-confirm-retries.d.ts` | `*?r=1` module type | KEEP | Retry imports in `App.tsx` |
-| `apps/web/public/privacy.html` | Privacy page | KEEP | Footer link; offline privacy test. The local-storage sentence is MAYBE in the copy table below |
-| `apps/web/public/legal.css` | Privacy page CSS | KEEP | `privacy.html` links `/legal.css`; knip missed the HTML link |
-| `apps/web/public/llms.txt` | Short tool list | KEEP | Agent discovery |
-| `apps/web/public/llms-full.txt` | Full tool schemas | KEEP | Agent discovery |
-| `apps/web/public/robots.txt` | Robots | KEEP | Deploy static file |
-| `apps/web/src/flow.ts` | Old find/match/pack machine | MAYBE | Loaded on every visit; WebMCP reads `Snap`. UI is `#all` only. Open question: keep until WebMCP is rewired? |
-| `apps/web/src/stage.tsx` | Old step rail and result groups | MAYBE | Rendered only when `showAll`. Chunks `stage-*.js` |
-| `apps/web/src/source-gaps.tsx` | “Sources to add” panel | MAYBE | Rendered only on `#all`. WebMCP returns gap text without this panel |
-| `apps/web/src/cards.tsx` | ProofProvider + old result cards | MAYBE | `main.tsx` always wraps `ProofProvider`, but `Groups` / “I’m interested” render only on `#all`. Open question: drop the provider from the default entry? |
-| `apps/web/src/breadth.ts` | Writes found-count to localStorage | MAYBE | Imported only by `cards.tsx`. Same `#all` proof UI |
-| `apps/web/src/sdk-path.tsx` | UI SDK pickers | MAYBE | `?ui-sdk=1` and `#all` only |
-| `apps/web/src/ui-sdk-flag.ts` | Reads `ui-sdk=1` | MAYBE | Same flag path |
-| `apps/web/src/results-machine.ts` | Older 4-state results machine | MAYBE | Live `ResultsScreen` uses `direction-machine`. `rg results-machine apps/web/src` hits only this file. Still used by liturgy, `results-liturgy.test.ts`, and the SI harness. Open question: retire with the harness results machine? |
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `apps/web/index.html` | HTML entry. | direction | `main.tsx` is the module script. | browser | `src/main.tsx` | build, `check/chunks.test.ts`, `deploy-build.ts` | none | 18 lines, 749 B | `82ece3e2283a04744fc1e8f1f52efbd6a95da956` |  |  |
+| `apps/web/src/main.tsx` | Root render, `/compare` split, production service-worker watch. | direction | `index.html` loads `/src/main.tsx`. | `index.html` | `App.tsx`, `cards.tsx`, `sw-update.ts`, `index.css`, lazy `compare.tsx` | `check/sw.test.ts` | none | 30 lines, 1007 B | `f835b78dd76ec234d772e5389b48dba0bf880df0` |  | part of the SW update logic: production calls `watchUpdates` |
+| `apps/web/src/App.tsx` | Shell: pool load, header freshness, direction vs `#all`, WebMCP host, confirm pane. | direction | Rendered by `main.tsx` on every non-compare visit. `loadPool` always `Promise.all([loadFlow(), loadStage()])` before `setPool`. | `main.tsx` | `flow.ts`, `stage.tsx`, `results-screen.tsx`, `webmcp.ts`, `person-confirm.tsx`, `source-gaps.tsx`, `sdk-path.tsx`, `regions.ts`, `ui-sdk-flag.ts`, UI primitives | `check/app-confirm.test.ts`, `check/contract.test.ts` | none | 343 lines, 21449 B | `3ab6ee5f1c97d21ea0b4057a954151084e118c30` |  | Pinned by owner request (freshness line). Removing `flow.ts` or `stage.tsx` breaks pool load on `/`. Removing WebMCP host wiring breaks approved WebMCP hooks. |
+| `apps/web/src/results-screen.tsx` | Direction screen: ask, moves, last-checked line, stale warning, tracking, Show all options. | direction | `App.tsx` lazy-loads it when `!showAll && pool`. `rg results-freshness apps/web/src` hits this file. `rg stale-warning` hits this file. | `App.tsx` | direction-* modules, `connector-registry.ts`, `connectors.ts`, `tracking-store.ts`, `unchecked-lines.tsx`, `ui/index.ts` | `check/direction.test.ts`, `check/type-scale.test.ts`, `tests/direction-kd.spec.ts`, `tests/results.spec.ts` | none | 691 lines, 28940 B | `c6659d06c931030ecf325e3f8e92e263a27b65be` |  | Pinned by owner request (direction flow, move cards, freshness line, stale banner). |
+| `apps/web/src/direction-stage.tsx` | Stage line, flagged list, About me. | direction | Imported by `results-screen.tsx`. | `results-screen.tsx` | `direction-data.ts`, `tracking-store.ts`, `ui/index.ts` | `check/direction.test.ts` | none | 227 lines, 9304 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  | Pinned by owner request (direction flow). |
+| `apps/web/src/direction-move-card.tsx` | Move cards. | direction | Imported by `results-screen.tsx`. | `results-screen.tsx` | `direction-data.ts`, `direction-pack.tsx`, `ui/index.ts` | `check/direction.test.ts`, direction Playwright | none | 258 lines, 9428 B | `3ab6ee5f1c97d21ea0b4057a954151084e118c30` |  | Pinned by owner request (move cards). |
+| `apps/web/src/direction-pack.tsx` | Pack prepare, approve, handoff. | direction | Imported by `direction-move-card.tsx`. | `direction-move-card.tsx` | `direction-data.ts`, `ui/index.ts` | `check/direction.test.ts` | none | 297 lines, 11857 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  | Pinned by owner request (direction flow). |
+| `apps/web/src/direction-tracking.tsx` | Opt-in local tracking UI. | direction | Imported by `results-screen.tsx`. | `results-screen.tsx` | `direction-catalog.ts`, `tracking-store.ts`, `ui/index.ts` | `check/direction.test.ts` | none | 102 lines, 3544 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  | Pinned by owner request (direction flow). |
+| `apps/web/src/direction-data.ts` | Build moves, packs, stale warning. Calls `buildCvOutline`, `buildApplyPack`, `typedPhrases`. | direction | Imported by direction screen modules and the SI harness. | `results-screen.tsx`, `direction-stage.tsx`, `direction-pack.tsx`, `direction-move-card.tsx`, `harness/si-session.ts` | `direction-catalog.ts`, `direction-machine.ts`, `connectors.ts`, `page-tools.ts`, `tracking-store.ts` | `check/direction.test.ts` | live pointing lives here; `direction-local.ts` is a separate older helper | 649 lines, 25593 B | `6e9bef350cd61efbe9c4575fbe8c87aac6be119f` |  | Pinned by owner request (direction flow). Removing `page-tools.ts` breaks pack build in this file. |
+| `apps/web/src/direction-machine.ts` | Direction xstate machine. | direction | Imported by direction modules, liturgy export, and the SI harness. | direction modules, `liturgy-export-graph.ts`, `si-session.ts` | `connector-registry.ts` | `check/direction-machine.test.ts`, liturgy | none | 370 lines, 12233 B | `5b58c7dd39b830ea647e90bfff9002774066f613` |  | Pinned by owner request (direction flow). |
+| `apps/web/src/direction-catalog.ts` | Kind labels. | direction | Imported by `direction-data.ts`, `direction-tracking.tsx`, `results-screen.tsx`. | those three | `direction-machine.ts` | `check/direction.test.ts` | none | 37 lines, 1555 B | `6e9bef350cd61efbe9c4575fbe8c87aac6be119f` |  |  |
+| `apps/web/src/tracking-store.ts` | Opt-in localStorage for tracking. | direction | Imported by direction screen modules. | direction modules, `si-session.ts` | `direction-machine.ts` | `check/direction.test.ts` | none | 135 lines, 3399 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  |  |
+| `apps/web/src/unchecked-lines.tsx` | Unchecked connector lines. | direction | Imported by `results-screen.tsx`. | `results-screen.tsx` | none | direction tests | none | 8 lines, 327 B | `3ab6ee5f1c97d21ea0b4057a954151084e118c30` |  | Pinned by owner request (empty connector registry honesty on the direction screen). |
+| `apps/web/src/connector-registry.ts` | Empty registry contract. | direction | Imported by `results-screen.tsx` and `direction-machine.ts`. | those two, direction checks | none | `check/connector-registry.test.ts`, direction checks | none | 132 lines, 5320 B | `c6659d06c931030ecf325e3f8e92e263a27b65be` |  | Pinned by owner request (empty connector registry). |
+| `apps/web/src/connectors.ts` | Runtime registry. Default list is empty. | direction | Imported by `direction-data.ts` and `results-screen.tsx`. | those two, fixture, `check/direction.test.ts` | `direction-machine.ts` | `check/direction.test.ts` | none | 137 lines, 5076 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  | Pinned by owner request (empty connector registry). |
+| `apps/web/src/page-tools.ts` | CV outline, apply pack, typed phrases, confirm helpers. | direction | `direction-data.ts` imports `buildCvOutline`, `buildApplyPack`, `typedPhrases`. WebMCP and `llms-text.ts` import the same helpers. | `direction-data.ts`, `flow.ts`, `webmcp.ts`, `person-confirm.tsx`, `tool-catalog.ts`, `llms-text.ts`, harness, several checks | `regions.ts` | `check/page-tools.test.ts`, `check/llms.test.ts`, flow checks | none | 190 lines, 8496 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  | removing `page-tools.ts` breaks direction pack build, WebMCP tools, and `llms-text.ts` |
+| `apps/web/src/regions.ts` | Region ids. | direction | Imported by `App.tsx`, `page-tools.ts`, `tool-catalog.ts`, `sdk-path.tsx`. | those files, `llms-text.ts`, `check/llms.test.ts` | none | `check/llms.test.ts` | none | 8 lines, 478 B | `ca7ecbfdf8f46d4b1d3cc9048ca4724a32b7256a` |  |  |
+| `apps/web/src/ui/index.ts` | UI re-exports, including unused `LayoutPopover`, `FilterBar`, and `Inline`. | direction | Direction modules import named exports from this file. `rg LayoutPopover apps/web` hits only this file and `popover.tsx`. | direction modules | `alert`, `badge`, `button`, `card`, `field`, `popover`, `layout` | typecheck | none | 7 lines, 404 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  | removing `popover.tsx` without editing this file breaks the `LayoutPopover` re-export |
+| `apps/web/src/ui/layout.tsx` | `Stack` (used). `FilterBar` and `Inline` have no screen importer. `FilterBar` calls `useNarrow`. | direction | `results-screen.tsx` imports `Stack` from `ui/index.ts`. `rg "FilterBar\|Inline" apps/web` hits only `ui/index.ts` and this file. | `ui/index.ts` | `lib/media.ts`, `lib/utils.ts`, `button.tsx` | typecheck | none | 33 lines, 1664 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  | removing `media.ts` breaks this file because `FilterBar` imports `useNarrow` |
+| `apps/web/src/components/ui/alert.tsx` | Alert. | direction | Imported by `App.tsx`, `stage.tsx`, and `ui/index.ts`. | those files | `lib/utils.ts` | direction UI | none | 19 lines, 769 B | `6f4c351320a13eaf007528723b23d3f2e9edab79` |  |  |
+| `apps/web/src/components/ui/button.tsx` | Button. | direction | Imported by `App.tsx`, direction modules via `ui/index.ts`, `stage.tsx`, `person-confirm.tsx`. | those files | `lib/utils.ts` | direction UI | none | 24 lines, 1150 B | `6e9bef350cd61efbe9c4575fbe8c87aac6be119f` |  |  |
+| `apps/web/src/components/ui/badge.tsx` | Badge. | direction | Imported by `direction-move-card.tsx`, `compare.tsx`, `cards.tsx`. | those files | `lib/utils.ts` | direction UI | none | 19 lines, 776 B | `6f4c351320a13eaf007528723b23d3f2e9edab79` |  |  |
+| `apps/web/src/components/ui/card.tsx` | Card. | direction | `compare.tsx`, `cards.tsx`, and `person-confirm.tsx` import the component. `check/direction.test.ts` reads this file. Direction move cards use Badge, not Card. | `compare.tsx`, `cards.tsx`, `person-confirm.tsx`, `ui/index.ts` | `lib/utils.ts` | `check/direction.test.ts` | none | 6 lines, 297 B | `dbf6d8653ac76aab8198ab262cd3ef17aeaace5c` |  |  |
+| `apps/web/src/components/ui/field.tsx` | Input, Label, Select, Textarea. | direction | Direction screen imports Input/Select/Textarea. `#all` form in `App.tsx` also uses Label. | `App.tsx`, `ui/index.ts` | `lib/utils.ts` | direction UI | none | 17 lines, 897 B | `823f97be25176d47d2630734be649f945955e851` |  |  |
+| `apps/web/src/lib/utils.ts` | `cn` class merge. | direction | Imported by UI primitives and `layout.tsx`. | UI primitives, `layout.tsx` | clsx, tailwind-merge | typecheck | none | 6 lines, 169 B | `6f4c351320a13eaf007528723b23d3f2e9edab79` |  |  |
+| `apps/web/src/index.css` | App CSS, chips, reveal, SW refresh notice. Also defines unused `.reveal-late` and `.pop`. | direction | `main.tsx` imports this file. `rg "className=.*reveal" apps/web/src` hits `results-screen.tsx`. `rg reveal-late apps/web --glob '!index.css'` finds no caller. `rg` for class `pop` outside this file finds no UI caller. | `main.tsx` | `tokens.css`, tailwindcss | build | none | 91 lines, 3041 B | `f835b78dd76ec234d772e5389b48dba0bf880df0` |  | Pinned by owner request (SW update notice styles `.sw-refresh`). File stays on the entry graph. Unused rules are a separate row. |
+| `apps/web/src/index.css rules `.reveal-late` and `.pop`` | Animation classes defined in `index.css`. | unreachable | `rg reveal-late apps/web --glob '!**/index.css'` → no hits. No `className` in `src` uses `pop`. `.reveal` is used by `results-screen.tsx`. | none outside `index.css` | none | none | none | 91 lines, 3041 B | `f835b78dd76ec234d772e5389b48dba0bf880df0` |  | removing these rules does not break a named check; the file itself is on the direction graph |
+| `apps/web/src/tokens.json` | Design tokens, including a dark block. | direction | `tokens-css.ts` reads this file. `check/direction.test.ts` asserts dark tokens never ship. | `tokens-css.ts`, `check/direction.test.ts` | none | `check/direction.test.ts` | none | 102 lines, 1747 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  |  |
+| `apps/web/src/tokens.css` | Generated theme. | direction | `index.css` imports `./tokens.css`. Build runs `tokens-css.ts`. | `index.css` | none | build | none | 53 lines, 1527 B | `dbf6d8653ac76aab8198ab262cd3ef17aeaace5c` |  | removing this file breaks the CSS import in `index.css` until `tokens-css.ts` regenerates it |
+| `apps/web/src/compare.tsx` | Compare page. | direction | Lazy import from `main.tsx` on `/compare`. | `main.tsx` | `compare-copy.ts`, Badge, Card | `tests/compare.spec.ts`, `check/compare.test.ts` | none | 202 lines, 7273 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  |  |
+| `apps/web/src/compare-copy.ts` | Compare page copy. | direction | Imported by `compare.tsx`. | `compare.tsx` | none | `check/compare.test.ts`, `tests/compare.spec.ts` | paired with `docs/COMPARE.md` | 237 lines, 11906 B | `cdb56bc761976023b1fd6cf64741337a2dcbcb8c` |  | removing this file breaks `/compare` and `check/compare.test.ts` |
+| `apps/web/src/sw-update.ts` | Service-worker update watch and refresh notice. | direction | `main.tsx` imports `watchUpdates`. Production starts the watch after load. | `main.tsx` | none | `check/sw-update.test.ts`, `check/sw.test.ts` | none | 91 lines, 3076 B | `82ece3e2283a04744fc1e8f1f52efbd6a95da956` |  | Pinned by owner request. Part of the SW update logic. Do not edit in this cleanup. |
+| `apps/web/sw.template.js` | Service worker template. Vite emits `dist/sw.js`. | direction | `vite.config.ts` reads this template. Precache tests read `dist/sw.js`. | `vite.config.ts` | none | `check/sw.test.ts`, `check/precache.test.ts` | none | 94 lines, 3425 B | `c4a131332eb0595d9e6b3b167192cf8a0966426c` |  | Pinned by owner request. Part of the SW update logic. Do not edit in this cleanup. |
+| `apps/web/src/webmcp.ts` | WebMCP tools and polyfill load. | direction | `App.tsx` always `import('./webmcp.ts')` and registers tools. `find_roles` calls `host.showAllOptions()`. | `App.tsx` | `flow.ts` Snap type, `page-tools.ts`, `tool-catalog.ts`, core `source-gaps.ts`, `@w3c/webmcp-polyfill` | `check/contract.test.ts`, `check/si-mcp.test.ts`, WebMCP Playwright cases | none | 174 lines, 7767 B | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |  | Pinned by owner request (approved WebMCP hooks). Removing this file breaks tool registration on `/`. |
+| `apps/web/src/webmcp-attrs.d.ts` | Declarative `toolname` attributes. | old-route | `App.tsx` `#all` form uses `toolname` / `toolparamdescription`. `tsconfig.json` includes `src`. | typecheck of `App.tsx` | none | `tsc --noEmit` | none | 20 lines, 443 B | `c00d3a17605146bed84f440ae7cd60be000777dd` |  | removing this file breaks typecheck of the `#all` form attributes |
+| `apps/web/src/tool-catalog.ts` | Tool names and schemas. | direction | Imported by `webmcp.ts`, `llms-text.ts`, harness. | those files, checks | `page-tools.ts`, `regions.ts` | `check/llms.test.ts`, `check/si-mcp.test.ts` | none | 62 lines, 2420 B | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |  | removing this file breaks WebMCP registration and `llms-text.ts` |
+| `apps/web/src/person-confirm.tsx` | Confirm dialog and apply-pack / CV cards. | direction | Confirm pane renders when `snap.ask && soft`, including when `showAll` is false. Cards pane renders only when `showAll`. `App.tsx` loads this module, with a `?r=1` retry copy. | `App.tsx` | `page-tools.ts`, `flow.ts` Step type, Button, Card | `check/app-confirm.test.ts`, WebMCP confirm Playwright cases | retry chunk `person-confirm-*.js` appears twice | 129 lines, 7070 B | `3ab6ee5f1c97d21ea0b4057a954151084e118c30` |  | removing this file breaks WebMCP apply/send confirm on `/` |
+| `apps/web/src/person-confirm-retries.d.ts` | Type for `*?r=1` retry imports. | direction | `App.tsx` imports `./person-confirm.tsx?r=1`, `./flow.ts?r=1`, `./stage.tsx?r=1`. `tsconfig` includes `src`. | typecheck of `App.tsx` | none | `tsc --noEmit`, `check/chunks.test.ts` expects two flow chunks | none | 1 lines, 24 B | `598d2357e4a94f0cc90de7fbc9820f4c2b9e90d0` |  | removing this file breaks typecheck of the retry imports |
+| `apps/web/public/privacy.html` | Privacy page body. | direction | Footer link `/privacy`. Contains the sentence that typed text is not saved in local storage. | deploy, footer | `legal.css` | privacy Playwright case, `check/direction.test.ts` | none | 52 lines, 3086 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  | required by the privacy page |
+| `apps/web/public/legal.css` | Privacy page CSS. | direction | `privacy.html` links `/legal.css`. knip reports this file unused; the HTML link is the caller. | `privacy.html`, `deploy-build.ts` | none | deploy output check | none | 10 lines, 659 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  | removing this file breaks the privacy page stylesheet link |
+| `apps/web/public/llms.txt` | Short tool list. | direction | Committed public file. `check/llms.test.ts` compares it to `llms-text.ts`. | deploy, llms test | none | `check/llms.test.ts` | content produced from `llms-text.ts` | 25 lines, 2194 B | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |  | removing this file breaks `check/llms.test.ts` |
+| `apps/web/public/llms-full.txt` | Full tool schemas. | direction | Same as `llms.txt`. | deploy, llms test | none | `check/llms.test.ts` | content produced from `llms-text.ts` | 113 lines, 3515 B | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |  | removing this file breaks `check/llms.test.ts` |
+| `apps/web/public/robots.txt` | Robots file. | direction | Static deploy file. | deploy | none | `deploy-build.ts` | none | 2 lines, 23 B | `43cadfcfc0990590424aaab495bb84d23a6c5274` |  |  |
+| `apps/web/src/flow.ts` | Older find/match/pack machine. | direction | `App.tsx` `loadFlow()` runs on every pool load, including `/`. WebMCP imports `Snap`. Form UI renders only when `showAll`. | `App.tsx`, `webmcp.ts`, `stage.tsx`, `source-gaps.tsx`, `person-confirm.tsx`, liturgy, harness, flow checks | `page-tools.ts` | `check/flow.test.ts`, `check/app-confirm.test.ts`, `check/chunks.test.ts` (two flow chunks), liturgy | none | 83 lines, 3965 B | `739e219b862ecc1817aa4743530c0620da0f6a21` |  | removing this file breaks pool load on `/`, WebMCP `Snap`, and `check/chunks.test.ts` |
+| `apps/web/src/stage.tsx` | Old step rail and result groups. | direction | `App.tsx` `loadStage()` runs on every pool load. `StepRail` and `ViewPanel` render only when `showAll`. | `App.tsx` | `flow.ts`, `cards.tsx` Groups, Alert, Button, lazy `sdk-path.tsx` | old-route Playwright; chunks named `stage-*.js` | retry chunk appears twice | 73 lines, 4923 B | `739e219b862ecc1817aa4743530c0620da0f6a21` |  | removing this file breaks pool load on `/` |
+| `apps/web/src/source-gaps.tsx` | Sources-to-add panel. | old-route | `App.tsx` renders `<SourceGaps>` only inside the `showAll` block. WebMCP returns gap text from core `source-gaps.ts` without this panel. | `App.tsx` lazy import | `flow.ts` View type | old-route Playwright | chunk name collides with core gap-guidance chunk; different modules | 26 lines, 1544 B | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |  |  |
+| `apps/web/src/cards.tsx` | `ProofProvider` plus old result cards (`Groups`). | direction | `main.tsx` always wraps `ProofProvider`. `Groups` and `useProof` mark calls are used by `stage.tsx` on the old route. `writeFound` runs from `ProofProvider.mark`. | `main.tsx`, `stage.tsx` | `breadth.ts`, Badge, Card | old-route Playwright for Groups | none | 105 lines, 6677 B | `823f97be25176d47d2630734be649f945955e851` |  | removing this file breaks `main.tsx` because every non-compare visit wraps `ProofProvider` |
+| `apps/web/src/breadth.ts` | Writes found-count to localStorage. | direction | Imported only by `cards.tsx`. `rg breadth apps/web/src` hits `cards.tsx`. `ProofProvider` is on every `/` visit; `mark` is called from old-route cards. | `cards.tsx` | core types | none named | none | 76 lines, 4957 B | `823f97be25176d47d2630734be649f945955e851` |  | removing this file breaks `cards.tsx` |
+| `apps/web/src/sdk-path.tsx` | UI SDK region picker and results. | old-route | Lazy-loaded from `App.tsx` and `stage.tsx`. Region picker renders only when `ui-sdk=1` and `showAll`. | `App.tsx`, `stage.tsx` | `regions.ts`, `@ui-sdk/core`, `@ui-sdk/react` | ui-sdk Playwright case; chunks/precache tests | none | 378 lines, 15787 B | `823f97be25176d47d2630734be649f945955e851` |  | removing this file breaks the `/?ui-sdk=1&all` path and the lazy imports in `App.tsx` and `stage.tsx` |
+| `apps/web/src/ui-sdk-flag.ts` | Reads `ui-sdk=1`. | direction | `App.tsx` imports `uiSdkFlag` on every visit. The SDK UI still needs `#all` or `?all`. | `App.tsx` | none | ui-sdk Playwright case | none | 4 lines, 172 B | `06c7bf9547b85f2849166856ce319f846992cefa` |  | removing this file breaks `App.tsx` |
+| `apps/web/src/results-machine.ts` | Older 4-state results machine. | unreachable | `rg results-machine apps/web/src` hits only this file. Live `ResultsScreen` uses `direction-machine.ts`. | `liturgy-export-graph.ts`, `harness/si-session.ts`, `check/results-liturgy.test.ts` | xstate | `check/results-liturgy.test.ts`, liturgy results snapshot, SI harness | superseded on the live screen by `direction-machine.ts` | 44 lines, 1113 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  | removing this file breaks liturgy export, `check/results-liturgy.test.ts`, and `harness/si-session.ts` |
+| `apps/web/src/direction-local.ts` | Older local pointing helpers, including `pointWithoutConnectors`. | unreachable | `rg direction-local apps/web --glob '!check/**'` → no `src/` importer. Live pointing is `direction-data.ts`. | `check/connector-registry.test.ts` only | `direction-machine.ts`, core pool types | `check/connector-registry.test.ts` (`pointWithoutConnectors` cases) | overlaps live pointing in `direction-data.ts` | 84 lines, 2861 B | `4c6af0f942575ef22692ea47dbc9b87f6af41842` |  | removing this file breaks `check/connector-registry.test.ts` |
+| `apps/web/src/components/ui/popover.tsx` | `LayoutPopover`. | unreachable | `rg LayoutPopover apps/web` hits only `ui/index.ts` and this file. No screen imports `LayoutPopover`. | `ui/index.ts` re-export | `lib/media.ts`, Button | typecheck of `ui/index.ts` | none | 55 lines, 2203 B | `dbf6d8653ac76aab8198ab262cd3ef17aeaace5c` |  | removing this file without editing `ui/index.ts` breaks the re-export |
+| `apps/web/src/lib/media.ts` | `useMedia` / `useNarrow`. | direction | `rg "useNarrow\|useMedia" apps/web` hits `layout.tsx`, `popover.tsx`, and this file. `layout.tsx` is on the direction graph because direction screens import `Stack` from `ui/index.ts`. | `layout.tsx`, `popover.tsx` | none | typecheck | none | 19 lines, 640 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  | removing this file breaks `layout.tsx` |
+| `apps/web/src/ui/layout.tsx exports FilterBar and Inline` | Unused layout exports. | unreachable | `rg "FilterBar\|\\bInline\\b" apps/web` hits only `ui/index.ts` and `layout.tsx`. | `ui/index.ts` re-export | `media.ts` for FilterBar | typecheck | none | 33 lines, 1664 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  |  |
 
-Unused exports on KEEP files (not separate deletions yet): `LayoutPopover` is a whole unused file (ARCHIVE). `FilterBar` and `Inline` in `layout.tsx`; knip also lists internal helpers in `direction-data.ts`, `connector-registry.ts`, `page-tools.ts`. Leave those until a later simplify pass.
+## Build, deploy, privacy checks
 
-## ARCHIVE (unused or not end-to-end)
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `apps/web/scripts/deploy-build.ts` | Auto-deploy build and output checks. | check | `package.json` `build:deploy`. `vercel.json` build command. v0-verify web job runs this script. | `package.json`, `vercel.json`, v0-verify, `stage-deploy.sh`, `check/deploy-build.test.ts` | `prepare-pool.ts`, `tokens-css.ts`, `pool-source.json`, client-leak check, public files | `check/deploy-build.test.ts`, v0-verify | none | 499 lines, 21089 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | Pinned by owner request (auto-deploy). Required by the client-leak check path in deploy. |
+| `apps/web/pool-source.json` | Published pool pointer. | check | `deploy-build.ts` and `check/deploy-build.test.ts` read this file. | deploy-build, deploy-build test, README | none | `check/deploy-build.test.ts` | none | 6 lines, 184 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | Pinned by owner request (auto-deploy). |
+| `apps/web/vercel.json` | Vercel build, headers, rewrites. | check | Vercel and `deploy-build.ts` read this file. | deploy-build, deploy-build test, README | none | `check/deploy-build.test.ts`, `check/llms.test.ts` | none | 24 lines, 1523 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | Pinned by owner request (auto-deploy). |
+| `apps/web/scripts/prepare-pool.ts` | Pool parse and privacy scan into `public/pool*.json`. | check | `package.json` build script runs this before `vite build`. | build, deploy-build, stage-deploy | sample pool or published pool | build, deploy-build test | none | 56 lines, 3405 B | `6f4c351320a13eaf007528723b23d3f2e9edab79` |  | required by the privacy scan on the web build. Removing it breaks `pnpm --filter @kanithanj/web build`. |
+| `apps/web/scripts/tokens-css.ts` | Writes `tokens.css` from `tokens.json`. | check | Build script runs this first. | build, deploy-build | `tokens.json` | build | none | 18 lines, 1099 B | `6f4c351320a13eaf007528723b23d3f2e9edab79` |  | removing this file breaks the web build script |
+| `apps/web/scripts/llms-text.ts` | Source text for llms files. | check | `check/llms.test.ts` imports `llmsTxt` and `llmsFullTxt`. `generate-llms.ts` also imports it. | `generate-llms.ts`, `check/llms.test.ts` | `page-tools.ts`, `tool-catalog.ts`, `regions.ts` | `check/llms.test.ts` | none | 70 lines, 3354 B | `7075749a9ec41bf05e974c16dd567df5a0a27f6d` |  | removing this file breaks `check/llms.test.ts` |
+| `apps/web/scripts/generate-llms.ts` | Writes `public/llms.txt` and `public/llms-full.txt`. | unreachable | `rg generate-llms` finds no package script, CI step, or other caller. knip unused file. | none | `llms-text.ts` | none. `check/llms.test.ts` reads committed public files and `llms-text.ts`, not this script | none | 6 lines, 262 B | `7075749a9ec41bf05e974c16dd567df5a0a27f6d` |  |  |
+| `apps/web/scripts/stage-deploy.sh` | Emergency static upload helper. | unreachable | `rg stage-deploy` hits this file and `apps/web/README.md` only. No package script and no CI step. | README mention only | `prepare-pool.ts`, `deploy-build.ts`, `vercel.json` | none automated | none | 14 lines, 949 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `apps/web/scripts/flow-mutants.sh` | Manual flow mutation table. | unreachable | `rg flow-mutants` hits only this file. | none | flow tests and `App.tsx` as mutation targets | none | none | 46 lines, 3829 B | `739e219b862ecc1817aa4743530c0620da0f6a21` |  |  |
+| `apps/web/scripts/source-gap-mutants.sh` | Manual source-gap mutation table. | unreachable | `rg source-gap-mutants` hits only this file. | none | page-tools and web tests as mutation targets | none | none | 31 lines, 2030 B | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |  |  |
+| `apps/web/vite.config.ts` | Vite, SW emit, retry copies, polyfill chunk. | check | Web build. | build | `sw.template.js` | `check/precache.test.ts`, `check/chunks.test.ts` | none | 116 lines, 5062 B | `82ece3e2283a04744fc1e8f1f52efbd6a95da956` |  | part of the SW update logic: emits the service worker. Retry copies create the second flow/stage/person-confirm chunks. |
+| `apps/web/package.json` | Web package scripts and deps. | check | Build and test entry. | workspace | listed dependencies | build, unit, Playwright | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `apps/web/tsconfig.json` | Typecheck include: src, scripts, tests, harness. | check | `tsc --noEmit` in the web build. | build | none | typecheck | none | 4 lines, 536 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  |  |
+| `apps/web/playwright.config.ts` | E2E config. | check | Playwright. | v0-verify web job | none | Playwright | none | 18 lines, 821 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  |  |
+| `apps/web/.gitignore` | Ignore dist and generated pool files. | check | Build hygiene. | git | none | none | none | 8 lines, 112 B | `6f4c351320a13eaf007528723b23d3f2e9edab79` |  |  |
+| `apps/web/README.md` | Web deploy and check notes, including `#all` and UI SDK notes. | check | Operator notes. | docs | none | none | none | 77 lines, 9042 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `packages/core/fixtures/pool.sample.json` | Synthetic pool for local and CI web build. | check | `prepare-pool.ts` and `deploy-build.ts` default input. Core tests also read it. | prepare-pool, deploy-build, web checks, core tests | none | web build, core tests | none | 1 lines, 141939 B | `823f97be25176d47d2630734be649f945955e851` |  | removing this file breaks the synthetic web build and core tests |
+| `scripts/ci-client-leak.mjs` | Client leak check. | check | v0-verify web job and root `check:client-leak`. | v0-verify, package.json, deploy-build | dist output | `scripts/ci-client-leak.test.mjs` | none | 194 lines, 7852 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | Pinned by owner request. Required by the client-leak check. |
+| `scripts/ci-client-leak.test.mjs` | Leak-check unit test. | check | Root `check:client-leak`. | package.json | `ci-client-leak.mjs` | itself | none | 91 lines, 3957 B | `63d3d502a27dd1a95724e93c727c2f90929026e2` |  | Pinned by owner request. Required by the client-leak check. |
+| `scripts/ci-privacy-scan.py` | Repo privacy scan. | check | `ci-fitness.sh` runs this. | `ci-fitness.sh` | `ci-privacy-allow` | `ci-privacy-scan-test.py` | none | 180 lines, 6159 B | `34fcfd9fecbc9766fb704f05427978f00c154796` |  | Pinned by owner request. Required by the privacy scan. |
+| `scripts/ci-privacy-scan-test.py` | Privacy scan self-test. | check | `ci-fitness.sh`. | `ci-fitness.sh` | privacy scan | itself | none | 119 lines, 4771 B | `34fcfd9fecbc9766fb704f05427978f00c154796` |  | Pinned by owner request. Required by the privacy scan. |
+| `scripts/ci-privacy-allow` | Privacy allow list. | check | Read by the privacy scan. | `ci-privacy-scan.py` | none | privacy scan | none | 3 lines, 191 B | `34fcfd9fecbc9766fb704f05427978f00c154796` |  | Pinned by owner request. Required by the privacy scan. |
+| `scripts/scan-web-privacy.mjs` | Desktop web-preview privacy scan. | check | CI `web-preview` job. | ci.yml web-preview | `operator-personal-names.mjs` | web-preview job | none | 132 lines, 4582 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  | Pinned by owner request. Required by the privacy scan on the desktop preview output. |
+| `scripts/operator-personal-names.mjs` | Names list for the preview privacy scan. | check | Imported by `scan-web-privacy.mjs`. | `scan-web-privacy.mjs` | none | web-preview job | none | 20 lines, 827 B | `34613b5e20afeb1d0d43b6f957796a8eb2df0eff` |  | required by the privacy scan |
+| `scripts/ci-secrets-scan.mjs` | Secret-shape scan. | check | `ci-fitness.sh`. | fitness | none | fitness job | none | 72 lines, 1944 B | `389a621752f5a4a92d8c84baf28a1c1c4cdf4515` |  |  |
+| `scripts/ci-host-alias.mjs` | Host alias check. | check | `ci-fitness.sh`. | fitness | none | fitness job | none | 87 lines, 2528 B | `34fcfd9fecbc9766fb704f05427978f00c154796` |  |  |
+| `scripts/ci-action-pin.mjs` | Action pin check. | check | `ci-fitness.sh`. | fitness | none | fitness job | none | 40 lines, 1326 B | `389a621752f5a4a92d8c84baf28a1c1c4cdf4515` |  |  |
+| `scripts/ci-fitness.sh` | Fitness bundle. | check | CI fitness job and light check. | ci.yml, ci-check-light | privacy, secrets, host alias, action pin | fitness job | none | 13 lines, 381 B | `34fcfd9fecbc9766fb704f05427978f00c154796` |  | required by the privacy scan job |
+| `scripts/ci-go-live.py` | Public-preview exposure check. | check | CI go-live job. | ci.yml | `GO-LIVE.md`, targets json | go-live job | none | 187 lines, 6898 B | `926813291befe26d56eceffdfd8bbb08bb7a1a53` |  |  |
+| `scripts/ci-go-live-test.py` | Go-live self-test. | check | CI go-live job. | ci.yml | go-live script | go-live job | none | 139 lines, 5202 B | `926813291befe26d56eceffdfd8bbb08bb7a1a53` |  |  |
+| `scripts/ci-go-live-targets.json` | Probe targets. | check | Read by go-live check. | go-live script | none | go-live job | none | 7 lines, 248 B | `926813291befe26d56eceffdfd8bbb08bb7a1a53` |  |  |
+| `GO-LIVE.md` | Dated public-site record. | check | Go-live check reads this file. | go-live check | none | go-live job | none | 13 lines, 328 B | `43cadfcfc0990590424aaab495bb84d23a6c5274` |  | removing this file breaks the go-live check |
 
-Restore with the SHA. No git tags.
+## Tests, harness, liturgy, TLA+
 
-| Path | What it does | Verdict | Reason | Last SHA |
-|---|---|---|---|---|
-| `apps/web/src/direction-local.ts` | Older local pointing helpers | ARCHIVE | No `src/` importer. Live pointing is `direction-data.ts`. Only `check/connector-registry.test.ts` imports `pointWithoutConnectors`. `rg "direction-local" apps/web --glob '!check/**'` → no hits | `4c6af0f942575ef22692ea47dbc9b87f6af41842` |
-| `apps/web/src/components/ui/popover.tsx` | `LayoutPopover` | ARCHIVE | No screen import. `rg "LayoutPopover\|FilterBar\|from ['\\\"].*popover" apps/web` hits only `ui/index.ts`, `layout.tsx`, and this file | `dbf6d8653ac76aab8198ab262cd3ef17aeaace5c` |
-| `apps/web/src/lib/media.ts` | `useMedia` / `useNarrow` | ARCHIVE | Only used by unused `FilterBar` and `popover.tsx`. `rg "useNarrow\|useMedia" apps/web` hits those three files | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |
-| `apps/web/scripts/generate-llms.ts` | Writes `public/llms*.txt` | ARCHIVE | knip unused file. `rg "generate-llms"` finds no caller. `llms-text.ts` stays; tests compare committed public files to that module | `7075749a9ec41bf05e974c16dd567df5a0a27f6d` |
-| `apps/web/scripts/flow-mutants.sh` | Manual flow mutation table | ARCHIVE | No package script, CI step, or other caller. `rg "flow-mutants"` hits only this file | `739e219b862ecc1817aa4743530c0620da0f6a21` |
-| `apps/web/scripts/source-gap-mutants.sh` | Manual source-gap mutation table | ARCHIVE | No package script, CI step, or other caller. `rg "source-gap-mutants"` hits only this file | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |
-| `scripts/web-preview-smoke.mjs` | Desktop web-preview smoke | ARCHIVE | Not in CI, not in `package.json`, not a `*.verify.mjs` runner. `rg "web-preview-smoke"` hits only this file | `9236e3601bffee476ae8431d5758a3b13ba029fb` |
-| `scripts/test-pull-cvdata.sh` | Scratch test for CV data pull | ARCHIVE | `rg "test-pull-cvdata.sh"` finds no caller. Desktop CV tooling, unused by web checks | `aa6f3844f8255e33349adeb72d6ace11602f0d02` |
-| `apps/web/src/index.css` unused rules `.reveal-late`, `.pop` | Unused animation classes | ARCHIVE | `rg "reveal-late" apps/web/src --glob '!index.css'` → no hits. File itself stays KEEP | `f835b78dd76ec234d772e5389b48dba0bf880df0` |
-
-`layout.tsx` stays because `Stack` is used. After popover/media leave, drop unused `FilterBar`/`Inline` in a follow-up simplify.
-
-## Build, deploy, privacy checks (KEEP)
-
-| Path | What it does | Verdict | Reason |
-|---|---|---|---|
-| `apps/web/scripts/deploy-build.ts` | Auto-deploy build and output checks | KEEP | MUST KEEP auto-deploy |
-| `apps/web/pool-source.json` | Published pool pointer | KEEP | MUST KEEP auto-deploy |
-| `apps/web/vercel.json` | Vercel build, headers, rewrites | KEEP | MUST KEEP auto-deploy |
-| `apps/web/scripts/prepare-pool.ts` | Pool parse + privacy scan into `public/pool*.json` | KEEP | Build privacy scan |
-| `apps/web/scripts/tokens-css.ts` | Writes `tokens.css` | KEEP | `npm run build` |
-| `apps/web/scripts/llms-text.ts` | llms file source | KEEP | `check/llms.test.ts` |
-| `apps/web/scripts/stage-deploy.sh` | Emergency static upload helper | MAYBE | Documented in `apps/web/README.md`; Vercel uses `deploy-build.ts`. Open question: still needed as emergency path? |
-| `apps/web/vite.config.ts` | Vite, SW emit, retry copies, polyfill chunk | KEEP | Build and SW |
-| `apps/web/package.json` | Web package scripts and deps | KEEP | Build/test entry |
-| `apps/web/tsconfig.json` | Typecheck include | KEEP | `tsc --noEmit` |
-| `apps/web/playwright.config.ts` | E2E config | KEEP | Playwright check |
-| `apps/web/.gitignore` | Ignore dist/pool | KEEP | Build hygiene |
-| `apps/web/README.md` | Web deploy and check notes | KEEP | Operator deploy steps |
-| `packages/core/fixtures/pool.sample.json` | Synthetic pool for local/CI web build | KEEP | `prepare-pool.ts` default input |
-| `scripts/ci-client-leak.mjs` | Client leak check | KEEP | MUST KEEP client-leak check; v0-verify and deploy-build |
-| `scripts/ci-client-leak.test.mjs` | Leak-check unit test | KEEP | `pnpm run check:client-leak` |
-| `scripts/ci-privacy-scan.py` | Repo privacy scan | KEEP | MUST KEEP privacy scan; `ci-fitness.sh` |
-| `scripts/ci-privacy-scan-test.py` | Privacy scan self-test | KEEP | fitness job |
-| `scripts/ci-privacy-allow` | Privacy allow list | KEEP | privacy scan |
-| `scripts/scan-web-privacy.mjs` | Desktop web-preview privacy scan | KEEP | CI `web-preview` job (desktop preview output, still a privacy check) |
-| `scripts/operator-personal-names.mjs` | Names list for preview scan | KEEP | used by `scan-web-privacy.mjs` |
-| `scripts/ci-secrets-scan.mjs` | Secret-shape scan | KEEP | fitness |
-| `scripts/ci-host-alias.mjs` | Host alias check | KEEP | fitness |
-| `scripts/ci-action-pin.mjs` | Action pin check | KEEP | fitness |
-| `scripts/ci-fitness.sh` | Fitness bundle | KEEP | CI fitness job |
-| `scripts/ci-go-live.py` | Public-preview exposure check | KEEP | CI go-live job |
-| `scripts/ci-go-live-test.py` | Go-live self-test | KEEP | CI go-live job |
-| `scripts/ci-go-live-targets.json` | Probe targets | KEEP | go-live check |
-| `GO-LIVE.md` | Dated public-site yes | KEEP | go-live check reads this file |
-
-## Tests and harness
-
-| Path | What it does | Verdict | Reason |
-|---|---|---|---|
-| `apps/web/check/direction.test.ts` | Direction data and stale rules | KEEP | Direction flow check |
-| `apps/web/check/direction-machine.test.ts` | Direction machine | KEEP | Direction flow check |
-| `apps/web/check/connector-registry.test.ts` | Empty registry + `direction-local` | MAYBE | KEEP registry cases. `pointWithoutConnectors` cases leave if `direction-local.ts` leaves |
-| `apps/web/check/deploy-build.test.ts` | Deploy build | KEEP | Auto-deploy check |
-| `apps/web/check/sw.test.ts` | Service worker | KEEP | SW check |
-| `apps/web/check/sw-update.test.ts` | Update watch | KEEP | SW check |
-| `apps/web/check/precache.test.ts` | Precache / pool network-first | KEEP | SW check |
-| `apps/web/check/chunks.test.ts` | Entry size, lazy polyfill, retry chunks | KEEP | Bundle check |
-| `apps/web/check/entry-chunk-baseline.json` | Entry baseline | KEEP | chunks test |
-| `apps/web/check/llms.test.ts` | llms files | KEEP | WebMCP docs check |
-| `apps/web/check/page-tools.test.ts` | Pack/outline helpers | KEEP | Direction packs + WebMCP |
-| `apps/web/check/compare.test.ts` | Compare copy vs `docs/COMPARE.md` | KEEP | `/compare` check |
-| `apps/web/check/type-scale.test.ts` | Type scale | KEEP | Direction UI check |
-| `apps/web/check/si-mcp.test.ts` | SI harness cannot approve/move | KEEP | MUST KEEP ACP hooks |
-| `apps/web/check/liturgy.test.ts` | Liturgy vs live machines | KEEP | CI `pnpm liturgy` via light check |
-| `apps/web/check/results-liturgy.test.ts` | results + direction liturgy | MAYBE | Direction half stays. results-machine half follows the MAYBE on `results-machine.ts` |
-| `apps/web/check/flow.test.ts` | Old flow machine | MAYBE | Tests `#all` machine |
-| `apps/web/check/contract.test.ts` | WebTraps vs old form | MAYBE | Pins `#all` form fields |
-| `apps/web/check/app-confirm.test.ts` | Confirm wiring in `App.tsx` | KEEP | WebMCP confirm wiring |
-| `apps/web/tests/direction-kd.spec.ts` | Direction KD Playwright | KEEP | Direction flow |
-| `apps/web/tests/results.spec.ts` | Direction layout, freshness, stale | KEEP | Freshness and stale banner |
-| `apps/web/tests/compare.spec.ts` | Compare page | KEEP | `/compare` |
-| `apps/web/tests/fixtures/direction-catalog.fixture.ts` | Test-only connector catalog | KEEP | Direction tests and client-leak markers; must not ship |
-| `apps/web/tests/web.spec.ts` | Mixed Playwright | MAYBE | KEEP `/` reveal, privacy, leak, SW cases. Most cases open `/?all`. Open question: retarget leak/offline/abuse checks to `/` if `#all` leaves? |
-| `apps/web/tests/flow.spec.ts` | Old flow + WebMCP on `/?all` | MAYBE | Old flow. Some WebMCP cases must move if `#all` leaves |
-| `apps/web/tests/flow-model.ts` | Flow path oracle | MAYBE | Used by `flow.spec.ts` and `flow.test.ts` |
-| `apps/web/harness/si-mcp.ts` | Stdio SI harness | KEEP | MUST KEEP ACP hooks; `.mcp.json` |
-| `apps/web/harness/si-session.ts` | Harness session over flow/results/direction | KEEP | ACP hooks |
-| `apps/web/scripts/liturgy-check.ts` | Liturgy runner | KEEP | `pnpm liturgy` |
-| `apps/web/scripts/liturgy-export-graph.ts` | Graph export | KEEP | liturgy |
-| `spec/tla/WebTraps.tla` | Old form TLA+ | MAYBE | Models `#all` form. v0-verify tla job |
-| `spec/tla/WebTraps.cfg` | WebTraps config | MAYBE | same |
-| `spec/tla/ApplyLedger.tla` | Apply ledger model | KEEP | v0-verify tla job |
-| `spec/tla/ApplyLedger.cfg` | ApplyLedger config | KEEP | tla job |
-| `spec/tla/RefreshSwap.tla` | Pool refresh model | KEEP | tla job |
-| `spec/tla/RefreshSwap.cfg` | RefreshSwap config | KEEP | tla job |
-| `docs/liturgy/direction-intent.json` | Direction intent | KEEP | liturgy |
-| `docs/liturgy/direction-graph.snapshot.json` | Direction snapshot | KEEP | liturgy |
-| `docs/liturgy/flow-intent.json` | Old flow intent | MAYBE | follows `#all` / `flow.ts` |
-| `docs/liturgy/flow-graph.snapshot.json` | Old flow snapshot | MAYBE | same |
-| `docs/liturgy/results-intent.json` | results-machine intent | MAYBE | follows `results-machine.ts` |
-| `docs/liturgy/results-graph.snapshot.json` | results-machine snapshot | MAYBE | same |
-| `docs/si-workflow.md` | How to run liturgy and the SI harness | KEEP | ACP / liturgy operator notes |
-| `.mcp.json` | Project MCP points at SI harness | KEEP | ACP wiring |
-| `.grok/config.toml` | Same harness | KEEP | ACP wiring |
-| `.agents/mcp_config.json` | Same harness | KEEP | ACP wiring |
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `apps/web/check/direction.test.ts` | Direction data and stale rules. | check | Unit check run by v0-verify `node --test check/*.test.ts`. | v0-verify | direction modules, sample pool, fixture catalog | itself | none | 506 lines, 19598 B | `c6659d06c931030ecf325e3f8e92e263a27b65be` |  | Pinned by owner request (tests for the direction flow). |
+| `apps/web/check/direction-machine.test.ts` | Direction machine. | check | Same unit runner. | v0-verify | `direction-machine.ts`, `connector-registry.ts` | itself | none | 354 lines, 14803 B | `bc62e532a0df1dee6e0b34513f06167292cb6139` |  | Pinned by owner request (tests for the direction flow). |
+| `apps/web/check/connector-registry.test.ts` | Empty registry cases and `pointWithoutConnectors` cases. | check | Same unit runner. Imports `direction-local.ts`. | v0-verify | `connector-registry.ts`, `direction-machine.ts`, `direction-local.ts` | itself | none | 259 lines, 10490 B | `c6659d06c931030ecf325e3f8e92e263a27b65be` |  | Pinned by owner request (empty connector registry). The `pointWithoutConnectors` cases depend on `direction-local.ts`. |
+| `apps/web/check/deploy-build.test.ts` | Deploy build. | check | Same unit runner. | v0-verify | `deploy-build.ts` | itself | none | 222 lines, 11147 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | Pinned by owner request (auto-deploy tests). |
+| `apps/web/check/sw.test.ts` | Service worker. | check | Same unit runner. | v0-verify | `sw.template.js` output, `sw-update.ts` | itself | none | 267 lines, 10050 B | `c4a131332eb0595d9e6b3b167192cf8a0966426c` |  | Pinned by owner request. Part of the SW update logic checks. |
+| `apps/web/check/sw-update.test.ts` | Update watch. | check | Same unit runner. | v0-verify | `sw-update.ts` | itself | none | 135 lines, 5877 B | `82ece3e2283a04744fc1e8f1f52efbd6a95da956` |  | Pinned by owner request. Part of the SW update logic checks. |
+| `apps/web/check/precache.test.ts` | Precache and pool network-first. | check | Same unit runner. | v0-verify | `dist/sw.js` | itself | none | 52 lines, 2965 B | `1b295764762e8a8a295409f363eecccd458d9e0a` |  | part of the SW update logic checks |
+| `apps/web/check/chunks.test.ts` | Entry size, lazy polyfill, two flow chunks. | check | Same unit runner. Reads `entry-chunk-baseline.json`. | v0-verify | dist assets, baseline json | itself | none | 90 lines, 4275 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  | removing retry imports in `App.tsx` breaks the assertion that two flow chunks exist |
+| `apps/web/check/entry-chunk-baseline.json` | Entry chunk baseline. | check | Read by `chunks.test.ts`. | `chunks.test.ts` | none | `chunks.test.ts` | none | 1 lines, 22 B | `2b7e72306db10305424c7c7cdd46eb32a1cd46e3` |  | removing this file breaks `chunks.test.ts` |
+| `apps/web/check/llms.test.ts` | llms files match `llms-text.ts`. | check | Same unit runner. | v0-verify | `llms-text.ts`, public llms files, `vercel.json` | itself | none | 73 lines, 3102 B | `7075749a9ec41bf05e974c16dd567df5a0a27f6d` |  | removing public llms files or `llms-text.ts` breaks this check |
+| `apps/web/check/page-tools.test.ts` | Pack and outline helpers. | check | Same unit runner. | v0-verify | `page-tools.ts` | itself | none | 121 lines, 6558 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  |  |
+| `apps/web/check/compare.test.ts` | Compare copy vs `docs/COMPARE.md`. | check | Same unit runner. | v0-verify | `compare-copy.ts`, `docs/COMPARE.md` | itself | none | 86 lines, 3037 B | `90a4ef2409524682c79fbe03fdcfba5ba05ad704` |  | removing `docs/COMPARE.md` or `compare-copy.ts` breaks this check |
+| `apps/web/check/type-scale.test.ts` | Type scale. | check | Same unit runner. | v0-verify | `results-screen.tsx` | itself | none | 14 lines, 654 B | `8189ecf405ce3b67612cbdc4bd1ab46bb3af0471` |  |  |
+| `apps/web/check/si-mcp.test.ts` | SI harness cannot approve or move. | check | Same unit runner. | v0-verify | harness, `tool-catalog.ts` | itself | none | 195 lines, 9014 B | `3ab6ee5f1c97d21ea0b4057a954151084e118c30` |  | Pinned by owner request (ACP hooks). |
+| `apps/web/check/liturgy.test.ts` | Liturgy vs live machines. | check | Same unit runner. Light check also runs `pnpm liturgy`. | v0-verify, liturgy | liturgy scripts | itself | none | 34 lines, 2262 B | `1f453248f290258d63efd189115bc644f62ce56a` |  |  |
+| `apps/web/check/results-liturgy.test.ts` | Results and direction liturgy. | check | Imports `results-machine.ts` and direction machine. | v0-verify | `results-machine.ts`, direction machine, liturgy scripts | itself | none | 46 lines, 2234 B | `1f453248f290258d63efd189115bc644f62ce56a` |  | removing `results-machine.ts` breaks this check |
+| `apps/web/check/flow.test.ts` | Old flow machine. | check | Imports `flow.ts` and `flow-model.ts`. | v0-verify | `flow.ts`, `flow-model.ts`, sample pool | itself | none | 137 lines, 7221 B | `739e219b862ecc1817aa4743530c0620da0f6a21` |  |  |
+| `apps/web/check/contract.test.ts` | WebTraps vs old form fields. | check | Reads `App.tsx` form fields. | v0-verify | `App.tsx`, `webmcp.ts`, `page-tools.ts` | itself | none | 88 lines, 5541 B | `f835b78dd76ec234d772e5389b48dba0bf880df0` |  |  |
+| `apps/web/check/app-confirm.test.ts` | Confirm wiring in `App.tsx`. | check | Loads `flow.ts` and inspects confirm helpers. | v0-verify | `App.tsx`, `flow.ts`, `page-tools.ts` | itself | none | 94 lines, 6919 B | `739e219b862ecc1817aa4743530c0620da0f6a21` |  | removing confirm wiring breaks this check |
+| `apps/web/tests/direction-kd.spec.ts` | Direction Playwright. | check | Opens `/`. | Playwright | direction fixture | itself | none | 602 lines, 30440 B | `c6659d06c931030ecf325e3f8e92e263a27b65be` |  | Pinned by owner request (direction flow tests). |
+| `apps/web/tests/results.spec.ts` | Direction layout, freshness, stale. | check | Opens `/`. | Playwright | none | itself | none | 222 lines, 10903 B | `5b58c7dd39b830ea647e90bfff9002774066f613` |  | Pinned by owner request (freshness line and stale banner tests). |
+| `apps/web/tests/compare.spec.ts` | Compare page. | check | Opens `/` then follows compare. | Playwright | `compare-copy.ts` | itself | none | 51 lines, 3168 B | `9bc8314c6d700ddb878f92ad5b9998893f9eaf76` |  |  |
+| `apps/web/tests/fixtures/direction-catalog.fixture.ts` | Test-only connector catalog. | check | Imported by direction tests. Client-leak check treats fixture markers as must-not-ship. | `direction-kd.spec.ts`, `check/direction.test.ts`, `check/deploy-build.test.ts`, `ci-client-leak.mjs` | `connectors.ts`, `direction-machine.ts` | direction tests, client-leak | none | 247 lines, 9074 B | `6e9bef350cd61efbe9c4575fbe8c87aac6be119f` |  | required by the client-leak check: fixture markers must not ship in dist |
+| `apps/web/tests/web.spec.ts` | Mixed Playwright: `/` reveal, privacy, leak, SW, and many `/?all` cases. | check | `rg 'page.goto' apps/web/tests/web.spec.ts`: several cases open `/`; most open `/?all`; one opens `/?ui-sdk=1&all`. | Playwright | none | itself | none | 755 lines, 44731 B | `293d836252be3abd4343d9c47dc1335ab9aac398` |  | leak, offline, and privacy cases in this file are required by those checks; many other cases open the old route |
+| `apps/web/tests/flow.spec.ts` | Old flow and WebMCP, mostly on `/?all` or `/#all`. | check | Almost every case opens `/?all` or `/#all`. Two cases open `/`. | Playwright | `flow-model.ts`, sample pool | itself | none | 470 lines, 27505 B | `5b58c7dd39b830ea647e90bfff9002774066f613` |  |  |
+| `apps/web/tests/flow-model.ts` | Flow path oracle. | check | Imported by `flow.spec.ts` and `flow.test.ts`. | those two | `flow.ts`, `@xstate/graph` | flow tests | none | 63 lines, 3236 B | `739e219b862ecc1817aa4743530c0620da0f6a21` |  | removing this file breaks `flow.spec.ts` and `flow.test.ts` |
+| `apps/web/harness/si-mcp.ts` | Stdio SI harness. | check | `.mcp.json`, `.grok/config.toml`, `.agents/mcp_config.json`, and `package.json` harness script. | those configs, `si-mcp.test.ts` | `si-session.ts` | `check/si-mcp.test.ts` | none | 82 lines, 2817 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  | Pinned by owner request (ACP hooks). |
+| `apps/web/harness/si-session.ts` | Harness session over flow, results, and direction machines. | check | Imported by `si-mcp.ts`. | `si-mcp.ts`, `si-mcp.test.ts` | `flow.ts`, `results-machine.ts`, `direction-machine.ts`, `direction-data.ts`, `page-tools.ts` | `check/si-mcp.test.ts` | none | 496 lines, 20049 B | `3ab6ee5f1c97d21ea0b4057a954151084e118c30` |  | Pinned by owner request (ACP hooks). Removing `flow.ts` or `results-machine.ts` breaks this session. |
+| `apps/web/scripts/liturgy-check.ts` | Liturgy runner. | check | `pnpm liturgy` via `scripts/liturgy-guard.sh`. | liturgy guard, liturgy tests | `liturgy-export-graph.ts` | liturgy tests | none | 230 lines, 10814 B | `5b58c7dd39b830ea647e90bfff9002774066f613` |  |  |
+| `apps/web/scripts/liturgy-export-graph.ts` | Graph export for direction, flow, and results machines. | check | Imported by liturgy check and snapshot script. | `liturgy-check.ts`, liturgy tests, `liturgy-snapshot.sh` | `direction-machine.ts`, `flow.ts`, `results-machine.ts` | liturgy | none | 232 lines, 9537 B | `1f453248f290258d63efd189115bc644f62ce56a` |  | removing `flow.ts` or `results-machine.ts` breaks this export |
+| `spec/tla/WebTraps.tla` | TLA+ model of the old form. | check | v0-verify tla job runs `WebTraps`, `ApplyLedger`, and `RefreshSwap`. | v0-verify tla job | `WebTraps.cfg` | tla job, `check/contract.test.ts` | none | 117 lines, 4026 B | `fd1d8ae0de25f0319605cd33675909bbee9459b9` |  | removing this file breaks the v0-verify tla job, which loops all three specs |
+| `spec/tla/WebTraps.cfg` | WebTraps config. | check | Used with `WebTraps.tla`. | tla job | none | tla job | none | 4 lines, 229 B | `6f4c351320a13eaf007528723b23d3f2e9edab79` |  | removing this file breaks the WebTraps TLC run |
+| `spec/tla/ApplyLedger.tla` | Apply ledger model. | check | v0-verify tla job. | tla job | `ApplyLedger.cfg` | tla job | none | 136 lines, 6579 B | `a2a8981891b4f3a63785020f1d487dd5878ca15c` |  | removing this file breaks the tla job |
+| `spec/tla/ApplyLedger.cfg` | ApplyLedger config. | check | tla job. | tla job | none | tla job | none | 4 lines, 301 B | `a2a8981891b4f3a63785020f1d487dd5878ca15c` |  |  |
+| `spec/tla/RefreshSwap.tla` | Pool refresh model. | check | tla job. | tla job | `RefreshSwap.cfg` | tla job | none | 39 lines, 2633 B | `a2a8981891b4f3a63785020f1d487dd5878ca15c` |  | part of the SW / pool refresh model checked by the tla job |
+| `spec/tla/RefreshSwap.cfg` | RefreshSwap config. | check | tla job. | tla job | none | tla job | none | 4 lines, 154 B | `a2a8981891b4f3a63785020f1d487dd5878ca15c` |  |  |
+| `docs/liturgy/direction-intent.json` | Direction intent. | check | Liturgy check. | liturgy | none | liturgy | none | 393 lines, 7691 B | `1f453248f290258d63efd189115bc644f62ce56a` |  |  |
+| `docs/liturgy/direction-graph.snapshot.json` | Direction snapshot. | check | Liturgy check. | liturgy | none | liturgy | none | 379 lines, 7237 B | `1f453248f290258d63efd189115bc644f62ce56a` |  | removing this file breaks the direction liturgy snapshot check |
+| `docs/liturgy/flow-intent.json` | Old flow intent. | check | Liturgy check. | liturgy | none | liturgy | none | 49 lines, 3032 B | `739e219b862ecc1817aa4743530c0620da0f6a21` |  |  |
+| `docs/liturgy/flow-graph.snapshot.json` | Old flow snapshot. | check | Liturgy check. | liturgy | none | liturgy | none | 212 lines, 3606 B | `739e219b862ecc1817aa4743530c0620da0f6a21` |  | removing this file breaks the flow liturgy snapshot check |
+| `docs/liturgy/results-intent.json` | results-machine intent. | check | Liturgy check. | liturgy | none | liturgy | none | 26 lines, 1213 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  |  |
+| `docs/liturgy/results-graph.snapshot.json` | results-machine snapshot. | check | Liturgy check. | liturgy | none | liturgy | none | 88 lines, 1399 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  | removing this file breaks the results liturgy snapshot check |
+| `docs/si-workflow.md` | How to run liturgy and the SI harness. | check | v0-verify path filter includes this file. | docs | none | none | none | 115 lines, 3800 B | `1f453248f290258d63efd189115bc644f62ce56a` |  | Pinned by owner request (ACP / liturgy operator notes). |
+| `.mcp.json` | Project MCP points at the SI harness. | check | Harness wiring. | MCP host | `apps/web/harness/si-mcp.ts` | none | same harness as the other two configs | 9 lines, 223 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  | Pinned by owner request (ACP hooks). |
+| `.grok/config.toml` | Same SI harness. | check | Harness wiring. | MCP host | `apps/web/harness/si-mcp.ts` | none | same harness as `.mcp.json` | 3 lines, 158 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  | Pinned by owner request (ACP hooks). |
+| `.agents/mcp_config.json` | Same SI harness. | check | Harness wiring. | MCP host | `apps/web/harness/si-mcp.ts` | none | same harness as `.mcp.json` | 8 lines, 200 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  | Pinned by owner request (ACP hooks). |
 
 ## Dependencies (`apps/web/package.json`)
 
-knip (`npx --yes knip --workspace apps/web`) reported unused files `public/legal.css` (false: privacy HTML) and `scripts/generate-llms.ts` (ARCHIVE). It reported no unused dependencies.
-
-| Package | Verdict | Reason |
-|---|---|---|
-| `react`, `react-dom` | KEEP | UI |
-| `xstate` | KEEP | Direction machine; also old flow |
-| `@w3c/webmcp-polyfill` | KEEP | MUST KEEP WebMCP |
-| `webmcp-types` | KEEP | `webmcp.ts` types; polyfill chunk rule |
-| `class-variance-authority`, `clsx`, `tailwind-merge` | KEEP | UI primitives |
-| `@ui-sdk/core`, `@ui-sdk/react` | MAYBE | Only `sdk-path.tsx`. Open question: keep the flagged UI SDK path? |
-| `@axe-core/playwright`, `@playwright/test` | KEEP | E2E / axe |
-| `@tailwindcss/vite`, `tailwindcss` | KEEP | CSS build; depcheck unused `tailwindcss` is wrong |
-| `@types/node`, `@types/react`, `@types/react-dom` | KEEP | typecheck |
-| `@vitejs/plugin-react`, `vite`, `typescript` | KEEP | build |
-| `@xstate/graph` | MAYBE | `tests/flow-model.ts` and liturgy export. KEEP while liturgy stays |
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `react` | UI runtime. | direction | `apps/web/package.json` dependency. knip reported no unused web package. | web app | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `react-dom` | DOM render. | direction | Same. | `main.tsx` | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `xstate` | State machines. | direction | Direction machine and old flow both import xstate. | direction and flow modules | none | direction and flow checks | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | removing xstate breaks `direction-machine.ts` and `flow.ts` |
+| `@w3c/webmcp-polyfill` | WebMCP polyfill. | direction | `webmcp.ts` lazy-imports the polyfill. | `webmcp.ts` | none | chunks test keeps polyfill lazy | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | Pinned by owner request. Removing this package breaks WebMCP polyfill load. |
+| `webmcp-types` | WebMCP types. | direction | `webmcp.ts` imports `webmcp-types`. | `webmcp.ts` | none | typecheck | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | removing this package breaks `webmcp.ts` typecheck |
+| `class-variance-authority` | UI variants. | direction | Button and related primitives. | UI primitives | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `clsx` | Class join. | direction | `lib/utils.ts`. | `lib/utils.ts` | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `tailwind-merge` | Class merge. | direction | `lib/utils.ts`. | `lib/utils.ts` | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `@ui-sdk/core` | UI SDK core. | old-route | Only `sdk-path.tsx` imports it. That module loads on `/?ui-sdk=1&all`. | `sdk-path.tsx` | none | ui-sdk Playwright case | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | removing this package breaks `sdk-path.tsx` |
+| `@ui-sdk/react` | UI SDK React bindings. | old-route | Only `sdk-path.tsx` imports it. | `sdk-path.tsx` | none | ui-sdk Playwright case | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | removing this package breaks `sdk-path.tsx` |
+| `@axe-core/playwright` | Axe in Playwright. | check | Imported by Playwright specs. | Playwright specs | none | Playwright | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `@playwright/test` | Playwright. | check | E2E runner. | Playwright specs | none | Playwright | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `@tailwindcss/vite` | Tailwind Vite plugin. | check | `vite.config.ts`. | `vite.config.ts` | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `tailwindcss` | Tailwind. | direction | `index.css` has `@import 'tailwindcss'`. depcheck unused hit is a false positive. | `index.css` | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | removing this package breaks the CSS build |
+| `@types/node` | Node types. | check | typecheck. | tsconfig | none | typecheck | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `@types/react` | React types. | check | typecheck. | tsconfig | none | typecheck | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `@types/react-dom` | React DOM types. | check | typecheck. | tsconfig | none | typecheck | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `@vitejs/plugin-react` | React Vite plugin. | check | `vite.config.ts`. | `vite.config.ts` | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `vite` | Bundler. | check | Web build. | build | none | build | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `typescript` | Typecheck. | check | Web build runs `tsc --noEmit`. | build | none | typecheck | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `@xstate/graph` | Graph walk for flow oracle and liturgy export. | check | `tests/flow-model.ts` and liturgy export use it. | `flow-model.ts`, liturgy export | none | flow tests, liturgy | none | 40 lines, 1245 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | removing this package breaks `flow-model.ts` and liturgy export |
 
 ## Shared repo scripts
 
-Desktop/Tauri scripts stay KEEP for this web cleanup even when they do not serve the public site. Unused ones are ARCHIVE above.
-
-| Path | What it does | Verdict | Reason |
-|---|---|---|---|
-| `scripts/liturgy-guard.sh`, `liturgy-guard-liturgy.sh`, `liturgy-node.sh`, `liturgy-snapshot.sh` | Liturgy CI and snapshot | KEEP | light check + liturgy |
-| `scripts/ci-check-light.sh`, `ci-check.sh`, `ci-paths-changed.sh` | CI check jobs | KEEP | CI |
-| `scripts/ci-complexity.sh`, `ensure-lizard.sh`, `test-ensure-lizard.sh` | Complexity CI | KEEP | CI complexity job |
-| `scripts/area-map.mjs`, `area-map-graph.mjs`, `area-map-stable.mjs`, `area-map-stable.test.mjs`, `area-map.verify.mjs` | Area map CI | KEEP | fitness job |
-| `scripts/ci-area-data.mjs` | Data check CI | KEEP | fitness job |
-| `scripts/ci-area-nightly.mjs`, `ci-area-nightly.verify.mjs` | Nightly receipt | KEEP | `run-verify.mjs` runs `scripts/*.verify.mjs` |
-| `scripts/run-verify.mjs` | Domain verify | KEEP | light check |
-| `scripts/web-preview-bundle.verify.mjs` | Desktop preview bundle verify | KEEP | picked up by `run-verify.mjs` |
-| `scripts/seed-testdata-for-ci.sh` | Rust CI fixtures | KEEP | release check / CRAP job; desktop/Tauri, out of web deletion |
-| `scripts/gate.sh` | Local full check script named in root `package.json` | KEEP | desktop/Tauri local check; out of web deletion |
-| `scripts/cut-release.sh` | Release helper | KEEP | release workflow notes |
-| `scripts/backup-db.sh`, `export-pipeline.mjs`, `load-pipeline-config.mjs`, `pulse-export.mjs`, `pulse-import.mjs` | Desktop operator DB/pipeline | KEEP | desktop; out of web deletion |
-| `scripts/generate-firm-list.mjs`, `qa-platsbanken-freshness.sh` | Desktop hunt | KEEP | desktop |
-| `scripts/fit-calibration.mjs`, `qualify-hillclimb.mjs` | Desktop fit/qualify reports | KEEP | desktop |
-| `scripts/install-kanithanj-cv.sh`, `pull-cvdata.sh`, `test-cv-sot.sh` | CV install / SoT guard | KEEP | desktop CV; `test-cv-sot.sh` is documented |
-| `scripts/seed-operator-config.sh`, `sync-pack-artifacts.py`, `prune-public-projects.mjs` | Operator packs / public projects | KEEP | desktop |
-| `scripts/sync-agent-skills.sh` | Skill sync | KEEP | agent setup |
-| `dx/crap_report.py` | CRAP report | KEEP | CI crap_report job; Tauri coverage |
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `scripts/liturgy-guard.sh` | Liturgy CI entry. | check | Root `liturgy` script. Light check runs it. | package.json, ci-check-light | liturgy node scripts | liturgy | none | 5 lines, 128 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  |  |
+| `scripts/liturgy-guard-liturgy.sh` | Liturgy guard helper. | check | Called from liturgy guard path. | liturgy | `liturgy-check.ts` | liturgy | none | 5 lines, 153 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  |  |
+| `scripts/liturgy-node.sh` | Liturgy node helper. | check | Liturgy scripts. | liturgy | none | liturgy | none | 8 lines, 306 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  |  |
+| `scripts/liturgy-snapshot.sh` | Liturgy snapshot writer. | check | Root `liturgy:snapshot`. | package.json | `liturgy-export-graph.ts` | liturgy | none | 7 lines, 463 B | `1f453248f290258d63efd189115bc644f62ce56a` |  |  |
+| `scripts/ci-check-light.sh` | Light CI check. | check | CI check job when release build is false. | ci.yml | fitness, type-check, verify, liturgy | CI check | none | 22 lines, 543 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  |  |
+| `scripts/ci-check.sh` | Full CI check. | check | CI check job on release build. | ci.yml | desktop and Rust checks | CI check | none | 29 lines, 655 B | `9031358647a9a4b2b4523a36c5dcd3b35382b3b7` |  |  |
+| `scripts/ci-paths-changed.sh` | CI path filter. | check | CI changes job. | ci.yml | none | CI changes | none | 59 lines, 2519 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `scripts/ci-complexity.sh` | Complexity CI. | check | CI complexity job. | ci.yml, package.json | lizard helper | complexity job | none | 28 lines, 896 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `scripts/ensure-lizard.sh` | Install lizard. | check | Complexity job. | complexity script | none | complexity job | none | 18 lines, 593 B | `ca062c78c3c9e9d529f4c65ad45c65d7ca4dfcd4` |  |  |
+| `scripts/test-ensure-lizard.sh` | Lizard helper test. | check | Complexity job. | ci.yml | none | complexity job | none | 54 lines, 1403 B | `ca062c78c3c9e9d529f4c65ad45c65d7ca4dfcd4` |  |  |
+| `scripts/area-map.mjs` | Area map. | check | Fitness job. | ci.yml | none | fitness job | none | 150 lines, 4408 B | `0b87da46938bf32a4fb72d41f74f6357ba65dc25` |  |  |
+| `scripts/area-map-graph.mjs` | Area map graph check. | check | Fitness job. | ci.yml | none | fitness job | none | 1048 lines, 33519 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `scripts/area-map-stable.mjs` | Stable area map helper. | check | Used by area-map test. | area-map test | none | fitness job | none | 35 lines, 1272 B | `8bb01d3ddbba384129350bce6e5710f1f1e410b0` |  |  |
+| `scripts/area-map-stable.test.mjs` | Area map unit test. | check | Fitness job. | ci.yml | `area-map-stable.mjs` | fitness job | none | 60 lines, 2269 B | `8bb01d3ddbba384129350bce6e5710f1f1e410b0` |  |  |
+| `scripts/area-map.verify.mjs` | Area map verify runner. | check | Fitness job and `run-verify.mjs` (`*.verify.mjs`). | ci.yml, run-verify | none | fitness, verify | none | 174 lines, 6605 B | `6f4c351320a13eaf007528723b23d3f2e9edab79` |  |  |
+| `scripts/ci-area-data.mjs` | Data check. | check | Fitness job. | ci.yml | none | fitness job | none | 331 lines, 10016 B | `61a736fd08345a56a891aa45740c35c93c460ba0` |  |  |
+| `scripts/ci-area-nightly.mjs` | Nightly receipt. | check | Paired with verify runner. | verify runner | none | verify | none | 467 lines, 14774 B | `ebb4267698a5cf39bdad3f72fe6ec1305034f383` |  |  |
+| `scripts/ci-area-nightly.verify.mjs` | Nightly verify runner. | check | `run-verify.mjs` runs `scripts/*.verify.mjs`. | run-verify | none | verify | none | 305 lines, 14481 B | `39462abc9b53652de8b29f0e4ab4a56e6faade35` |  |  |
+| `scripts/run-verify.mjs` | Domain verify. | check | Root `verify` script. Light check runs it. | package.json, ci-check-light | `*.verify.mjs` | verify | none | 80 lines, 2342 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `scripts/web-preview-bundle.verify.mjs` | Desktop preview bundle verify. | check | Picked up by `run-verify.mjs`. | run-verify | none | verify | none | 123 lines, 4312 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `scripts/web-preview-smoke.mjs` | Desktop web-preview smoke. | unreachable | `rg web-preview-smoke` hits only this file. Not in CI, not in package.json, not a `*.verify.mjs` runner. | none | desktop preview output | none | none | 286 lines, 8564 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `scripts/seed-testdata-for-ci.sh` | Rust CI fixtures. | shared | Release check / CRAP job. Desktop and Tauri. | CI release path | none | release check | none | 34 lines, 1837 B | `36d41003a1f74a6cceb215de9f7cf84e4ab85ca2` |  |  |
+| `scripts/gate.sh` | Local full check script named in root package.json. | shared | Root package.json script. Desktop and Tauri local check. | package.json | install, build, verify, cargo test | local full check | none | 27 lines, 673 B | `389a621752f5a4a92d8c84baf28a1c1c4cdf4515` |  |  |
+| `scripts/cut-release.sh` | Release helper. | shared | Release workflow notes. | release docs | none | release workflow | none | 81 lines, 2423 B | `05c61d05350065e9afc60d7d87d97f2647320d05` |  |  |
+| `scripts/backup-db.sh` | Desktop operator DB backup. | shared | Root package.json. | package.json | none | none web | none | 19 lines, 850 B | `f0ec7669f3ed81686dfa0c362bf168322f5b2c43` |  |  |
+| `scripts/export-pipeline.mjs` | Desktop pipeline export. | shared | Root package.json. | package.json | none | none web | none | 73 lines, 2503 B | `f0ec7669f3ed81686dfa0c362bf168322f5b2c43` |  |  |
+| `scripts/load-pipeline-config.mjs` | Desktop pipeline config. | shared | Used by pipeline scripts. | pipeline scripts | none | none web | none | 55 lines, 1928 B | `f0ec7669f3ed81686dfa0c362bf168322f5b2c43` |  |  |
+| `scripts/pulse-export.mjs` | Desktop pulse export. | shared | Root package.json. | package.json | none | none web | none | 46 lines, 1736 B | `023b995aea2481eccb89a855b977bfc9512decc5` |  |  |
+| `scripts/pulse-import.mjs` | Desktop pulse import. | shared | Root package.json. | package.json | none | none web | none | 124 lines, 3772 B | `34ec86bc78730cf688d4e65eed47d364fb779da7` |  |  |
+| `scripts/generate-firm-list.mjs` | Desktop firm list. | shared | Root `firm-list` script. | package.json | none | none web | none | 82 lines, 2760 B | `459264a636d8ac085defb186b664e72e884da0c0` |  |  |
+| `scripts/qa-platsbanken-freshness.sh` | Desktop freshness QA. | shared | Desktop hunt helper. | docs / operator | none | none web | none | 377 lines, 13231 B | `5a4ecbf46ba0aebbc9b7e30eaf686e8da9d378dc` |  |  |
+| `scripts/fit-calibration.mjs` | Desktop fit report. | shared | Desktop report script. | operator | none | none web | none | 69 lines, 2456 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `scripts/qualify-hillclimb.mjs` | Desktop qualify report. | shared | Desktop report script. | operator | none | none web | none | 112 lines, 4127 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `scripts/install-kanithanj-cv.sh` | CV install. | shared | Desktop CV. | operator | none | typst-cv workflow related | none | 18 lines, 727 B | `7f43ab9f7aaec041cf63f38278a0d88bfa1d5c8e` |  |  |
+| `scripts/pull-cvdata.sh` | CV data pull wrapper. | shared | Wraps vendor pull script. `test-cv-sot.sh` checks the vendor file exists. | operator, test-cv-sot | vendor pull script | test-cv-sot | none | 4 lines, 145 B | `aa6f3844f8255e33349adeb72d6ace11602f0d02` |  |  |
+| `scripts/test-cv-sot.sh` | CV source-of-truth guard. | shared | Documented CV guard. | docs | vendor CV scripts | itself | none | 36 lines, 1660 B | `7f43ab9f7aaec041cf63f38278a0d88bfa1d5c8e` |  |  |
+| `scripts/test-pull-cvdata.sh` | Scratch test for CV data pull. | unreachable | `rg test-pull-cvdata.sh` finds no caller. | none | `vendor/.../pull-cvdata.sh` | none | none | 25 lines, 765 B | `aa6f3844f8255e33349adeb72d6ace11602f0d02` |  |  |
+| `scripts/seed-operator-config.sh` | Operator config seed. | shared | Desktop operator. | operator | none | none web | none | 63 lines, 2679 B | `0c5ff0360e4416fffe9f11423e484cbcab96ec4d` |  |  |
+| `scripts/sync-pack-artifacts.py` | Pack artifact sync. | shared | Desktop packs. | operator | none | none web | none | 421 lines, 14869 B | `f78fb1d1c2e2fb413b1befe6f3f91bb91e7fd494` |  |  |
+| `scripts/prune-public-projects.mjs` | Public project prune. | shared | Desktop public projects. | operator | none | none web | none | 106 lines, 3158 B | `87f3db4a841060cd760a116df1a0078a844d3c34` |  |  |
+| `scripts/sync-agent-skills.sh` | Skill sync. | shared | Agent setup. | docs | none | none web | none | 66 lines, 2239 B | `d21f82cd3ecf9f1d5dcda182a18e52124c3fd22a` |  |  |
+| `dx/crap_report.py` | CRAP report. | shared | CI crap_report job. Tauri coverage. | ci.yml | none | crap_report job | none | 158 lines, 5482 B | `dec9a9897d0391d56cf6527b037c06bbbae3342c` |  |  |
 
 ## CI workflow steps
 
-| Path | What it does | Verdict | Reason |
-|---|---|---|---|
-| `.github/workflows/v0-verify.yml` core job | Core typecheck/tests/speed | KEEP | matcher used by the public site |
-| `.github/workflows/v0-verify.yml` tla job | TLA+ models | KEEP | ApplyLedger and RefreshSwap stay; WebTraps MAYBE with `#all` |
-| `.github/workflows/v0-verify.yml` web job | Web build, leak check, unit, Playwright, lighthouse, deploy-build | KEEP | public site checks |
-| `.github/workflows/ci.yml` fitness | Privacy, secrets, area map, data | KEEP | privacy scans |
-| `.github/workflows/ci.yml` go-live | Public preview exposure | KEEP | go-live check |
-| `.github/workflows/ci.yml` web-preview | Desktop `build:web` + preview privacy + leak | KEEP | privacy / leak; desktop preview, not `apps/web` |
-| `.github/workflows/ci.yml` check | Light or release check | KEEP | CI |
-| `.github/workflows/ci.yml` complexity | Lizard | KEEP | CI |
-| `.github/workflows/ci.yml` crap_report | Coverage report | KEEP | release_build only; Tauri |
-| `.github/workflows/release.yml` | Desktop binary release | KEEP | desktop; out of web deletion |
-| `.github/workflows/typst-cv.yml` | CV renderer tests | KEEP | desktop CV; out of web deletion |
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `.github/workflows/v0-verify.yml core job` | Core typecheck, tests, speed. | check | Runs on web/core path changes. | workflow | packages/core | this job | none | 102 lines, 4240 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
+| `.github/workflows/v0-verify.yml tla job` | Runs WebTraps, ApplyLedger, RefreshSwap. | check | Loop over the three specs. | workflow | spec/tla | this job | none | 102 lines, 4240 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | removing any of the three specs breaks this job |
+| `.github/workflows/v0-verify.yml web job` | Web build, leak check, unit, Playwright, lighthouse, deploy-build. | check | Public site checks. | workflow | apps/web, ci-client-leak | this job | none | 102 lines, 4240 B | `377b091333aad47e2c14526633f97daab8d5198b` |  | required by the client-leak check |
+| `.github/workflows/ci.yml fitness` | Privacy, secrets, area map, data. | check | Runs `ci-fitness.sh`. | workflow | fitness scripts | this job | none | 235 lines, 7150 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  | required by the privacy scan |
+| `.github/workflows/ci.yml go-live` | Public preview exposure. | check | Runs go-live scripts. | workflow | go-live scripts | this job | none | 235 lines, 7150 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `.github/workflows/ci.yml web-preview` | Desktop `build:web`, preview privacy, leak. | check | Desktop preview, not `apps/web` dist. | workflow | scan-web-privacy, ci-client-leak | this job | none | 235 lines, 7150 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  | required by the privacy and leak checks |
+| `.github/workflows/ci.yml check` | Light or full check. | check | CI. | workflow | ci-check scripts | this job | none | 235 lines, 7150 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `.github/workflows/ci.yml complexity` | Lizard. | check | CI. | workflow | complexity scripts | this job | none | 235 lines, 7150 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `.github/workflows/ci.yml crap_report` | Coverage report on release build. | shared | Tauri. | workflow | crap_report.py | this job | none | 235 lines, 7150 B | `9236e3601bffee476ae8431d5758a3b13ba029fb` |  |  |
+| `.github/workflows/release.yml` | Desktop binary release. | shared | Desktop. | workflow | desktop build | this job | none | 131 lines, 4439 B | `c011b4bdbfcf912acdd0ad7b76eb8d8beccda58e` |  |  |
+| `.github/workflows/typst-cv.yml` | CV renderer tests. | shared | Desktop CV. | workflow | vendor CV | this job | none | 49 lines, 1467 B | `7f43ab9f7aaec041cf63f38278a0d88bfa1d5c8e` |  |  |
 
 ## Docs
 
-| Path | What it does | Verdict | Reason |
-|---|---|---|---|
-| `docs/COMPARE.md` | Source for `/compare` | KEEP | compare check reads it |
-| `docs/v0-eval-report.md` | v0 eval table | MAYBE | Several real-pool rows still say “pending reviewer run”; Playwright counts describe the old 7-test web suite. Open question: refresh or archive? SHA `82ece3e2283a04744fc1e8f1f52efbd6a95da956` |
-| `docs/visualizer-runs/` | Builder run reports and screenshots (184 files, 36,488 lines) | MAYBE | Not on the job-seeker flow. Open question: keep as evidence, or move out of `docs/`? Last commit `69947d9c4b466fe3ff284367c7a285157f29000d` |
-| `apps/web/README.md` sections on `#all` form, WebTraps, UI SDK rebuild | Builder notes mixed with deploy notes | MAYBE | Deploy/SW/privacy sections stay. Form/TLA sections follow the `#all` decision |
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `docs/COMPARE.md` | Source text for `/compare`. | check | `check/compare.test.ts` reads this file. | compare test | none | `check/compare.test.ts` | paired with `compare-copy.ts` | 195 lines, 9444 B | `cdb56bc761976023b1fd6cf64741337a2dcbcb8c` |  | removing this file breaks `check/compare.test.ts` |
+| `docs/v0-eval-report.md` | v0 eval table. | unreachable | Not loaded by the public site. `rg v0-eval-report` hits docs only. | docs | none | none | none | 40 lines, 2485 B | `82ece3e2283a04744fc1e8f1f52efbd6a95da956` |  |  |
+| `docs/visualizer-runs/` | Builder run reports and screenshots. | unreachable | Not on the public entry graph. Directory inventory only. | none | none | none | none | 184 files, 36609 lines, 9906056 B | `69947d9c4b466fe3ff284367c7a285157f29000d` |  |  |
+| `apps/web/README.md sections on the #all form, WebTraps, and UI SDK` | Builder notes mixed with deploy notes. | old-route | Those sections describe the old route and the flagged SDK path. Deploy, SW, and privacy sections describe the live site. | README | none | none | none | 77 lines, 9042 B | `377b091333aad47e2c14526633f97daab8d5198b` |  |  |
 
-## Builder-facing copy on user screens
+## Copy on user screens
 
-| Where | Copy | Verdict | Reason |
-|---|---|---|---|
-| `/compare` | Harness, SI model, private-engine, Visualizer planned surfaces | MAYBE | User-facing page with builder status. See `compare-copy.ts` |
-| Direction ask | “Show all options” → `#all` | MAYBE | Sends the seeker to the older form |
-| `privacy.html` | “not even in local storage” | MAYBE | Conflicts with opt-in tracking |
+| Path | What it does | Reachability | Grep / entry evidence | Importers | Importees | Tests or checks | Duplicate-of | Size | Last SHA | Decision | Technical note |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/compare copy in compare-copy.ts` | Public comparison text, including harness, SI model, and Visualizer status. | direction | Rendered on `/compare`. | compare.tsx | none | compare tests | none | 237 lines, 11906 B | `cdb56bc761976023b1fd6cf64741337a2dcbcb8c` |  |  |
+| `Direction ask link Show all options` | Link `href="#all"` on the direction screen. | direction | `results-screen.tsx` line with `href="#all"`. | results-screen.tsx | old route | direction Playwright may see the link | none | 691 lines, 28940 B | `c6659d06c931030ecf325e3f8e92e263a27b65be` |  | following the link opens the old route |
+| `privacy.html local-storage sentence` | States typed text is not saved in local storage. | direction | `privacy.html` contains that sentence. Tracking opt-in writes `kanithanj.direction.tracking.v1`. | privacy page | none | privacy Playwright case | none | 52 lines, 3086 B | `383e1740e2940eb99c3c4e876511268ec64f5896` |  |  |
 
 ## Commands used
 
@@ -317,8 +330,9 @@ npx --yes knip --workspace apps/web
 # unused files: public/legal.css (false), scripts/generate-llms.ts
 npx --yes depcheck apps/web
 # unused devDependencies: tailwindcss (false; @import in index.css)
-rg for direction-local, LayoutPopover, generate-llms, flow-mutants, source-gap-mutants, web-preview-smoke, test-pull-cvdata.sh
-git log -1 --format=%H -- <archive-path>
+rg for direction-local, LayoutPopover, generate-llms, flow-mutants, source-gap-mutants, web-preview-smoke, test-pull-cvdata.sh, results-machine, reveal-late
+git log -1 --format=%H -- <path>
+wc and byte size per path
 ```
 
-Phase B deletions wait for two reviewer sign-offs on this list.
+Deletions wait until the product owner signs off the Decision column.
