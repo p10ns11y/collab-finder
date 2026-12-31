@@ -1,0 +1,75 @@
+{
+  "nodes": [
+    {
+      "id": "f1",
+      "label": "Load profile & inputs",
+      "sublabel": "CV packet or bio",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "Describe yourself in the browser or load local CV facts and keyring credentials in desktop Settings and Preferences."
+    },
+    {
+      "id": "f2",
+      "label": "Discover & match roles",
+      "sublabel": "Local core or feeds",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "state",
+      "detail": "Match roles locally in the browser through @kanithanj/core or ingest URLs, X posts, Platsbanken, and firm feeds in Tauri."
+    },
+    {
+      "id": "f3",
+      "label": "Evaluate & draft pack",
+      "sublabel": "xAI check & prep",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "runtime",
+      "detail": "Run optional xAI evaluation and prepare a tailored apply pack and CV grounded in local candidate constraints."
+    },
+    {
+      "id": "f4",
+      "label": "Confirm before action",
+      "sublabel": "Explicit user approval",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "Review the prepared apply pack and explicitly confirm before opening the posting or exporting the apply CV; connectors stay read-only."
+    }
+  ],
+  "edges": [
+    {
+      "id": "fe_1",
+      "from": "f1",
+      "to": "f2",
+      "label": "Profile ready",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_2",
+      "from": "f2",
+      "to": "f3",
+      "label": "Pick role",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_3",
+      "from": "f3",
+      "to": "f4",
+      "label": "Pack drafted",
+      "kind": "emphasis"
+    }
+  ]
+}

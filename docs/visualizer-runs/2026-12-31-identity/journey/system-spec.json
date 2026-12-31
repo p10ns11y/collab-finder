@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "id": "collab-finder-architecture",
+  "title": "Collab Finder Architecture",
+  "type": "architecture",
+  "preset": "editorial",
+  "groups": [
+    {
+      "id": "clients",
+      "label": "Client Surfaces",
+      "role": "frontend"
+    },
+    {
+      "id": "core",
+      "label": "Deterministic Core",
+      "role": "backend"
+    },
+    {
+      "id": "desktop-runtime",
+      "label": "Tauri Rust Backend",
+      "role": "backend"
+    },
+    {
+      "id": "storage",
+      "label": "Local State & Credentials",
+      "role": "database"
+    },
+    {
+      "id": "feeds",
+      "label": "External Feeds & Models",
+      "role": "external"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "desktop-ui",
+      "label": "Desktop Shell",
+      "sublabel": "apps/desktop/src/App.tsx",
+      "role": "frontend",
+      "group": "clients",
+      "summary": "React 19 and XState Tauri desktop interface for discovery, evaluation, and apply-pack review",
+      "cite": {
+        "path": "apps/desktop/src/App.tsx"
+      },
+      "rank": 0
+    },
+    {
+      "id": "web-ui",
+      "label": "Public Web App",
+      "sublabel": "apps/web/index.html",
+      "role": "frontend",
+      "group": "clients",
+      "summary": "Browser-only kanithanj.ai matcher with lazy XState flows and read-only MCP/WebMCP connectors",
+      "cite": {
+        "path": "apps/web/index.html"
+      },
+      "rank": 0
+    },
+    {
+      "id": "matching-core",
+      "label": "Matching Core",
+      "sublabel": "packages/core/package.json",
+      "role": "backend",
+      "group": "core",
+      "summary": "Deterministic, browser-safe role matching engine with zero network or AI calls",
+      "cite": {
+        "path": "packages/core/package.json"
+      },
+      "rank": 1
+    },
+    {
+      "id": "tauri-reactor",
+      "label": "Rust Finder Reactor",
+      "sublabel": "src-tauri/src/finder_reactor.rs",
+      "role": "backend",
+      "group": "desktop-runtime",
+      "summary": "Tauri v2 IPC backend coordinating discovery, qualification checks, and apply-pack preparation",
+      "cite": {
+        "path": "src-tauri/src/finder_reactor.rs"
+      },
+      "rank": 1
+    },
+    {
+      "id": "local-db",
+      "label": "SQLite & Keyring",
+      "sublabel": "src-tauri/src/db.rs",
+      "role": "database",
+      "group": "storage",
+      "summary": "Local SQLite history, OS keyring credentials, and on-disk CV and firm pack data",
+      "cite": {
+        "path": "src-tauri/src/db.rs"
+      },
+      "rank": 2
+    },
+    {
+      "id": "external-sources",
+      "label": "Feeds & xAI API",
+      "sublabel": "src-tauri/src/xai.rs",
+      "role": "external",
+      "group": "feeds",
+      "summary": "X search, Platsbanken, mission firm feeds, and xAI evaluation over post-quantum TLS",
+      "cite": {
+        "path": "src-tauri/src/xai.rs"
+      },
+      "rank": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "desktop-ui",
+      "to": "tauri-reactor",
+      "label": "Tauri IPC",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "web-ui",
+      "to": "matching-core",
+      "label": "Local match",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "tauri-reactor",
+      "to": "local-db",
+      "label": "SQLite & keyring",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "tauri-reactor",
+      "to": "external-sources",
+      "label": "Feeds & xAI HTTPS",
+      "kind": "emphasis"
+    }
+  ],
+  "citations": [
+    {
+      "id": "c1",
+      "path": "package.json"
+    },
+    {
+      "id": "c2",
+      "path": "apps/desktop/src/App.tsx"
+    },
+    {
+      "id": "c3",
+      "path": "apps/web/index.html"
+    },
+    {
+      "id": "c4",
+      "path": "packages/core/package.json"
+    },
+    {
+      "id": "c5",
+      "path": "src-tauri/src/finder_reactor.rs"
+    },
+    {
+      "id": "c6",
+      "path": "src-tauri/src/db.rs"
+    },
+    {
+      "id": "c7",
+      "path": "src-tauri/src/xai.rs"
+    },
+    {
+      "id": "c8",
+      "path": "src-tauri/src/lib.rs"
+    }
+  ]
+}

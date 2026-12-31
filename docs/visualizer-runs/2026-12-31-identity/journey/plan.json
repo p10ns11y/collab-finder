@@ -1,0 +1,30 @@
+{
+  "title": "Collab Finder",
+  "goalSummary": "A Tauri desktop app and browser-only public web app (kanithanj.ai) that match software and AI engineering opportunities using a shared deterministic matching core. The Rust desktop backend adds local SQLite storage, keyring credentials, X/Platsbanken/firm feeds, xAI evaluation, and apply-pack preparation.",
+  "plan": [
+    {
+      "id": "step-1",
+      "title": "Inspect workspace layout",
+      "detail": "Found a pnpm monorepo with apps/desktop (React 19, Vite, XState, Tailwind), apps/web (browser matcher with Node checks and Playwright), packages/core (@kanithanj/core deterministic matcher), and the src-tauri Rust v2 backend.",
+      "status": "done"
+    },
+    {
+      "id": "step-2",
+      "title": "Map architecture connections",
+      "detail": "apps/desktop connects to src-tauri Rust commands for SQLite persistence, keyring secrets, firm/network/X data, and xAI evaluation; apps/web uses packages/core for client-side role matching with lazy XState flows and read-only MCP/WebMCP con",
+      "status": "done"
+    },
+    {
+      "id": "step-3",
+      "title": "Run local previews",
+      "detail": "Launch the desktop app with pnpm tauri dev (Vite on 127.0.0.1:5173) or the public web app with pnpm --filter @kanithanj/web dev (preview on port 4173); verify with pnpm type-check, pnpm verify, cargo test, and pnpm run gate.",
+      "status": "done"
+    },
+    {
+      "id": "step-4",
+      "title": "Ready for edits",
+      "detail": "Ready to apply scoped edits across desktop, web, shared core, or Rust modules while respecting client-leak guards, bundle baselines, and local verification checks.",
+      "status": "done"
+    }
+  ]
+}
