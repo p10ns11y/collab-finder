@@ -25,7 +25,7 @@ There is no repo-root `check/` directory. Unit checks live in `apps/web/check`. 
 | KEEP | 146 | on the direction flow or a named check |
 | ARCHIVE | 9 | unused or not end-to-end; restore SHA given |
 | MAYBE | 34 | reviewers decide |
-| Estimated lines removed if ARCHIVE only | 571 | nine files below |
+| Estimated lines removed if ARCHIVE only | 552 | eight unused files; unused CSS rules are extra |
 | Estimated lines if MAYBE old-flow files also leave | ~2,400 plus 36,488 in `docs/visualizer-runs` | only after sign-off |
 | Dependencies removed now | 0 | knip found no unused `apps/web` package; depcheck’s `tailwindcss` hit is a false positive (`@import 'tailwindcss'` in `src/index.css`) |
 | Dependencies that MAYBE leave later | 2 | `@ui-sdk/core`, `@ui-sdk/react` if the `ui-sdk=1` path leaves |
@@ -140,7 +140,7 @@ Restore with the SHA. No git tags.
 | `apps/web/scripts/source-gap-mutants.sh` | Manual source-gap mutation table | ARCHIVE | No package script, CI step, or other caller. `rg "source-gap-mutants"` hits only this file | `e7c9fa3a9f85860f3b22afaf53d178e10149a76a` |
 | `scripts/web-preview-smoke.mjs` | Desktop web-preview smoke | ARCHIVE | Not in CI, not in `package.json`, not a `*.verify.mjs` runner. `rg "web-preview-smoke"` hits only this file | `9236e3601bffee476ae8431d5758a3b13ba029fb` |
 | `scripts/test-pull-cvdata.sh` | Scratch test for CV data pull | ARCHIVE | `rg "test-pull-cvdata.sh"` finds no caller. Desktop CV tooling, unused by web checks | `aa6f3844f8255e33349adeb72d6ace11602f0d02` |
-| `apps/web/src/index.css` unused rules `.reveal-late`, `.pop` | Unused animation classes | ARCHIVE | `rg "reveal-late\|\\bpop\\b" apps/web/src --glob '!index.css'` → no hits. File itself stays KEEP | `f835b78dd76ec234d772e5389b48dba0bf880df0` |
+| `apps/web/src/index.css` unused rules `.reveal-late`, `.pop` | Unused animation classes | ARCHIVE | `rg "reveal-late" apps/web/src --glob '!index.css'` → no hits. File itself stays KEEP | `f835b78dd76ec234d772e5389b48dba0bf880df0` |
 
 `layout.tsx` stays because `Stack` is used. After popover/media leave, drop unused `FilterBar`/`Inline` in a follow-up simplify.
 
