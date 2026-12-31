@@ -1,0 +1,30 @@
+{
+  "title": "Kanithanj Collab Finder",
+  "goalSummary": "Kanithanj.ai (collab-finder) is a Tauri v2 desktop app and public web site that matches candidates against job and collaboration opportunities using deterministic firm and warm-path facts. Browser-safe matching lives in a shared TypeScript core, while the Rust backend manages local SQLite state, keyring credentials, job sources, and approval-checked xAI and X workflows.",
+  "plan": [
+    {
+      "id": "step-1",
+      "title": "Inspect workspace layout",
+      "detail": "Mapped the pnpm monorepo containing the React 19 desktop frontend (apps/desktop), the public browser-first site (apps/web), the deterministic matching library (packages/core), the Rust/Tauri v2 backend (src-tauri), curated datasets (data/),",
+      "status": "done"
+    },
+    {
+      "id": "step-2",
+      "title": "Trace architecture connections",
+      "detail": "apps/desktop uses Vite 5, Tailwind v4, XState 5, and Zod to invoke Rust commands in src-tauri (rusqlite, keyring, reqwest/rustls, Platsbanken, X search, xAI, and operator packs), while apps/web uses Vite 7, XState 5, @ui-sdk/react, and read",
+      "status": "done"
+    },
+    {
+      "id": "step-3",
+      "title": "Confirm local preview commands",
+      "detail": "Run the desktop shell with pnpm tauri dev (Vite on 127.0.0.1:5173) or build a fixture-backed preview via pnpm build:web; run the public site via pnpm --filter @kanithanj/web dev or preview on port 4173; verify builds, domain checks, and Rus",
+      "status": "done"
+    },
+    {
+      "id": "step-4",
+      "title": "Prepare for targeted edits",
+      "detail": "Ready to make scoped in-place changes across the desktop UI, public web flows, shared matching core, or Rust backend while preserving client-bundle privacy checks and local operator data safety.",
+      "status": "done"
+    }
+  ]
+}

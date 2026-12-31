@@ -113,13 +113,22 @@ After Arm A (`study/direction-direct`) was merged with `origin/main` (`3c857bf`,
 
 Full fix-run evidence: [fix-run/checks.md](fix-run/checks.md), [fix-run/fix-summary.json](fix-run/fix-summary.json), [fix-run/acp-record.md](fix-run/acp-record.md), [fix-run/journey/](fix-run/journey/), [fix-run/screenshots/](fix-run/screenshots/).
 
+## PR 2 second fix pass through Visualizer (`fix-run-2/`)
+
+After fixing the open `/usr/bin/chromium` sandbox consent gap on `#281` (`8c85cdb`, `eb432cd`), the three second-pass review blockers (`fix2.md`, SHA-256 `f1edf0e774aae04e44e226d80406b0c319e6b1b432eeb9e4c9f07fa49327e596`) ran once through Visualizer on `gemini-4-neon-high` (`agy acp`) against `study/direction-direct` (`a2b791e`).
+
+- **Visualizer run (`645.0 s`, 3 SI turns, 172 tool calls):** Moved all 11 bundled sample items from `apps/web/src/direction-catalog.ts` into `apps/web/tests/fixtures/direction-catalog.fixture.ts`, wired honest `"No source connected yet"` empty-source alternatives, wrapped `.chip-rail` at `>= 1024 px` in native CSS while keeping the scrolling fade row below `1024 px`, and fixed button/control cascade layer order so all targets stay `>= 44 px` with Playwright assertions. `/usr/bin/chromium` passed sandbox checks cleanly (`8c85cdb`), then exited under Playwright flags; when SI probed `~/.cache/ms-playwright`, Visualizer honestly paused in `building` (`appr-1`, not verified; logged open in `GAPS.md` as `49691c9`).
+- **Slips and operator verification:** Visualizer left 9 files uncommitted (committed by operator as `6e9bef3`). Independent Playwright verification caught 1 small slip in `apps/web/tests/web.spec.ts` (the reveal `show-more` check needed a broader query matching > 6 real moves once invented catalog rows were removed; fixed by operator in `293d836`). Final checks: `tsc --noEmit` pass, 205/205 core unit tests, 99/99 web unit tests, `liturgy-guard.sh` pass, 95/95 Playwright Chromium tests, 0 CI comments, 0 client leaks, `ci-fitness.sh` pass, `389,635 B` entry bundle (`< 396,015 B`), 0 bundled sample matches in `apps/web/src/` or `dist/`, and 3/3 fix-2 items passing.
+
+Full fix-run-2 evidence: [fix-run-2/checks.md](fix-run-2/checks.md), [fix-run-2/fix2-summary.json](fix-run-2/fix2-summary.json), [fix-run-2/acp-record.md](fix-run-2/acp-record.md), [fix-run-2/journey/](fix-run-2/journey/), [fix-run-2/screenshots/](fix-run-2/screenshots/).
+
 ## Scrub verification
 
-All files in this directory (including `fix-run/`) were scrubbed to replace host names, usernames, and home paths (`~`, `laptop-1`, `mac-mini`, `laptop-2`) and checked with grep for real identifiers, tokens, and emails. Result: **0 matches** (verified after final write).
+All files in this directory (including `fix-run/` and `fix-run-2/`) were scrubbed to replace host names, usernames, and home paths (`~`, `laptop-1`, `mac-mini`, `laptop-2`) and checked with grep for real identifiers, tokens, and emails. Result: **0 matches** (verified after final write).
 
 ## Done when:
 
-- Both arms ran once on `gemini-4-neon-high` with prompt SHA-256 `4b2c5c00ac9d9ee054d9f7e8232706a8ab74d752e83f6c8aefd4ec1a2c604306`, and the PR 2 fix pass ran through Visualizer with `fix.md` SHA-256 `233e81c198bea38c766bf03377ebd419f24040dbff946b78a1a803d104786dbc`.
-- All study and fix-run screenshots, check results, diff stats, scrubbed logs, and Visualizer journey artifacts are stored in this folder.
-- Every committed file in this folder is under 1 MB; raw JSONL ACP recordings over 1 MB are linked in `arm-b/acp-record.md` and `fix-run/acp-record.md`.
+- Both arms ran once on `gemini-4-neon-high` with prompt SHA-256 `4b2c5c00ac9d9ee054d9f7e8232706a8ab74d752e83f6c8aefd4ec1a2c604306`, the PR 2 fix pass ran through Visualizer with `fix.md` SHA-256 `233e81c198bea38c766bf03377ebd419f24040dbff946b78a1a803d104786dbc`, and the PR 2 second fix pass ran once through Visualizer with `fix2.md` SHA-256 `f1edf0e774aae04e44e226d80406b0c319e6b1b432eeb9e4c9f07fa49327e596`.
+- All study, fix-run, and fix-run-2 screenshots, check results, diff stats, scrubbed logs, and Visualizer journey artifacts are stored in this folder.
+- Every committed file in this folder is under 1 MB; raw JSONL ACP recordings over 1 MB are linked in `arm-b/acp-record.md`, `fix-run/acp-record.md`, and `fix-run-2/acp-record.md`.
 - Scrub grep returned 0 matches.

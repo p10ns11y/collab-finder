@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "kanithanj-collab-finder-architecture",
+  "title": "Kanithanj Collab Finder Architecture",
+  "type": "architecture",
+  "preset": "blueprint",
+  "groups": [
+    {
+      "id": "clients",
+      "label": "Client Surfaces",
+      "role": "frontend"
+    },
+    {
+      "id": "runtime",
+      "label": "Core & Rust Reactor",
+      "role": "backend"
+    },
+    {
+      "id": "storage",
+      "label": "Local State & Data",
+      "role": "database"
+    },
+    {
+      "id": "upstream",
+      "label": "External APIs & Feeds",
+      "role": "external"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "desktop_ui",
+      "label": "Desktop Shell",
+      "sublabel": "apps/desktop/src/App.tsx",
+      "role": "frontend",
+      "group": "clients",
+      "summary": "React 19, Tailwind v4, and XState desktop cockpit invoking Rust backend commands over Tauri IPC.",
+      "cite": {
+        "path": "apps/desktop/src/App.tsx"
+      },
+      "rank": 0
+    },
+    {
+      "id": "web_ui",
+      "label": "Public Web App",
+      "sublabel": "apps/web/index.html",
+      "role": "frontend",
+      "group": "clients",
+      "summary": "Browser-first React 19 and XState role matcher with read-only MCP and WebMCP connectors.",
+      "cite": {
+        "path": "apps/web/index.html"
+      },
+      "rank": 0
+    },
+    {
+      "id": "matching_core",
+      "label": "Matching Core",
+      "sublabel": "packages/core/package.json",
+      "role": "backend",
+      "group": "runtime",
+      "summary": "Pure browser-safe TypeScript matching engine using Zod, Effect, and neverthrow with no network calls.",
+      "cite": {
+        "path": "packages/core/package.json"
+      },
+      "rank": 1
+    },
+    {
+      "id": "tauri_backend",
+      "label": "Rust Reactor Backend",
+      "sublabel": "src-tauri/src/finder_reactor.rs",
+      "role": "backend",
+      "group": "runtime",
+      "summary": "Tauri v2 command host running guarded discovery, fit evaluation, CV preparation, and policy checks.",
+      "cite": {
+        "path": "src-tauri/src/finder_reactor.rs"
+      },
+      "rank": 1
+    },
+    {
+      "id": "local_store",
+      "label": "SQLite, Keyring & Facts",
+      "sublabel": "src-tauri/src/db.rs",
+      "role": "database",
+      "group": "storage",
+      "summary": "Local SQLite database, OS keyring credentials, kanithanj.cv profile facts, and curated firm datasets.",
+      "cite": {
+        "path": "src-tauri/src/db.rs"
+      },
+      "rank": 2
+    },
+    {
+      "id": "external_apis",
+      "label": "X, xAI & Job Feeds",
+      "sublabel": "src-tauri/src/xai.rs",
+      "role": "external",
+      "group": "upstream",
+      "summary": "External xAI analysis, X search API, Platsbanken listings, and mission firm career feeds over HTTPS.",
+      "cite": {
+        "path": "src-tauri/src/xai.rs"
+      },
+      "rank": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "desktop_ui",
+      "to": "tauri_backend",
+      "label": "Tauri IPC",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "web_ui",
+      "to": "matching_core",
+      "label": "Local match",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "tauri_backend",
+      "to": "local_store",
+      "label": "SQLite & keyring",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "tauri_backend",
+      "to": "external_apis",
+      "label": "Guarded HTTPS",
+      "kind": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "local_store",
+      "to": "matching_core",
+      "label": "Curated pool facts",
+      "kind": "emphasis"
+    }
+  ],
+  "citations": [
+    {
+      "id": "c1",
+      "path": "apps/desktop/src/App.tsx"
+    },
+    {
+      "id": "c2",
+      "path": "apps/web/index.html"
+    },
+    {
+      "id": "c3",
+      "path": "packages/core/package.json"
+    },
+    {
+      "id": "c4",
+      "path": "src-tauri/src/finder_reactor.rs"
+    },
+    {
+      "id": "c5",
+      "path": "src-tauri/src/db.rs"
+    },
+    {
+      "id": "c6",
+      "path": "src-tauri/src/xai.rs"
+    },
+    {
+      "id": "c7",
+      "path": "src-tauri/src/lib.rs"
+    },
+    {
+      "id": "c8",
+      "path": "data/facts/firms.golden.json"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "jf-3-mybxeb33",
+  "projectId": "c4894073-fa06-4ecf-bb14-973ab4218151",
+  "source": {
+    "kind": "folder",
+    "name": "direct",
+    "folderKind": "codebase",
+    "previewScript": "dev",
+    "previewCommand": "pnpm run dev"
+  },
+  "title": "Kanithanj Collab Finder",
+  "prompt": "Existing project: direct",
+  "goalSummary": "Kanithanj.ai (collab-finder) is a Tauri v2 desktop app and public web site that matches candidates against job and collaboration opportunities using deterministic firm and warm-path facts. Browser-safe matching lives in a shared TypeScript core, while the Rust backend manages local SQLite state, keyring credentials, job sources, and approval-checked xAI and X workflows.",
+  "stack": null,
+  "stage": "building",
+  "revision": 1,
+  "siHarness": "Antigravity",
+  "siTurns": 3,
+  "activeCandidateId": "",
+  "designSkillsUsed": [],
+  "verification": null,
+  "choices": [
+    {
+      "id": "choice-1",
+      "prompt": "Which part of the workspace should we focus on first?",
+      "resolvedChoice": null
+    }
+  ],
+  "sandboxRoot": "folder/direct",
+  "liveUrl": "http://127.0.0.1:5173",
+  "error": null
+}

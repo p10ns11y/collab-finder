@@ -1,0 +1,75 @@
+{
+  "nodes": [
+    {
+      "id": "f1",
+      "label": "Load Profile & Target",
+      "sublabel": "CV packet or pasted role",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "User enters background text in apps/web or loads local kanithanj.cv facts and pastes a target URL or job description in apps/desktop."
+    },
+    {
+      "id": "f2",
+      "label": "Deterministic Match",
+      "sublabel": "Firm & warm-path facts",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "state",
+      "detail": "Runs browser-safe matching in packages/core or local Rust firm and network-graph checks without sending private answers to external services."
+    },
+    {
+      "id": "f3",
+      "label": "Evaluate & Prepare",
+      "sublabel": "Guarded xAI & X draft",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "guarded",
+      "dimensionLayer": "runtime",
+      "detail": "Desktop Rust reactor executes guarded X search and xAI evaluation to draft an opportunity brief and apply pack; web uses read-only connectors."
+    },
+    {
+      "id": "f4",
+      "label": "Review & Confirm",
+      "sublabel": "Explicit approval step",
+      "layer": "deterministic",
+      "status": "done",
+      "certainty": "known",
+      "cost": "zero-spend",
+      "risk": "safe",
+      "dimensionLayer": "ui",
+      "detail": "User inspects the prepared pack, explicitly confirms before opening a posting or exporting a tailored apply CV, and keeps submissions human-approved."
+    }
+  ],
+  "edges": [
+    {
+      "id": "fe_1",
+      "from": "f1",
+      "to": "f2",
+      "label": "match locally",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_2",
+      "from": "f2",
+      "to": "f3",
+      "label": "evaluate fit",
+      "kind": "emphasis"
+    },
+    {
+      "id": "fe_3",
+      "from": "f3",
+      "to": "f4",
+      "label": "review pack",
+      "kind": "emphasis"
+    }
+  ]
+}
