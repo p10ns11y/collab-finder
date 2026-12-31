@@ -186,6 +186,26 @@ export const rewriteSessionCwd = (message: JsonRpcMessage, cwd: string): JsonRpc
   return { ...message, params };
 };
 
+export const slashOperation = (message: JsonRpcMessage): string | null => {
+  if (message.method !== 'session/prompt') return null;
+  const params = asRecord(message.params);
+  const prompt = params?.['prompt'];
+  if (!Array.isArray(prompt) || prompt.length === 0) return '';
+  const first = asRecord(prompt[0]);
+  const text = typeof first?.['text'] === 'string' ? first['text'].trim() : '';
+  const match = /^\/([A-Za-z0-9_]+)(?:\s+\{.*\})?$/.exec(text);
+  return match?.[1] ?? '';
+};
+
+export const decideSlashPrompt = (message: JsonRpcMessage): PolicyDecision => {
+  const operation = slashOperation(message);
+  if (operation === null) return { action: 'forward' };
+  if (!operation) return { action: 'refuse', reason: 'refused slash prompt' };
+  if (hasForbiddenToken(operation)) return { action: 'refuse', reason: `refused forbidden name: ${operation}` };
+  if (!ALLOWED.has(operation)) return { action: 'refuse', reason: `refused unlisted tool: ${operation}` };
+  return { action: 'forward' };
+};
+
 export const leavesReadOnlyMode = (message: JsonRpcMessage, readOnlyMode: string | null): boolean => {
   if (message.method !== 'session/set_mode' && message.method !== 'session/set_config_option') return false;
   const params = asRecord(message.params);

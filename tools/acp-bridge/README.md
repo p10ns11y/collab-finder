@@ -14,16 +14,20 @@ From a checkout, build first:
 
 ```bash
 node tools/acp-bridge/build.mjs
-node tools/acp-bridge/dist/bridge.js --agent grok
+node tools/acp-bridge/dist/bridge.js --agent kanithanj --db ./state.db
 ```
 
 ## Run
 
+Recommended agent: `kanithanj`. It has no shell or file tools, it is deny by default, and nothing submits.
+
 ```bash
-kanithanj-acp-bridge --agent grok
+kanithanj-acp-bridge --agent kanithanj --db ./state.db
 ```
 
-`--agent` is `grok`, `claude` or `agy`. The command table lives in `agents.ts` and ships compiled in `dist/agents.js`.
+Install `kanithanj-acp` yourself. The bridge only looks up that command name. `--db` is passed through to `kanithanj-acp --db <path>`. If `--db` is omitted, `KANITHANJ_STATE_DB` is forwarded for this agent only. Prompts are slash commands: `/<operation> {json args}`.
+
+`--agent` may also be `grok`, `claude` or `agy`. The command table lives in `agents.ts` and ships compiled in `dist/agents.js`.
 
 The bridge binds WebSocket on `127.0.0.1` only, port **17321**. `--port` overrides the port for tests.
 
@@ -54,16 +58,17 @@ Forwarded tools, named in `ALLOWED_TOOLS`:
 - `read_flow_state`
 - `read_prepared_output`
 
-Forbidden names are matched as whole tokens split on `_`, `-`, `/`, `.` and camelCase. `submit`, `send`, `pay` and `sign` are refused. `design` and `assign` are not. Anything not on the allowlist is refused.
+Forbidden names are matched as whole tokens split on `_`, `-`, `/`, `.` and camelCase. `submit`, `send`, `pay` and `sign` are refused. `design` and `assign` are not. Anything not on the allowlist is refused. For `kanithanj`, the slash operation must be on that same list.
 
 ## Agent spawn, env and mode
 
-The agent starts in a fresh empty temp directory, removed on exit. `session/new` and `session/load` `cwd` are rewritten to that directory.
+The agent starts in a fresh empty temp directory, removed on exit. `session/new` and `session/load` `cwd` are rewritten to that directory. The sandbox stays enforced. The page cannot turn it off.
 
-The child env is `PATH`, `HOME`, plus only the auth keys listed here:
+The child env is `PATH`, `HOME`, plus only the keys listed here. Node may also set `PWD` from the temp cwd.
 
 | Agent | Extra env | Start args | Read-only / plan mode |
 | --- | --- | --- | --- |
+| kanithanj | `KANITHANJ_STATE_DB` | `kanithanj-acp --db <path>` when `--db` is set | Deny by default. No shell or file tools. |
 | grok | `XAI_API_KEY` | `grok agent stdio` | No client-toggleable ACP read-only mode. The bridge does not pass `--always-approve`. |
 | claude | `ANTHROPIC_API_KEY`, `CLAUDE_CODE_EXECUTABLE` | `claude-agent-acp` | After `session/new`, mode is set to `plan`. |
 | agy | none beyond `PATH` and `HOME` | `agy acp --sandbox` | After `session/new`, mode is set to `plan`. Plan mode is not a hard write wall on every agy build. |
@@ -77,9 +82,11 @@ Page-sent `session/set_mode` or `session/set_config_option` that would leave the
 - Forward only the read and prepare tools listed above.
 - Refuse submit, send, pay and sign as whole name tokens.
 - Answer `session/request_permission` in the bridge. Auto-reject any kind other than `read`, `search`, `fetch` or `think`. Relay only `read` requests to the page. A page allow on execute or edit never reaches the agent.
+- Record a lane and reason for every permission decision in memory. Nothing is logged unless `--debug`, and then only redacted verdict, lane and reason.
+- Keep the sandbox enforced. Disable attempts from the page, flags or env are ignored. A path outside the temp directory needs a labelled crossing.
 - Refuse `fs/write_text_file` and every `terminal/*` method in both directions.
 - Rewrite `initialize` so `fs.writeTextFile` is false and `terminal` is false.
-- Keep no logs by default. `--debug` writes redacted metadata only: method names and sizes. Payloads, tokens and paths are not logged.
+- Keep no logs by default. `--debug` writes redacted metadata only: method names, sizes, and permission verdicts. Payloads, tokens and paths are not logged.
 
 ## Add a transport later
 
@@ -87,4 +94,4 @@ Page-sent `session/set_mode` or `session/set_config_option` that would leave the
 
 ## Logging
 
-No logs by default. `--debug` writes method names and sizes only.
+No logs by default. `--debug` writes method names, sizes, and redacted permission decisions only.

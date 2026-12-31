@@ -1,19 +1,29 @@
-export type AgentId = 'grok' | 'claude' | 'agy';
+export type AgentId = 'kanithanj' | 'grok' | 'claude' | 'agy';
 
 export type AgentCommand = {
   command: string;
   args: readonly string[];
   envKeys: readonly string[];
   readOnlyMode: string | null;
+  slashPrompts: boolean;
   modeNote: string;
 };
 
 export const AGENT_COMMANDS: Record<AgentId, AgentCommand> = {
+  kanithanj: {
+    command: 'kanithanj-acp',
+    args: [],
+    envKeys: ['KANITHANJ_STATE_DB'],
+    readOnlyMode: null,
+    slashPrompts: true,
+    modeNote: 'kanithanj-acp has no shell or file tools. It is deny by default, every approval goes through session/request_permission, and a missing answer is a refusal. Nothing submits.',
+  },
   grok: {
     command: 'grok',
     args: ['agent', 'stdio'],
     envKeys: ['XAI_API_KEY'],
     readOnlyMode: null,
+    slashPrompts: false,
     modeNote: 'grok has no client-toggleable ACP read-only or plan mode. The bridge does not pass --always-approve. Write and execute permission kinds are still auto-rejected.',
   },
   claude: {
@@ -21,6 +31,7 @@ export const AGENT_COMMANDS: Record<AgentId, AgentCommand> = {
     args: [],
     envKeys: ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_EXECUTABLE'],
     readOnlyMode: 'plan',
+    slashPrompts: false,
     modeNote: 'After session/new the bridge sets Claude mode to plan. Page requests to leave plan are refused.',
   },
   agy: {
@@ -28,9 +39,16 @@ export const AGENT_COMMANDS: Record<AgentId, AgentCommand> = {
     args: ['acp', '--sandbox'],
     envKeys: [],
     readOnlyMode: 'plan',
+    slashPrompts: false,
     modeNote: 'agy starts with --sandbox. After session/new the bridge sets mode to plan. Plan mode is not a hard write wall on every agy build; permission auto-reject remains the enforcement.',
   },
 };
 
 export const isAgentId = (value: string): value is AgentId =>
-  value === 'grok' || value === 'claude' || value === 'agy';
+  value === 'kanithanj' || value === 'grok' || value === 'claude' || value === 'agy';
+
+export const spawnArgs = (agent: AgentId, db: string | undefined): string[] => {
+  const spec = AGENT_COMMANDS[agent];
+  if (agent !== 'kanithanj') return [...spec.args];
+  return db ? ['--db', db] : [];
+};

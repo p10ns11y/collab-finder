@@ -2,15 +2,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, readdirSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { connect } from 'node:net';
-import { networkInterfaces } from 'node:os';
+import { networkInterfaces, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnArgs } from './agents.ts';
+import { decidePermission } from './decision.ts';
 import { originAllowed, PUBLIC_ORIGIN } from './origin.ts';
 import { ALLOWED_TOOLS, decide, hasForbiddenToken, rewriteInitialize } from './policy.ts';
 import { createSandbox } from './sandbox.ts';
+import { createSandboxBoundary } from './sandbox-boundary.ts';
 import { startBridge, BIND_HOST, DEFAULT_PORT } from './bridge.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -434,6 +437,175 @@ test('server binds to 127.0.0.1 only', async () => {
     });
   } finally {
     await bridge.close();
+  }
+});
+
+test('permission decisions record a lane and reason', () => {
+  assert.deepEqual(decidePermission('edit'), {
+    verdict: 'reject',
+    lane: 'rule',
+    reason: 'Edit, execute and unknown kinds are rejected by rule.',
+  });
+  assert.deepEqual(decidePermission('execute'), {
+    verdict: 'reject',
+    lane: 'rule',
+    reason: 'Edit, execute and unknown kinds are rejected by rule.',
+  });
+  assert.equal(decidePermission('read').lane, 'human');
+  assert.equal(decidePermission('read').verdict, 'ask');
+});
+
+test('auto-reject stores the decision in memory', async () => {
+  const bridge = await start();
+  try {
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'session/prompt',
+      params: { sessionId: 'sess_fixture', prompt: [{ type: 'text', text: 'execute' }] },
+    });
+    await frames.next();
+    await frames.next();
+    assert.equal(bridge.decisions.length, 1);
+    assert.equal(bridge.decisions[0]?.verdict, 'reject');
+    assert.equal(bridge.decisions[0]?.lane, 'rule');
+    assert.match(bridge.decisions[0]?.reason ?? '', /rejected by rule/);
+    socket.destroy();
+  } finally {
+    await bridge.close();
+  }
+});
+
+test('page cannot turn the sandbox off', async () => {
+  const bridge = await start();
+  try {
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, { jsonrpc: '2.0', id: 1, method: 'sandbox/disable', params: {} });
+    const reply = JSON.parse(await frames.next()) as { error?: { message: string } };
+    assert.match(reply.error?.message ?? '', /sandbox stays enforced/);
+    socket.destroy();
+  } finally {
+    await bridge.close();
+  }
+});
+
+test('crossings need a label and purpose', () => {
+  const sandbox = createSandbox([]);
+  try {
+    const missingLabel = sandbox.boundary.requestCrossing({
+      target: '/tmp/outside',
+      purpose: 'agent state store',
+      approved: true,
+    });
+    assert.equal(missingLabel.ok, false);
+    const missingPurpose = sandbox.boundary.requestCrossing({
+      target: '/tmp/outside',
+      label: 'outside',
+      approved: true,
+    });
+    assert.equal(missingPurpose.ok, false);
+    const allowed = sandbox.boundary.requestCrossing({
+      target: '/tmp/outside',
+      label: 'outside',
+      purpose: 'agent state store',
+      approved: true,
+    });
+    assert.equal(allowed.ok, true);
+    assert.equal(createSandboxBoundary(sandbox.cwd).mode, 'enforced');
+  } finally {
+    sandbox.close();
+  }
+});
+
+test('kanithanj spawn args and env use a fake binary', async () => {
+  assert.deepEqual(spawnArgs('kanithanj', '/tmp/state.db'), ['--db', '/tmp/state.db']);
+  assert.deepEqual(spawnArgs('kanithanj', undefined), []);
+  const binDir = mkdtempSync(join(tmpdir(), 'acp-bin-'));
+  const dbDir = mkdtempSync(join(tmpdir(), 'acp-db-'));
+  const dbPath = join(dbDir, 'state.db');
+  writeFileSync(dbPath, '');
+  const fake = join(here, 'fixtures/fake-kanithanj-acp.ts');
+  const wrapper = join(binDir, 'kanithanj-acp');
+  writeFileSync(wrapper, `#!/bin/sh\nexec "${process.execPath}" "${fake}" "$@"\n`);
+  chmodSync(wrapper, 0o755);
+  const previousPath = process.env.PATH;
+  const previousDb = process.env.KANITHANJ_STATE_DB;
+  process.env.PATH = `${binDir}:${previousPath ?? ''}`;
+  delete process.env.KANITHANJ_STATE_DB;
+  const bridge = await startBridge({ agent: 'kanithanj', db: dbPath, port: 0 });
+  try {
+    const recordPath = join(bridge.cwd, 'spawn-record.json');
+    const started = Date.now();
+    while (!existsSync(recordPath) && Date.now() - started < 2000) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    const record = JSON.parse(readFileSync(recordPath, 'utf8')) as { argv: string[]; envKeys: string[]; cwd: string };
+    assert.deepEqual(record.argv, ['--db', dbPath]);
+    assert.equal(record.cwd, bridge.cwd);
+    assert.deepEqual(
+      record.envKeys.filter((key) => key !== 'PATH' && key !== 'HOME' && key !== 'PWD'),
+      [],
+    );
+    const { socket, frames } = await openPage(bridge.port, bridge.token);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'session/prompt',
+      params: { sessionId: 'sess_kanithanj', prompt: [{ type: 'text', text: '/submit_now {}' }] },
+    });
+    const refused = JSON.parse(await frames.next()) as { error?: { message: string } };
+    assert.match(refused.error?.message ?? '', /forbidden|slash|unlisted/);
+    send(socket, {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'session/prompt',
+      params: { sessionId: 'sess_kanithanj', prompt: [{ type: 'text', text: '/find_roles {}' }] },
+    });
+    const allowed = JSON.parse(await frames.next()) as { result?: { stopReason?: string } };
+    assert.equal(allowed.result?.stopReason, 'end_turn');
+    socket.destroy();
+  } finally {
+    await bridge.close();
+    process.env.PATH = previousPath;
+    if (previousDb === undefined) delete process.env.KANITHANJ_STATE_DB;
+    else process.env.KANITHANJ_STATE_DB = previousDb;
+    rmSync(binDir, { recursive: true, force: true });
+    rmSync(dbDir, { recursive: true, force: true });
+  }
+});
+
+test('kanithanj forwards KANITHANJ_STATE_DB when --db is omitted', async () => {
+  const binDir = mkdtempSync(join(tmpdir(), 'acp-bin-'));
+  const dbDir = mkdtempSync(join(tmpdir(), 'acp-db-'));
+  const dbPath = join(dbDir, 'state.db');
+  writeFileSync(dbPath, '');
+  const fake = join(here, 'fixtures/fake-kanithanj-acp.ts');
+  const wrapper = join(binDir, 'kanithanj-acp');
+  writeFileSync(wrapper, `#!/bin/sh\nexec "${process.execPath}" "${fake}" "$@"\n`);
+  chmodSync(wrapper, 0o755);
+  const previousPath = process.env.PATH;
+  const previousDb = process.env.KANITHANJ_STATE_DB;
+  process.env.PATH = `${binDir}:${previousPath ?? ''}`;
+  process.env.KANITHANJ_STATE_DB = dbPath;
+  const bridge = await startBridge({ agent: 'kanithanj', port: 0 });
+  try {
+    const recordPath = join(bridge.cwd, 'spawn-record.json');
+    const started = Date.now();
+    while (!existsSync(recordPath) && Date.now() - started < 2000) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    const record = JSON.parse(readFileSync(recordPath, 'utf8')) as { argv: string[]; envKeys: string[] };
+    assert.deepEqual(record.argv, []);
+    assert.equal(record.envKeys.includes('KANITHANJ_STATE_DB'), true);
+    assert.equal(record.envKeys.includes('XAI_API_KEY'), false);
+  } finally {
+    await bridge.close();
+    process.env.PATH = previousPath;
+    if (previousDb === undefined) delete process.env.KANITHANJ_STATE_DB;
+    else process.env.KANITHANJ_STATE_DB = previousDb;
+    rmSync(binDir, { recursive: true, force: true });
+    rmSync(dbDir, { recursive: true, force: true });
   }
 });
 

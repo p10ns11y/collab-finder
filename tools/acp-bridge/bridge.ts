@@ -1,24 +1,25 @@
 #!/usr/bin/env node
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { AGENT_COMMANDS, isAgentId, type AgentId } from './agents.ts';
-import { debugLog, type DebugLog } from './debug-log.ts';
+import { AGENT_COMMANDS, isAgentId, spawnArgs, type AgentId } from './agents.ts';
+import { debugDecisionLog, debugLog, type DebugLog, type DecisionLog } from './debug-log.ts';
+import { decidePermission, humanDecision, type RecordedDecision } from './decision.ts';
 import { originAllowed } from './origin.ts';
 import { createPairingToken, PairingSlot } from './pairing.ts';
 import {
   asRecord,
   decide,
+  decideSlashPrompt,
   leavesReadOnlyMode,
-  OPEN_PERMISSION_KINDS,
   permissionAnswer,
   permissionKind,
   refuseError,
-  RELAY_PERMISSION_KINDS,
   rewriteInitialize,
   rewriteSessionCwd,
   type JsonRpcMessage,
 } from './policy.ts';
 import { createSandbox, type Sandbox } from './sandbox.ts';
+import { disableAttemptIn } from './sandbox-boundary.ts';
 import { StdioAcpTransport } from './stdio-transport.ts';
 import type { AgentTransport } from './transport.ts';
 import { acceptUpgrade, rejectUpgrade, WsConnection } from './websocket.ts';
@@ -31,6 +32,7 @@ export type BridgeOptions = {
   port?: number;
   debug?: boolean;
   token?: string;
+  db?: string;
   transport?: AgentTransport;
   stdioCommand?: string;
   stdioArgs?: string[];
@@ -41,6 +43,7 @@ export type RunningBridge = {
   host: string;
   token: string;
   cwd: string;
+  decisions: readonly RecordedDecision[];
   server: Server;
   close: () => Promise<void>;
 };
@@ -49,8 +52,10 @@ type CliOptions = {
   agent?: AgentId;
   port: number;
   debug: boolean;
+  db?: string;
   stdioCommand?: string;
   stdioArgs: string[];
+  disableFlags: Record<string, unknown>;
 };
 
 const methodOf = (message: JsonRpcMessage): string => message.method ?? (message.error ? 'error' : 'result');
@@ -58,16 +63,19 @@ const methodOf = (message: JsonRpcMessage): string => message.method ?? (message
 const byteSize = (message: JsonRpcMessage): number => Buffer.byteLength(JSON.stringify(message), 'utf8');
 
 const parseCli = (argv: string[]): CliOptions => {
-  const out: CliOptions = { port: DEFAULT_PORT, debug: false, stdioArgs: [] };
+  const out: CliOptions = { port: DEFAULT_PORT, debug: false, stdioArgs: [], disableFlags: {} };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     const next = argv[i + 1];
     if (arg === '--agent' && next) {
-      if (!isAgentId(next)) throw new Error('agent must be grok, claude or agy');
+      if (!isAgentId(next)) throw new Error('agent must be kanithanj, grok, claude or agy');
       out.agent = next;
       i += 1;
     } else if (arg === '--port' && next) {
       out.port = Number(next);
+      i += 1;
+    } else if (arg === '--db' && next) {
+      out.db = next;
       i += 1;
     } else if (arg === '--debug') {
       out.debug = true;
@@ -77,6 +85,8 @@ const parseCli = (argv: string[]): CliOptions => {
     } else if (arg === '--stdio-arg' && next) {
       out.stdioArgs.push(next);
       i += 1;
+    } else if (arg === '--no-sandbox' || arg === '--disable-sandbox' || arg === '--sandbox') {
+      out.disableFlags[arg] = arg === '--sandbox' ? next ?? true : true;
     } else {
       throw new Error(`unknown argument: ${arg}`);
     }
@@ -85,6 +95,12 @@ const parseCli = (argv: string[]): CliOptions => {
 };
 
 const agentSpec = (agent: AgentId | undefined) => (agent ? AGENT_COMMANDS[agent] : null);
+
+const kanithanjDb = (options: BridgeOptions, env: NodeJS.ProcessEnv): string | undefined => {
+  if (options.db) return options.db;
+  const fromEnv = env['KANITHANJ_STATE_DB'];
+  return typeof fromEnv === 'string' && fromEnv.length > 0 ? fromEnv : undefined;
+};
 
 const makeTransport = (options: BridgeOptions, sandbox: Sandbox): AgentTransport => {
   if (options.transport) return options.transport;
@@ -98,9 +114,12 @@ const makeTransport = (options: BridgeOptions, sandbox: Sandbox): AgentTransport
   }
   if (!options.agent) throw new Error('missing --agent');
   const spec = AGENT_COMMANDS[options.agent];
+  if (options.agent === 'kanithanj' && !kanithanjDb(options, sandbox.env)) {
+    throw new Error('kanithanj needs --db or KANITHANJ_STATE_DB');
+  }
   return new StdioAcpTransport({
     command: spec.command,
-    args: spec.args,
+    args: spawnArgs(options.agent, options.agent === 'kanithanj' ? options.db : undefined),
     cwd: sandbox.cwd,
     env: sandbox.env,
   });
@@ -112,14 +131,40 @@ const tokenFromUrl = (url: string | undefined): string | undefined => {
   return parsed.searchParams.get('token') ?? undefined;
 };
 
+const queryFromUrl = (url: string | undefined): URLSearchParams => {
+  if (!url) return new URLSearchParams();
+  return new URL(url, 'http://127.0.0.1').searchParams;
+};
+
 export const startBridge = async (options: BridgeOptions = {}): Promise<RunningBridge> => {
   const port = options.port ?? DEFAULT_PORT;
   const token = options.token ?? createPairingToken();
   const pairing = new PairingSlot(token);
   const log: DebugLog = debugLog(Boolean(options.debug));
+  const decisionLog: DecisionLog = debugDecisionLog(Boolean(options.debug));
   const spec = agentSpec(options.agent);
   const sandbox = createSandbox(spec?.envKeys ?? []);
-  const readOnlyMode = spec?.readOnlyMode ?? 'plan';
+  if (disableAttemptIn({ env: process.env })) sandbox.boundary.noteDisableAttempt('bridge.env');
+  if (options.agent === 'kanithanj') {
+    const db = kanithanjDb(options, sandbox.env);
+    if (!db) {
+      sandbox.close();
+      throw new Error('kanithanj needs --db or KANITHANJ_STATE_DB');
+    }
+    const crossing = sandbox.boundary.requestCrossing({
+      target: db,
+      label: 'outside',
+      purpose: 'agent state store',
+      approved: true,
+      origin: 'bridge.db',
+    });
+    if (!crossing.ok) {
+      sandbox.close();
+      throw new Error('state store crossing refused');
+    }
+  }
+  const readOnlyMode = spec ? spec.readOnlyMode : 'plan';
+  const slashPrompts = spec?.slashPrompts === true;
   const transport = makeTransport(options, sandbox);
   await transport.start();
 
@@ -127,7 +172,18 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
   const pending = new Map<string | number, true>();
   const answered = new Set<string | number>();
   const sessionOpens = new Set<string | number>();
+  const decisions: RecordedDecision[] = [];
   let nextModeId = 7000;
+
+  const record = (message: JsonRpcMessage, decision: ReturnType<typeof decidePermission>) => {
+    const row: RecordedDecision = {
+      requestId: message.id ?? null,
+      kind: permissionKind(message),
+      ...decision,
+    };
+    decisions.push(row);
+    decisionLog(row.verdict, row.lane, row.reason);
+  };
 
   const toPage = (message: JsonRpcMessage) => {
     log(methodOf(message), byteSize(message));
@@ -140,13 +196,14 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
   };
 
   const answerPermission = (message: JsonRpcMessage) => {
-    const kind = permissionKind(message);
-    if (!OPEN_PERMISSION_KINDS.has(kind)) {
+    const decision = decidePermission(permissionKind(message));
+    record(message, decision);
+    if (decision.verdict === 'reject') {
       if (message.id !== undefined && message.id !== null) answered.add(message.id);
       toAgent(permissionAnswer(message, 'reject'));
       return;
     }
-    if (RELAY_PERMISSION_KINDS.has(kind)) {
+    if (decision.verdict === 'ask') {
       if (message.id !== undefined && message.id !== null) pending.set(message.id, true);
       toPage(message);
       return;
@@ -159,6 +216,14 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
     if (message.method === 'session/request_permission') {
       answerPermission(message);
       return;
+    }
+    if (message.method === 'fs/read_text_file') {
+      const params = asRecord(message.params);
+      const checked = sandbox.boundary.checkPath(params?.['path'], 'agent.fs.read_text_file');
+      if (!checked.ok) {
+        if (message.id !== undefined) toAgent(refuseError(message.id, 'refused path outside sandbox'));
+        return;
+      }
     }
     const decision = decide(message);
     if (decision.action === 'refuse') {
@@ -190,6 +255,9 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
       rejectUpgrade(socket, 403, 'Forbidden');
       return;
     }
+    if (disableAttemptIn({ query: queryFromUrl(req.url) })) {
+      sandbox.boundary.noteDisableAttempt('page.query');
+    }
     if (!pairing.accept(tokenFromUrl(req.url))) {
       rejectUpgrade(socket, 403, 'Forbidden');
       return;
@@ -205,8 +273,16 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
           conn.sendText(JSON.stringify(refuseError(null, 'invalid json')));
           return;
         }
+        if (message.method === 'sandbox/disable' || message.method === 'sandbox/set_mode') {
+          sandbox.boundary.noteDisableAttempt('page.rpc');
+          conn.sendText(JSON.stringify(refuseError(message.id, 'sandbox stays enforced')));
+          return;
+        }
         if (message.id !== undefined && message.id !== null && pending.has(message.id) && !message.method) {
           pending.delete(message.id);
+          const outcome = asRecord(asRecord(message.result)?.['outcome']);
+          const optionId = typeof outcome?.['optionId'] === 'string' ? outcome['optionId'] : '';
+          record(message, humanDecision(optionId.startsWith('allow')));
           toAgent(message);
           return;
         }
@@ -218,6 +294,13 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
         if (leavesReadOnlyMode(message, readOnlyMode)) {
           conn.sendText(JSON.stringify(refuseError(message.id, 'refused mode change')));
           return;
+        }
+        if (slashPrompts) {
+          const slash = decideSlashPrompt(message);
+          if (slash.action === 'refuse') {
+            conn.sendText(JSON.stringify(refuseError(message.id, slash.reason)));
+            return;
+          }
         }
         const decision = decide(message);
         if (decision.action === 'refuse') {
@@ -253,6 +336,7 @@ export const startBridge = async (options: BridgeOptions = {}): Promise<RunningB
     host: address.address,
     token,
     cwd: sandbox.cwd,
+    decisions,
     server,
     close: async () => {
       page?.close();
@@ -267,10 +351,14 @@ const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileUR
 
 if (isMain) {
   const cli = parseCli(process.argv.slice(2));
+  if (disableAttemptIn({ flags: cli.disableFlags })) {
+    process.stderr.write('sandbox stays enforced\n');
+  }
   const running = await startBridge({
     agent: cli.agent,
     port: cli.port,
     debug: cli.debug,
+    db: cli.db,
     stdioCommand: cli.stdioCommand,
     stdioArgs: cli.stdioArgs,
   });

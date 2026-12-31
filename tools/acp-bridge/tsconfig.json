@@ -16,7 +16,9 @@
   "include": [
     "agents.ts",
     "bridge.ts",
+    "decision.ts",
     "sandbox.ts",
+    "sandbox-boundary.ts",
     "debug-log.ts",
     "origin.ts",
     "pairing.ts",
