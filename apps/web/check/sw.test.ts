@@ -1,0 +1,185 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const ORIGIN = 'https://app.test';
+const here = (p: string) => new URL(p, import.meta.url);
+
+type Listener = (event: Record<string, unknown>) => void;
+
+const memoryCaches = () => {
+  const stores = new Map<string, Map<string, Response>>();
+  const keyOf = (key: string | { url: string }) => typeof key === 'string' ? key : new URL(key.url).pathname;
+  const open = async (name: string) => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const store = stores.get(name)!;
+    return {
+      put: async (key: string | { url: string }, res: Response) => { store.set(keyOf(key), res); },
+      match: async (key: string | { url: string }) => store.get(keyOf(key)),
+    };
+  };
+  return {
+    stores,
+    open,
+    match: async (key: string | { url: string }) => {
+      for (const store of stores.values()) {
+        const hit = store.get(keyOf(key));
+        if (hit) return hit;
+      }
+      return undefined;
+    },
+    keys: async () => [...stores.keys()],
+    delete: async (name: string) => stores.delete(name),
+  };
+};
+
+const loadWorker = (source: string, fetchImpl: typeof fetch) => {
+  const listeners = new Map<string, Listener>();
+  const caches = memoryCaches();
+  const state = { skipped: false, claimed: false };
+  const sandbox: Record<string, unknown> = {
+    URL,
+    Response,
+    TypeError,
+    Promise,
+    caches,
+    fetch: fetchImpl,
+    location: { origin: ORIGIN },
+    skipWaiting: async () => { state.skipped = true; },
+    clients: { claim: async () => { state.claimed = true; } },
+    addEventListener: (type: string, listener: Listener) => { listeners.set(type, listener); },
+  };
+  sandbox['self'] = sandbox;
+  vm.runInNewContext(source, sandbox);
+  const wait = async (type: string) => {
+    let pending: Promise<unknown> = Promise.resolve();
+    listeners.get(type)?.({ waitUntil: (p: Promise<unknown>) => { pending = Promise.resolve(p); } });
+    await pending;
+  };
+  const navigate = async (path: string) => {
+    let responded: Promise<Response> | undefined;
+    listeners.get('fetch')?.({
+      request: { method: 'GET', mode: 'navigate', url: `${ORIGIN}${path}` },
+      respondWith: (p: Promise<Response>) => { responded = Promise.resolve(p); },
+    });
+    assert.ok(responded);
+    return responded;
+  };
+  const get = async (path: string) => {
+    let responded: Promise<Response> | undefined;
+    listeners.get('fetch')?.({
+      request: { method: 'GET', mode: 'cors', url: `${ORIGIN}${path}` },
+      respondWith: (p: Promise<Response>) => { responded = Promise.resolve(p); },
+    });
+    assert.ok(responded);
+    return responded;
+  };
+  return { caches, state, wait, navigate, get };
+};
+
+const swSource = () => readFileSync(here('../dist/sw.js'), 'utf8');
+const cacheName = (sw: string) => {
+  const name = /const CACHE = '([^']+)'/.exec(sw)?.[1];
+  assert.ok(name);
+  return name;
+};
+const basic = (body: string, type = 'text/plain') => {
+  const res = new Response(body, { status: 200, headers: { 'content-type': type } });
+  Object.defineProperty(res, 'type', { value: 'basic' });
+  const clone = res.clone.bind(res);
+  res.clone = () => basicClone(clone(), type);
+  return res;
+};
+const basicClone = (res: Response, type: string) => {
+  Object.defineProperty(res, 'type', { value: 'basic' });
+  const clone = res.clone.bind(res);
+  res.clone = () => basicClone(clone(), type);
+  return res;
+};
+const pathOf = (input: RequestInfo | URL) => {
+  if (typeof input === 'string') return input.startsWith('http') ? new URL(input).pathname : input;
+  if (input instanceof URL) return input.pathname;
+  return new URL(input.url).pathname;
+};
+const settleStore = () => new Promise(resolve => setTimeout(resolve, 20));
+
+test('install skipWaiting, activate claims, and old kanithanj caches are removed', async () => {
+  const sw = swSource();
+  const current = cacheName(sw);
+  const fetchImpl: typeof fetch = async (input) => basic(`fresh:${pathOf(input)}`);
+  const worker = loadWorker(sw, fetchImpl);
+  await worker.caches.open('kanithanj-v2-old');
+  await worker.caches.open('other-cache');
+  await worker.wait('install');
+  assert.equal(worker.state.skipped, true);
+  await worker.wait('activate');
+  assert.equal(worker.state.claimed, true);
+  const keys = await worker.caches.keys();
+  assert.equal(keys.includes(current), true);
+  assert.equal(keys.includes('kanithanj-v2-old'), false);
+  assert.equal(keys.includes('other-cache'), true);
+});
+
+test('navigations hit the network first and use the cache only when fetch rejects', async () => {
+  const sw = swSource();
+  const current = cacheName(sw);
+  const calls: string[] = [];
+  let online = true;
+  const fetchImpl: typeof fetch = async (input) => {
+    const path = pathOf(input);
+    calls.push(path);
+    if (!online) throw new TypeError('offline');
+    return basic(`fresh:${path}`, 'text/html');
+  };
+  const worker = loadWorker(sw, fetchImpl);
+  await worker.wait('install');
+  await worker.wait('activate');
+  const cache = await worker.caches.open(current);
+  await cache.put('/', basic('stale:/', 'text/html'));
+  calls.length = 0;
+  online = false;
+  const offlineHit = await worker.navigate('/');
+  assert.equal(await offlineHit.text(), 'stale:/');
+  assert.equal(calls.includes('/'), true);
+  online = true;
+  calls.length = 0;
+  const live = await worker.navigate('/');
+  assert.equal(await live.text(), 'fresh:/');
+  assert.equal(calls.includes('/'), true);
+  await settleStore();
+  online = false;
+  const cached = await worker.navigate('/');
+  assert.equal(await cached.text(), 'fresh:/');
+  online = true;
+  calls.length = 0;
+  const clean = await worker.navigate('/privacy.html');
+  assert.equal(await clean.text(), 'fresh:/privacy');
+  assert.equal(calls.includes('/privacy'), true);
+});
+
+test('hashed static assets stay cache-first', async () => {
+  const sw = swSource();
+  const hashed = /\/assets\/index-[\w-]+\.js/.exec(sw)?.[0] ?? [...sw.matchAll(/"(\/assets\/[^"]+\.js)"/g)].map(m => m[1]!).find(p => /\/assets\/index-/.test(p));
+  assert.ok(hashed);
+  const calls: string[] = [];
+  const fetchImpl: typeof fetch = async (input) => {
+    const path = pathOf(input);
+    calls.push(path);
+    return basic(`fresh:${path}`);
+  };
+  const worker = loadWorker(sw, fetchImpl);
+  await worker.wait('install');
+  await worker.wait('activate');
+  calls.length = 0;
+  const hit = await worker.get(hashed);
+  assert.equal(await hit.text(), `fresh:${hashed}`);
+  assert.deepEqual(calls, []);
+});
+
+test('registration reloads once on controllerchange after an existing worker, never on first install', () => {
+  const main = readFileSync(here('../src/main.tsx'), 'utf8');
+  assert.match(main, /controllerchange/);
+  assert.match(main, /location\.reload\(\)/);
+  assert.match(main, /controller !== null|Boolean\(navigator\.serviceWorker\.controller\)/);
+});

@@ -25,5 +25,14 @@ function Root() {
 createRoot(document.getElementById('root')!).render(<StrictMode><Root /></StrictMode>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js'); });
+  window.addEventListener('load', () => {
+    const hadController = navigator.serviceWorker.controller !== null;
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+    void navigator.serviceWorker.register('/sw.js');
+  });
 }

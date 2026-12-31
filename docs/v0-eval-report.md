@@ -21,7 +21,7 @@ The eval set and the real pool never enter git or CI. Real-pool rows are filled 
 | Personal keys in pool export | 0 | 0 | `export.test.ts`, build pool scan |
 | Lighthouse accessibility | ≥ 95 | 100 (`LIGHTHOUSE a11y=100`) | v0-verify web job |
 | axe WCAG 2.1 A/AA on results and trap states | 0 | 0 (`AXE violations=0`) | `web.spec.ts` |
-| Works offline after first load | yes | yes | `web.spec.ts` offline |
+| Works offline after first load | yes | yes | `web.spec.ts` offline; navigations are network-first and fall back to the cached HTML only when fetch fails |
 | 30 abuse inputs, also in the likes box | 0 errors | 0 (`ABUSE inputs=30 errors=0`) | `web.spec.ts` |
 | Form states (TLA+ `WebTraps`, likes included) | no error | 174 distinct states, no error | v0-verify tla job |
 
