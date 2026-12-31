@@ -42,7 +42,7 @@ type FakeClient = {
   navigate: (url: string) => Promise<FakeClient>;
 };
 
-const fakeClient = (opts: { url?: string; reply?: { build: string; unsaved: boolean } | null }): FakeClient => {
+const fakeClient = (opts: { url?: string; reply?: { build: string; unsaved: boolean } | null; delayMs?: number }): FakeClient => {
   const client: FakeClient = {
     url: opts.url ?? `${ORIGIN}/`,
     navigated: [],
@@ -51,8 +51,13 @@ const fakeClient = (opts: { url?: string; reply?: { build: string; unsaved: bool
       const msg = data as { type?: string };
       if (msg.type === 'sw-refresh') client.notices.push(data);
       if (msg.type === 'sw-hello' && transfer?.[0]) {
-        if (opts.reply) transfer[0].postMessage(opts.reply);
-        transfer[0].close();
+        const port = transfer[0];
+        const send = () => {
+          if (opts.reply) port.postMessage(opts.reply);
+          port.close();
+        };
+        if (opts.delayMs) setTimeout(send, opts.delayMs);
+        else send();
       }
     },
     navigate: async (url) => { client.navigated.push(url); return client; },
@@ -237,6 +242,17 @@ test('activate skips a window with unsaved input and asks it to show the Refresh
   await worker.wait('activate');
   assert.deepEqual(dirty.navigated, []);
   assert.equal(dirty.notices.length, 1);
+});
+
+test('activate waits about 500 ms for a late handshake so unsaved input is not navigated', async () => {
+  const sw = swSource();
+  assert.match(sw, /const HELLO_MS = 500;/);
+  const late = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: true }, delayMs: 120 });
+  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [late]);
+  await worker.wait('install');
+  await worker.wait('activate');
+  assert.deepEqual(late.navigated, []);
+  assert.equal(late.notices.length, 1);
 });
 
 test('registration watches worker updates and does not reload on every controllerchange', () => {

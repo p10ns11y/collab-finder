@@ -28,7 +28,7 @@ self.addEventListener('install', event => {
   );
 });
 
-const HELLO_MS = 50;
+const HELLO_MS = 500;
 const hello = (client) => new Promise((resolve) => {
   const channel = new MessageChannel();
   const finish = (value) => {
