@@ -277,3 +277,73 @@ test('empty or stale market reaches alternatives', () => {
   stale.send({ type: 'POINTED', destinations: 3, marketUsable: false, moves: [moveOf('study')] });
   assert.equal(stale.getSnapshot().value, 'alternatives');
 });
+
+test('EDIT back to ask clears the previous pick, unchecked and record', () => {
+  const actor = start();
+  sendAll(actor, [
+    probe('DESCRIBE'), probe('POINTED'), probe('PICK'), probe('SCREEN_PASS'),
+    probe('PREPARE'), probe('RESEARCHED'), probe('DRAFTED'), probe('HE_REVIEWS'),
+    probe('HE_SKIPS'), probe('BACK'), probe('EDIT'),
+  ]);
+  assert.equal(actor.getSnapshot().value, 'ask');
+  assert.equal(actor.getSnapshot().context.id, null);
+  assert.equal(actor.getSnapshot().context.kind, null);
+  assert.deepEqual(actor.getSnapshot().context.unchecked, []);
+  assert.equal(actor.getSnapshot().context.record, null);
+  actor.send(probe('DESCRIBE'));
+  actor.send(probe('POINTED'));
+  assert.equal(actor.getSnapshot().context.id, null);
+  assert.equal(actor.getSnapshot().context.kind, null);
+  assert.deepEqual(actor.getSnapshot().context.unchecked, []);
+});
+
+test('PICK refuses an unknown id and clears leftover unchecked and record', () => {
+  const actor = start();
+  sendAll(actor, [probe('DESCRIBE'), probe('POINTED')]);
+  actor.send({ type: 'PICK', id: 'ghost', kind: 'person' });
+  assert.equal(actor.getSnapshot().value, 'results');
+  assert.equal(actor.getSnapshot().context.id, null);
+  const leftover = createActor(directionMachine, {
+    snapshot: {
+      ...actor.getPersistedSnapshot(),
+      context: {
+        ...actor.getSnapshot().context,
+        unchecked: ['company facts'],
+        record: 'personWord',
+      },
+    },
+  }).start();
+  leftover.send(probe('PICK'));
+  assert.equal(leftover.getSnapshot().value, 'screening');
+  assert.deepEqual(leftover.getSnapshot().context.unchecked, []);
+  assert.equal(leftover.getSnapshot().context.record, null);
+});
+
+test('an edit after approval blocks recording a move', () => {
+  const actor = toApproved();
+  const version = actor.getSnapshot().context.version;
+  assert.equal(actor.getSnapshot().context.approvedVersion, version);
+  actor.send(probe('HE_CHANGES'));
+  assert.equal(actor.getSnapshot().value, 'packPreview');
+  actor.send({ type: 'HE_MOVED', record: 'personWord' });
+  assert.notEqual(actor.getSnapshot().value, 'moved');
+  const stale = createActor(directionMachine, {
+    snapshot: {
+      ...actor.getPersistedSnapshot(),
+      value: 'approved',
+      context: {
+        ...actor.getSnapshot().context,
+        version: version + 1,
+        approvedVersion: version,
+      },
+    },
+  }).start();
+  assert.equal(stale.getSnapshot().value, 'approved');
+  stale.send({ type: 'HE_MOVED', record: 'personWord' });
+  assert.equal(stale.getSnapshot().value, 'approved');
+  stale.send(probe('HE_CHANGES'));
+  stale.send(probe('HE_REVIEWS'));
+  stale.send(probe('HE_APPROVES'));
+  stale.send({ type: 'HE_MOVED', record: 'personWord' });
+  assert.equal(stale.getSnapshot().value, 'moved');
+});

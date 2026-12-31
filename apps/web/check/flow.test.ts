@@ -33,7 +33,7 @@ const shows = (n: Snap, ev: FlowEvent, newest: { body: string; url: string } | n
   if (n.step === 'tailored') assert.ok(ev.type === 'TAILOR' && n.outline?.roleId === ev.outline.roleId && n.pack === null, 'tailored shows only the new outline');
   if (n.step === 'pack') assert.ok(ev.type === 'PACK' && n.pack?.url === ev.pack.url, 'pack shows the new pack');
   if (n.step === 'confirming') assert.ok(n.ask?.body === newest?.body && n.ask?.pack.url === newest?.url, 'confirming holds the newest request');
-  if (n.step === 'destinationOpen') assert.ok(n.ask === null && n.pack?.url === newest?.url, 'destinationOpen shows the newest request\'s pack');
+  if (n.step === 'postingOpened') assert.ok(n.ask === null && n.pack?.url === newest?.url, 'postingOpened shows the newest request\'s pack');
   if (n.step !== 'confirming') assert.equal(n.ask, null);
   if (ev.type === 'MATCHED') assert.ok(n.outline === null && n.pack === null && n.view === ev.view);
   if (ev.type === 'MATCH_FAILED') assert.equal(n.view, ev.view);
@@ -89,7 +89,7 @@ for (const [name, first] of [['confirm A then B', 'REQUEST_CONFIRM'], ['pack A t
     assert.equal(s.ask?.body, b.ask.body);
     assert.equal(s.ask?.pack.url, roles[1]!.pack.url);
     s = next(s, { type: 'CONFIRM' })!;
-    assert.equal(s.step, 'destinationOpen');
+    assert.equal(s.step, 'postingOpened');
     assert.equal(s.pack?.url, roles[1]!.pack.url);
     assert.notEqual(s.pack?.url, roles[0]!.pack.url);
   });

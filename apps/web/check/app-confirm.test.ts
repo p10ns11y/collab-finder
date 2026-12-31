@@ -74,7 +74,7 @@ test('the App host keeps A on screen while B is pending, cancels A, and resolves
   assert.deepEqual(host.shownPack(), a);
   assert.equal(await state(second), pending);
   host.onConfirm();
-  assert.equal(snap().step, 'destinationOpen');
+  assert.equal(snap().step, 'postingOpened');
   assert.deepEqual(host.shownPack(), b);
   assert.equal(await state(second), pending);
   host.onShown();

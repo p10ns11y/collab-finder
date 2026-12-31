@@ -126,7 +126,7 @@ test('scripted MCP client prepares a pack and apply stays behind consent', async
     assert.equal(confirmed['applied'], false);
     assert.equal(confirmed['sent'], false);
     const done = await client.tool('read_prepared_output');
-    assert.equal(done['step'], 'destinationOpen');
+    assert.equal(done['step'], 'postingOpened');
     assert.equal(done['applied'], false);
     assert.equal(done['sent'], false);
   } finally {

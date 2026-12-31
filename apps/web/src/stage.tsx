@@ -7,7 +7,7 @@ import { Button } from './components/ui/button.tsx';
 
 const SdkResults = lazy(() => import('./sdk-path.tsx').then(m => ({ default: m.SdkResults })));
 const WIDEN_LABEL: Readonly<Record<string, string>> = { region: 'Search anywhere', remote: 'Any work mode', productOnly: 'Include agencies and freelance', goal: 'Add a goal', seniority: 'Any level' };
-const STAGES = { loading: 0, failed: 0, find: 0, matched: 1, tailored: 2, pack: 3, confirming: 3, destinationOpen: 4 } satisfies Record<Step, number>;
+const STAGES = { loading: 0, failed: 0, find: 0, matched: 1, tailored: 2, pack: 3, confirming: 3, postingOpened: 4 } satisfies Record<Step, number>;
 const STEP_TITLES = ['Find', 'Matches', 'CV outline', 'Apply pack', 'Confirmed'];
 export function StepRail({ step }: { step: Step }) {
   const active = STAGES[step];
