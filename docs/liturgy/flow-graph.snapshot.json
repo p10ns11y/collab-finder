@@ -4,12 +4,12 @@
   "initial": "loading",
   "states": [
     "confirming",
-    "destinationOpen",
     "failed",
     "find",
     "loading",
     "matched",
     "pack",
+    "postingOpened",
     "tailored"
   ],
   "events": [
@@ -28,12 +28,12 @@
   ],
   "reachable": [
     "confirming",
-    "destinationOpen",
     "failed",
     "find",
     "loading",
     "matched",
     "pack",
+    "postingOpened",
     "tailored"
   ],
   "terminal": [],
@@ -46,7 +46,7 @@
     {
       "from": "confirming",
       "event": "CONFIRM",
-      "to": "destinationOpen"
+      "to": "postingOpened"
     },
     {
       "from": "confirming",
@@ -57,36 +57,6 @@
       "from": "confirming",
       "event": "REQUEST_CONFIRM",
       "to": "confirming"
-    },
-    {
-      "from": "destinationOpen",
-      "event": "EDIT",
-      "to": "find"
-    },
-    {
-      "from": "destinationOpen",
-      "event": "MATCH_FAILED",
-      "to": "find"
-    },
-    {
-      "from": "destinationOpen",
-      "event": "MATCHED",
-      "to": "matched"
-    },
-    {
-      "from": "destinationOpen",
-      "event": "PACK",
-      "to": "pack"
-    },
-    {
-      "from": "destinationOpen",
-      "event": "REQUEST_CONFIRM",
-      "to": "confirming"
-    },
-    {
-      "from": "destinationOpen",
-      "event": "TAILOR",
-      "to": "tailored"
     },
     {
       "from": "failed",
@@ -175,6 +145,36 @@
     },
     {
       "from": "pack",
+      "event": "TAILOR",
+      "to": "tailored"
+    },
+    {
+      "from": "postingOpened",
+      "event": "EDIT",
+      "to": "find"
+    },
+    {
+      "from": "postingOpened",
+      "event": "MATCH_FAILED",
+      "to": "find"
+    },
+    {
+      "from": "postingOpened",
+      "event": "MATCHED",
+      "to": "matched"
+    },
+    {
+      "from": "postingOpened",
+      "event": "PACK",
+      "to": "pack"
+    },
+    {
+      "from": "postingOpened",
+      "event": "REQUEST_CONFIRM",
+      "to": "confirming"
+    },
+    {
+      "from": "postingOpened",
       "event": "TAILOR",
       "to": "tailored"
     },

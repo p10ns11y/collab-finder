@@ -164,6 +164,8 @@ export const directionMachine = setup({
       && (event.record === 'personWord' || event.record === 'destinationConfirmation')
       && context.approvedVersion !== null
       && context.approvedVersion === context.version,
+    knownMove: ({ context, event }) =>
+      event.type === 'PICK' && context.moves.some(move => move.id === event.id && move.kind === event.kind),
     isListing: ({ context }) => context.kind === 'listing',
     isProject: ({ context }) => context.kind === 'project',
     isCollaboration: ({ context }) => context.kind === 'collaboration',
@@ -182,8 +184,18 @@ export const directionMachine = setup({
     }),
     pick: assign(({ event }) => {
       assertEvent(event, 'PICK');
-      return { id: event.id, kind: event.kind, flagReason: null };
+      return { id: event.id, kind: event.kind, flagReason: null, unchecked: [], record: null };
     }),
+    resetAsk: assign(() => ({
+      kind: null,
+      id: null,
+      approvedVersion: null,
+      record: null,
+      unchecked: [],
+      flagReason: null,
+      moves: [],
+      shown: 'all' as const,
+    })),
     flag: assign(({ event }) => {
       assertEvent(event, ['SCREEN_HIDE', 'SCREEN_FLAG']);
       return { flagReason: event.reason };
@@ -225,22 +237,22 @@ export const directionMachine = setup({
     },
     alternatives: {
       on: {
-        PICK: { target: 'screening', actions: 'pick' },
+        PICK: { target: 'screening', guard: 'knownMove', actions: 'pick' },
         SHOW_TYPE: [
           { target: 'results', guard: 'shownTypeHasMoves', actions: 'showType' },
           { target: 'alternatives', actions: 'showType' },
         ],
-        EDIT: 'ask',
+        EDIT: { target: 'ask', actions: 'resetAsk' },
       },
     },
     results: {
       on: {
-        PICK: { target: 'screening', actions: 'pick' },
+        PICK: { target: 'screening', guard: 'knownMove', actions: 'pick' },
         SHOW_TYPE: [
           { target: 'results', guard: 'shownTypeHasMoves', actions: 'showType' },
           { target: 'alternatives', actions: 'showType' },
         ],
-        EDIT: 'ask',
+        EDIT: { target: 'ask', actions: 'resetAsk' },
       },
     },
     screening: {
