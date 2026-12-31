@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import fc from 'fast-check';
 import { ALLOWED_SIGNERS, applyRun, approvalPath, APPROVAL_NAMESPACE, fileLedger, fillResult, nextEntry, stateOf, type FormDriver, type Ledger, type LedgerEntry, type LedgerStore } from '../src/ledger.ts';
 import * as ledgerApi from '../src/ledger.ts';
+import { approvalRecord } from '../src/approval-sig.ts';
 import * as publicApi from '../src/index.ts';
 import { isTrustedSignerFile, type SignerFileStat } from '../src/signer-file.ts';
 
@@ -48,14 +49,14 @@ const clock = () => '2026-11-20T21:00:00Z';
 const IDS = ['ashby:a1', 'greenhouse:2671957', 'lever:l9', 'ashby:b2', 'greenhouse:3700071'];
 const scratch = () => mkdtempSync(path.join(tmpdir(), 'cf-ledger-'));
 const batchFile = (file: string, postingIds: readonly string[], patch?: { id?: string; used?: boolean; expiresAt?: string }) => {
-  const fields = {
+  const fields = approvalRecord({
     id: patch?.id ?? 'batch-1',
     postingIds: [...postingIds],
     approvedBy: 'owner' as const,
     approvedAt: clock(),
     expiresAt: patch?.expiresAt ?? '2026-11-27T21:00:00Z',
     used: patch?.used ?? false,
-  };
+  });
   writeFileSync(file, JSON.stringify(fields));
   signBatch(file);
   return file;

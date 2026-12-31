@@ -5,7 +5,6 @@
 //! Model is configurable via get/set_xai_model_cmd (defaults to grok-4.6).
 //! Pricing is estimated; real costs come from the API usage object.
 
-use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -74,7 +73,7 @@ pub async fn structured_chat(
         }
     });
 
-    let client = Client::builder()
+    let client = crate::tls::client_builder()
         .timeout(std::time::Duration::from_secs(120))
         .build()
         .map_err(|e| e.to_string())?;

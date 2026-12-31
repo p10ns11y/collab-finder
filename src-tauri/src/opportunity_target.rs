@@ -1199,7 +1199,7 @@ pub(crate) async fn fetch_opportunity_target_page(url: String) -> Result<Opportu
         return page_from_jobtech_ad(&ad_id).await;
     }
     // Basic fetch + naive clean (no extra crates in v1)
-    let client = reqwest::Client::builder()
+    let client = crate::tls::client_builder()
         .timeout(std::time::Duration::from_secs(20))
         .user_agent("Mozilla/5.0 (compatible; collab-finder/0.1; +https://github.com/p10ns11y/collab-finder)")
         .build()

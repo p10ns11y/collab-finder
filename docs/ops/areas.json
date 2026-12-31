@@ -42,6 +42,7 @@
         "apps/desktop/src/adapters/tauri/**",
         "src-tauri/src/lib.rs",
         "src-tauri/src/main.rs",
+        "src-tauri/src/tls.rs",
         "src-tauri/src/commands/mod.rs",
         "src-tauri/capabilities/**",
         "src-tauri/tauri.conf.json",

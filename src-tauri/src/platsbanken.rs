@@ -437,7 +437,7 @@ pub async fn search_ads(filter: &PlatsbankenSearchFilter) -> Result<Vec<ParsedAd
         }
     }
 
-    let client = reqwest::Client::builder()
+    let client = crate::tls::client_builder()
         .user_agent("collab-finder/platsbanken-emergency")
         .build()
         .map_err(|e| e.to_string())?;
@@ -523,7 +523,7 @@ pub async fn fetch_ad(ad_id: &str) -> Result<ParsedAd, String> {
         return Err("ad_id required".into());
     }
     let url = format!("{JOBSEARCH_BASE}/ad/{}", urlencoding::encode(id));
-    let client = reqwest::Client::builder()
+    let client = crate::tls::client_builder()
         .user_agent("collab-finder/platsbanken-emergency")
         .build()
         .map_err(|e| e.to_string())?;

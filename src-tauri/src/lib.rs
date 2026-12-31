@@ -22,6 +22,7 @@ mod qualify_policy;
 mod rank_config;
 pub mod research_ingest;
 mod secrets;
+mod tls;
 mod x_query;
 mod x_search;
 mod xai;

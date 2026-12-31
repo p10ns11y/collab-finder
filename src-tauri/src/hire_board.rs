@@ -410,7 +410,7 @@ pub async fn fetch_sheet_csv(url: &str) -> Result<String, String> {
     } else {
         normalize_sheet_export_url(url)?
     };
-    let client = reqwest::Client::builder()
+    let client = crate::tls::client_builder()
         .redirect(reqwest::redirect::Policy::limited(10))
         .timeout(std::time::Duration::from_secs(30))
         .build()

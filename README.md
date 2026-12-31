@@ -6,6 +6,8 @@ Steering: [docs/STEERING.md](docs/STEERING.md)
 
 The desktop frontend is in `apps/desktop`. The public site is `apps/web`. Shared matching code is in `packages/core`. The Rust/Tauri crate stays in `src-tauri`.
 
+Comparison with career-ops and Visualizer: [docs/COMPARE.md](docs/COMPARE.md). The public site shows the same page at `/compare`.
+
 **Agents:** [AGENTS.md](AGENTS.md) · **Playbook:** [docs/agent-playbook.md](docs/agent-playbook.md) · **Guide:** [docs/GUIDE.md](docs/GUIDE.md)
 
 ---
@@ -56,6 +58,7 @@ See [docs/ci.md](docs/ci.md) for CI jobs.
 | | |
 |--|--|
 | [docs/GUIDE.md](docs/GUIDE.md) | Screens, hunt loop, architecture map |
+| [docs/COMPARE.md](docs/COMPARE.md) | Comparison with career-ops and Visualizer |
 | [vendor/kanithanj-cv/README.md](vendor/kanithanj-cv/README.md) | How to use the apply-CV CLI |
 | [docs/SETUP.md](docs/SETUP.md) | Install, credentials, Arch notes |
 | [docs/config.md](docs/config.md) | Rank packs + operator config |
