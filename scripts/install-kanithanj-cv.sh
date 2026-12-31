@@ -10,7 +10,7 @@ if [[ -f "$VENDOR_INSTALL" ]]; then
 fi
 
 # Without a local checkout: clone vendor, then run its installer.
-REMOTE="${KANITHANJ_CV_REMOTE:-https://github.com/p10ns11y/collab-finder.git}"
+REMOTE="${KANITHANJ_CV_REMOTE:-https://github.com/p10ns11y/kanithanj.ai.git}"
 REF="${KANITHANJ_CV_REF:-main}"
 TMP="$(mktemp -d)"
 git clone --depth 1 --branch "$REF" --filter=blob:none --sparse "$REMOTE" "$TMP/repo"
