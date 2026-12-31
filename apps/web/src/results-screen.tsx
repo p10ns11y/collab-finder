@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createActor } from 'xstate';
 import {
-  findPii, match, MAX_CHARS, MIN_CHARS, OUT_OF_SCOPE_MSG, recover, redactPii,
+  findPii, match, MAX_CHARS, MIN_CHARS, OUT_OF_SCOPE_MSG, recover, redactPii, STALE_DAYS,
   type HiddenRow, type MatchProfile, type MatchResult, type MatchRow, type PublicPool, type VisitorError,
 } from '../../../packages/core/src/index.ts';
 import { resultsMachine } from './results-machine.ts';
@@ -11,6 +11,29 @@ import { UncheckedLines } from './unchecked-lines.tsx';
 import { Alert, Badge, Button, Input, LayoutPopover, Stack, Textarea } from './ui/index.ts';
 
 const ranked = (result: MatchResult): MatchRow[] => [...result.groups.fitsNow, ...result.groups.stepTowardGoal, ...result.groups.stretch];
+
+const postedDates = (pool: PublicPool, rows: ReadonlyArray<MatchRow>): string[] => {
+  const byId = new Map(pool.rows.map(row => [row.id, row.posted_at]));
+  return [...new Set(rows.flatMap(row => {
+    const posted = byId.get(row.id);
+    return posted ? [posted.slice(0, 10)] : [];
+  }))].sort();
+};
+
+const freshnessLine = (pool: PublicPool, result: MatchResult, shown: ReadonlyArray<MatchRow>): string => {
+  const checked = pool.checkedRange.to.slice(0, 10);
+  const posted = postedDates(pool, shown);
+  const postedText = posted.length === 0
+    ? 'Posted date unknown.'
+    : posted.length === 1
+      ? `Posted ${posted[0]}.`
+      : `Posted ${posted[0]} to ${posted[posted.length - 1]}.`;
+  const stale = result.warnings.find(w => w.kind === 'PoolStale');
+  const staleText = stale?.kind === 'PoolStale'
+    ? ` Older than ${STALE_DAYS} days (${stale.ageDays} days ago); some roles may have closed since. Check the posting.`
+    : '';
+  return `Last checked ${checked}. ${postedText}${staleText}`;
+};
 
 const nextStep = (row: MatchRow): string =>
   row.status === 'open' ? 'Open the posting and check the details before you apply.' : 'The posting status is unknown. Open it and confirm it is still open.';
@@ -199,6 +222,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
               </LayoutPopover>
             )}
           </div>
+          <p className="text-sm text-text-muted" data-testid="results-freshness">{freshnessLine(pool, result, shown)}</p>
           {result.warnings.filter(w => w.kind === 'SponsorshipUnknown' || w.kind === 'LocationUnknown').map(w => (
             <Alert key={w.kind} tone="warn" data-testid={w.kind === 'SponsorshipUnknown' ? 'warn-sponsorship' : 'warn-location'}>
               {w.kind === 'SponsorshipUnknown' ? 'Some postings do not say whether they sponsor a visa. They stay in the list.' : 'Some on-site postings do not name a city. They stay in the list.'}
