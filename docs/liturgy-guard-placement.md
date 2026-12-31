@@ -80,3 +80,4 @@ Delete nothing in this change. These findings are inventory input only.
 - `packages/core/test/properties.test.ts`: 400-run fast-check suite with a fixed seed. Watch wall time on small runners.
 - `packages/core/test/refresh.test.ts`: 400-run async property. Same seed discipline.
 - `apps/web/tests/direction-kd.spec.ts`: viewport and screenshot loops are long; the guard BDD layer runs only the single direction journey.
+- `apps/web/check/sw.test.ts`: `activate claims and returns without waiting for the handshake or navigation` uses a 200 ms wall-clock bound, and `a late unsaved handshake after the timeout cancels navigation and shows the Refresh notice` failed once under load and passed on the next run.
