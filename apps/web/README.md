@@ -7,7 +7,12 @@ flowchart LR
   S -- findings > 0 --> X[abort build]
   S -- clean --> J[public/pool.json + shards]
   J --> B[vite build] --> D[dist + sw.js precache]
-  D --> V[Vercel preview, protected]
+  D --> L[local and CI]
+  V[Vercel deploy-build] --> R{official project or this repo?}
+  R -- yes --> U[download public pool]
+  R -- no --> P
+  U --> S
+  D --> H[Vercel production or preview]
   subgraph Browser
     D --> M[match in core] --> G[fits now / step toward goal / stretch]
   end
@@ -15,10 +20,31 @@ flowchart LR
 
 | command | does |
 |---|---|
-| `npm run build` | tokens, pool scan, typecheck, build |
+| `npm run build` | tokens, pool scan, typecheck, build with the synthetic fixture unless `POOL_PATH` is set |
 | `POOL_PATH=… npm run build` | same with a local pool, never committed |
+| `node scripts/deploy-build.ts` | deployment build: synthetic locally and in CI; real public pool on the official Vercel project |
+| `node scripts/deploy-build.ts --published-pool` | download the public pool and run every real-pool check |
 | `npx playwright test` | 0 requests carry the description, trap states, offline, 30 abuse inputs, axe |
-| `STAGE_DIR=… bash scripts/stage-deploy.sh` | build, rescan the bundled pool, write a deploy manifest |
+| `STAGE_DIR=… bash scripts/stage-deploy.sh` | emergency upload: build, run the output checks, write a deploy manifest |
+
+## Deployment
+
+Vercel builds `apps/web` on every merge to `main` and deploys that branch to production at https://kanithanj-ai.vercel.app. Other branches build as previews. The Vercel build needs no secrets. Official production and preview builds download the public pool named in `apps/web/pool-source.json`. Forks and other Vercel projects use the synthetic fixture in the repo. A local run or GitHub Actions uses the synthetic fixture unless `--published-pool` is passed.
+
+`node scripts/deploy-build.ts` is the deployment build. It fails, and Vercel keeps the previous production deployment, when any of these checks fail: the input privacy scan, the TypeScript check, the Vite build, the output pool privacy scan, a mismatch between the input and output scan reports, the fixture and private-content leak check, an entry larger than 396,015 bytes, or unexpected files in `dist`. Real-pool builds also fail when the download, version, row count, or SHA-256 does not match `apps/web/pool-source.json`. The real pool and evaluation data stay outside Git.
+
+`STAGE_DIR=… bash scripts/stage-deploy.sh` is only for an emergency upload. It builds, runs the same output checks, and writes a static directory whose `vercel.json` keeps the hosting headers and rewrites without the Vercel build commands.
+
+To refresh the pool:
+
+1. Export and scan the new cleaned pool outside the repository. It must have zero privacy findings.
+2. Upload the combined public pool as a new immutable object to a public Vercel Blob store, within the free Hobby allowance. Do not upload raw or personal data.
+3. Open a PR that changes only `apps/web/pool-source.json` to the new public URL, version, row count, and canonical SHA-256. Merging it deploys the new pool after the same checks.
+4. After the new deployment is live, later deployments continue to read that Blob object. Keep it available, and delete an old object only when no deployment that may need it, including a rollback target, refers to it, unless an immediate listing removal requires deleting it.
+
+To roll back, promote the previous deployment in Vercel. If the rolled-back code uses different pool metadata, revert the corresponding Git change before the next automatic deployment.
+
+The production service worker takes over at once (`skipWaiting`, `clients.claim`) and deletes every cache except the current one. Activate only claims clients and clears old caches, so the worker can reach `activated`. After that it asks each open window for its build id. A window that does not answer, or that reports another build and has no typed field, is navigated once onto the new build. A late unsaved reply still cancels that navigation. A window already on the current build is left alone. A window with unsaved typed input keeps the page and shows the Refresh notice once. Navigations go to the network first and use the cached HTML only when the network fails, so a returning visitor gets the new build. Hashed static assets stay cache-first. `/sw.js` is served with `Cache-Control: no-cache`. If a new worker is waiting or takes control before the visitor interacts, the page reloads once after the worker is activated. After a pointer, key or input, a bottom notice reads "New version available" with a Refresh button and waits.
 
 ## What the checks prove
 

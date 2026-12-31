@@ -60,6 +60,8 @@ test('vercel.json carries the CSP and security headers on every path', () => {
   assert.equal(header('X-Content-Type-Options'), 'nosniff');
   assert.equal(header('X-Robots-Tag'), undefined);
   assert.match(header('Permissions-Policy') ?? '', /camera=\(\).*microphone=\(\).*geolocation=\(\)/);
+  const sw = headers.headers.find(h => h.source === '/sw.js')?.headers ?? [];
+  assert.equal(sw.find(h => h.key.toLowerCase() === 'cache-control')?.value, 'no-cache');
 });
 
 test('the built page needs nothing the CSP blocks', { skip: !existsSync(here('../dist/index.html')) }, () => {

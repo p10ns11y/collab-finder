@@ -6,6 +6,8 @@ Steering: [docs/STEERING.md](docs/STEERING.md)
 
 The desktop frontend is in `apps/desktop`. The public site is `apps/web`. Shared matching code is in `packages/core`. The Rust/Tauri crate stays in `src-tauri`.
 
+Every merge to `main` builds `apps/web` on Vercel and deploys the public site at https://kanithanj-ai.vercel.app with the public job pool. The deployment build and the checks that can fail it are described in [apps/web/README.md#deployment](apps/web/README.md#deployment).
+
 Comparison with career-ops and Visualizer: [docs/COMPARE.md](docs/COMPARE.md). The public site shows the same page at `/compare`.
 
 **Agents:** [AGENTS.md](AGENTS.md) · **Playbook:** [docs/agent-playbook.md](docs/agent-playbook.md) · **Guide:** [docs/GUIDE.md](docs/GUIDE.md)

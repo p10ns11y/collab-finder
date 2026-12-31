@@ -284,6 +284,48 @@
     outline: var(--color-accent) dashed 1px;
     outline-offset: 4px;
   }
+
+  .sw-refresh {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 8px 16px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-top: 1px solid var(--color-border);
+    animation: settle-direction var(--dur-base) var(--ease-out) both;
+  }
+
+  .sw-refresh p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .sw-refresh button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-accent);
+    color: var(--color-raised);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sw-refresh {
+      animation: none;
+    }
+  }
 }
 
 @media (pointer: coarse) {

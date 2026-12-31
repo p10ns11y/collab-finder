@@ -6,6 +6,7 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { ProofProvider } from './cards.tsx';
+import { browserHost, watchUpdates } from './sw-update.ts';
 import './index.css';
 
 const ComparePage = lazy(() => import('./compare.tsx'));
@@ -29,5 +30,5 @@ function Root() {
 createRoot(document.getElementById('root')!).render(<StrictMode><Root /></StrictMode>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js'); });
+  window.addEventListener('load', () => { void watchUpdates(browserHost()); });
 }
