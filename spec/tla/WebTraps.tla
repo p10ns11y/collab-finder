@@ -109,6 +109,9 @@ OutOfScopeNeverResults == state = "results" => input = "ok"
 ShownMatchesForm == state \in Shown => shownFor = input /\ shownLikes = likes
 LikesOnlyReorder == (state \in Shown /\ likes = "some") => state = Outcome(input, "none")
 
-NeverStuck == \A s \in States : [](state = s => <>(state \in {"idle", "results"} /\ state # s) \/ s \in {"idle", "results"})
+NeverStuck ==
+  \A s \in States :
+    \/ s \in {"idle", "results"}
+    \/ [](state = s => <>(state \in {"idle", "results"} /\ state # s))
 EventuallyUsable == <>(state = "idle")
 =============================================================================
