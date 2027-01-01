@@ -126,11 +126,16 @@ export function MoveRowCard({
       if (e.key === 'Escape' && stateKey !== 'awaitingApproval') onToggle();
     };
     window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, stateKey, onToggle]);
+
+  useEffect(() => {
+    if (!open) return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       detailHeading.current?.focus({ preventScroll: true });
     }
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, stateKey, onToggle]);
+    return undefined;
+  }, [open]);
 
   return (
     <article

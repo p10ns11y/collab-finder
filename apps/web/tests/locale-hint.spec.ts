@@ -231,6 +231,31 @@ test('choosing a country keeps focus on the select and a reload keeps the countr
   await expect(page.getByTestId('hint-country')).toHaveValue('SE');
 });
 
+test('with reduced motion, choosing a country keeps focus on the select', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, LONDON);
+  await openFirst(page);
+  const select = page.getByTestId('hint-country');
+  await select.focus();
+  await select.selectOption('SE');
+  await expect(page.getByTestId('locale-hint-line')).toHaveText('Contact the team directly if no ad fits.');
+  await expect(select).toBeFocused();
+  await select.selectOption('US');
+  await expect(select).toBeFocused();
+});
+
+test('the empty country option reads Choose a country and cannot be picked', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, LONDON);
+  await openFirst(page);
+  const placeholder = page.getByTestId('hint-country').locator('option[value=""]');
+  await expect(placeholder).toHaveText('Choose a country');
+  await expect(placeholder).toBeDisabled();
+});
+
 test('changing country announces once and the same value stays quiet', async ({ page }) => {
   await servePool(page);
   await page.goto('/');

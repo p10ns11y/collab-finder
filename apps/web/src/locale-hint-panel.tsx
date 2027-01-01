@@ -49,7 +49,9 @@ export function LocaleHintPanel({
               if (value === 'SE' || value === 'US') onChoose(value);
             }}
           >
-            <option value=""></option>
+            <option value="" disabled>
+              Choose a country
+            </option>
             <option value="SE">Sweden</option>
             <option value="US">United States</option>
           </Select>
