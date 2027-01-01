@@ -501,9 +501,6 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
             <Button type="button" data-testid="find-roles" onClick={() => run()} disabled={pii.length > 0}>
               Find directions
             </Button>
-            <a className="inline-flex min-h-11 items-center text-sm text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="#all">
-              Show all options
-            </a>
           </div>
           {error && <Alert tone="trap" data-testid="out-of-scope">{error}</Alert>}
         </Stack>

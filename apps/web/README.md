@@ -48,17 +48,9 @@ The production service worker takes over at once (`skipWaiting`, `clients.claim`
 
 ## What the checks prove
 
-```mermaid
-flowchart LR
-  F[form change] -->|Edit| I[idle]
-  W[widen filters] -->|rerun| M[matching]
-  M -->|Finish| S[shown verdict]
-  S -.ShownMatchesForm.- F
-```
-
-- `spec/tla/WebTraps.tla` models every form field (description, goal, companies or interests you like, regions, work mode, product companies only) as one `Edit` step that clears the shown verdict, and widening (any region, any work mode, include agencies) as an immediate rerun. The likes box is its own variable: personal details in it stop the match like in the description, and `LikesOnlyReorder` checks it never changes which verdict is shown. TLC checks `ShownMatchesForm`: a shown verdict always belongs to the current form, likes included. `check/contract.test.ts` fails if the `View` kinds in `App.tsx` drift from the spec's `Ready` set or if a field stops resetting the view.
-- `NoDescriptionInRequests` in the spec only restates that the model has no request carrying text. The privacy claim rests on the Playwright test that records every request and finds 0 carrying the description or goal.
-- `check/contract.test.ts` also pins the CSP and security headers in `vercel.json` and checks the built page has no inline script, style or handler the CSP would block.
+- `spec/tla/WebTraps.tla` still models the retired matcher form. TLC still checks that spec in `v0-verify`.
+- The privacy claim rests on the Playwright test that records every request and finds 0 carrying the description.
+- `check/contract.test.ts` pins the CSP and security headers in `vercel.json` and checks the built page has no inline script, style or handler the CSP would block.
 
 ## How results are ordered
 
@@ -67,10 +59,6 @@ flowchart LR
 - Rows collapse into one, across all groups and kept in the best group, only when the title differs by location parts alone, such as `, Rome`, ` - Berlin`, `(London)` or `| Sweden | Remote`.
 - Mobile-titled rows for a profile without mobile terms stay in stretch, never in its top 10 while other stretch rows remain. Rows with no other overlap sit at the bottom.
 - The goal signals `frontier AI labs` and `product teams` are understood but match titles only, and few titles name them (9 and 1 in the v0 pool). They become company-level signals in v1.
-
-## Page tools (WebMCP)
-
-The official `@w3c/webmcp-polyfill` is loaded after first paint, and only when a native `document.modelContext` or `navigator.modelContext` is missing. The current form is annotated with `toolname="find_roles_form"` (no `toolautosubmit`), a distinct name so it does not collide with the `find_roles` tool, which stays available on the home page. The same page also registers `find_roles`, `tailor_cv` and `show_apply_pack` through `registerTool`, because the polyfill does not yet implement declarative forms. All three stay in the tab and are read-only: they do not apply or send. If a call asks to apply or send, a person must confirm in the page, and the page still does not apply or send. Rebuilding the live surfaces with UI SDK components is a later step.
 
 ## Connector contract
 

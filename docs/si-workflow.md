@@ -7,7 +7,7 @@ Design and product agents use this path to design a flow and to run prepare and 
 1. Run `pnpm liturgy`.
    Why: The check compares each intended workflow with the live xstate graph.
 
-2. Read `docs/liturgy/flow-intent.json` and `docs/liturgy/direction-intent.json` before you change a machine.
+2. Read `docs/liturgy/direction-intent.json` before you change a machine.
    Why: Those files are the intended states, events, reachable states, and terminal states.
 
 3. If the check reports drift, fix the machine or update the intent on purpose, then run `pnpm liturgy:snapshot`.
@@ -18,7 +18,7 @@ Design and product agents use this path to design a flow and to run prepare and 
 
 ## Attach a harness
 
-The same stdio MCP server drives the web flow. It uses the existing xstate machines and the WebMCP tool names `find_roles`, `tailor_cv`, and `show_apply_pack`.
+The same stdio MCP server drives the direction machine.
 
 Start command, from the repo root:
 
@@ -102,13 +102,13 @@ agy mcp add kanithanj-si-flow -- node --experimental-strip-types --disable-warni
 1. Call `start_flow`, then `read_flow_state`.
    Why: The state lists the next events the machine will take.
 
-2. Call `find_roles`, then `tailor_cv` or `show_apply_pack`, and follow the advertised next events.
-   Why: Prepare runs through the same machines and page tools as the web flow.
+2. Follow the advertised next events on the direction machine.
+   Why: Prepare runs through the same machine as the public page.
 
-3. Call `read_prepared_output` to read the outline and the pack.
+3. Call `read_prepared_output` to read the current step.
    Why: The prepared result stays local. The public build sends no visitor data.
 
-4. Treat apply as irreversible. `show_apply_pack` with `apply` or `send` only opens confirm. `CONFIRM` without `approval` is refused. Dry-run is the default. Even after approval, `applied` and `sent` stay false.
+4. Treat apply as irreversible. `HE_APPROVES` and `HE_MOVED` stay person-only. Dry-run is the default. `applied` and `sent` stay false.
    Why: A person must consent, and the public build never applies or sends.
 
 5. If a private engine is absent, keep using the public pool.

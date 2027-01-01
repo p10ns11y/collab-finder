@@ -47,12 +47,29 @@ PR #169 restore SHAs were reused where the rows match.
 | `docs/si-workflow.md` | partial: dropped `docs/liturgy/results-intent.json` from the Liturgy read list. | `1f453248f290258d63efd189115bc644f62ce56a` |
 | `scripts/liturgy-snapshot.sh` | partial: dropped the results snapshot write. | `1f453248f290258d63efd189115bc644f62ce56a` |
 
-## Part 2 (waits for the place-ranking port)
+## Part 2
 
-Unremoved in part 1:
+Removed the leftover matcher that sat behind `/?all`. Restore a file with `git show <sha>:<path>`.
 
-- `/?all`, `/#all`, `/?ui-sdk=1&all`, and the “Show all options” link
-- `apps/web/src/flow.ts`, `stage.tsx`, `source-gaps.tsx`, `person-confirm.tsx`, `cards.tsx`, `breadth.ts`, `sdk-path.tsx`, `ui-sdk-flag.ts`
-- the `showAll` branch in `apps/web/src/App.tsx` and the `ProofProvider` wrapper in `apps/web/src/main.tsx`
-- `apps/web/check/flow.test.ts`, `check/app-confirm.test.ts`, the `/?all` cases in `tests/web.spec.ts` and `tests/flow.spec.ts`, `tests/flow-model.ts`
-- `docs/liturgy/flow-graph.snapshot.json`, `docs/liturgy/flow-intent.json`
+| path | reason | restore SHA |
+|---|---|---|
+| `apps/web/src/flow.ts` | Older matcher machine. Live page uses the direction machine. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/stage.tsx` | Older matcher results panel. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/source-gaps.tsx` | Older matcher source-gap panel. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/person-confirm.tsx` | Older matcher confirm pane. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/cards.tsx` | Older matcher cards and ProofProvider. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/breadth.ts` | Older matcher localStorage writer. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/sdk-path.tsx` | UI SDK path for the older form. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/ui-sdk-flag.ts` | Flag for the older UI SDK path. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/webmcp.ts` | Page tools that opened `/?all`. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/tool-catalog.ts` | Catalog for those page tools. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/regions.ts` | Region list used only by the older form and page tools. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/webmcp-attrs.d.ts` | Types for the retired page tools. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/person-confirm-retries.d.ts` | Types for the retired confirm pane. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/components/ui/card.tsx` | Unused after the older matcher cards left. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/flow.test.ts` | Older matcher check. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/app-confirm.test.ts` | Older matcher confirm check. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/tests/flow.spec.ts` | Older matcher browser tests. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/tests/flow-model.ts` | Older matcher transition oracle. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `docs/liturgy/flow-graph.snapshot.json` | Older matcher liturgy snapshot. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `docs/liturgy/flow-intent.json` | Older matcher liturgy intent. | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |

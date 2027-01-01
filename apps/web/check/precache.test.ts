@@ -12,11 +12,6 @@ const precacheOf = (sw: string): string[] => {
 };
 const isPool = (entry: string): boolean => entry === '/pool.json' || /^\/pool-\d+\.json$/.test(entry);
 
-test('flag-off precache has no ui-sdk or sdk-path chunk', () => {
-  const leaked = precacheOf(readFileSync(here('../dist/sw.js'), 'utf8')).filter(entry => entry.includes('ui-sdk') || entry.includes('sdk-path'));
-  assert.deepEqual(leaked, []);
-});
-
 test('precache has no pool or shard', () => {
   assert.deepEqual(precacheOf(readFileSync(here('../dist/sw.js'), 'utf8')).filter(isPool), []);
 });
@@ -47,6 +42,5 @@ test('precache uses clean URLs and the worker never stores a redirected response
 
 test('lazy chunks the main page loads are precached, so it works offline right after the first visit', () => {
   const entries = precacheOf(readFileSync(here('../dist/sw.js'), 'utf8'));
-  for (const name of ['webmcp', 'webmcp-polyfill']) assert.equal(entries.filter(e => new RegExp(`^/assets/${name}-[\\w-]{8}\\.js$`).test(e)).length, 1, name);
-  for (const name of ['flow', 'person-confirm']) assert.equal(entries.filter(e => new RegExp(`^/assets/${name}-[\\w-]{8}\\.js$`).test(e)).length, 2, name);
+  assert.equal(entries.filter(e => /^\/assets\/results-screen-[\w-]{8}\.js$/.test(e)).length, 1);
 });
