@@ -435,11 +435,10 @@ test('KD-14, KD-16, KD-17, KD-18, KD-19: privacy, stale demotion, same-org flagg
 
   await expect(page.locator('[data-testid^="context-prompt-"]')).toHaveCount(0);
   await page.locator('[data-move-id="fresh-row"] [data-testid="role-open"]').click();
-  const contextPrompt = page.locator('[data-move-id="fresh-row"] [data-testid="role-detail"] [data-testid^="context-prompt-"]');
-  await expect(contextPrompt).toBeVisible();
-  await expect(contextPrompt.locator('button[type="submit"]')).toHaveText('Save');
-  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-move-id="fresh-row"] [data-testid="role-detail"]')).toBeVisible();
   await expect(page.locator('[data-testid^="context-prompt-"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-move-id="fresh-row"] [data-testid="role-detail"]')).toHaveCount(0);
 
   await expect(page.getByText('Hidden roles')).toHaveCount(0);
   await expect(page.getByTestId('flagged-section')).toBeVisible();

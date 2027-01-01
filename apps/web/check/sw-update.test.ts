@@ -9,6 +9,7 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
   const winListeners = new Map<string, Handler[]>();
   const nodes: Array<Record<string, unknown>> = [];
   let reloads = 0;
+  const skips: unknown[] = [];
   const add = (map: Map<string, Handler[]>, type: string, fn: Handler) => {
     map.set(type, [...(map.get(type) ?? []), fn]);
   };
@@ -25,28 +26,41 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
     };
     return el;
   };
+  const waiting = opts.waiting ? { ...opts.waiting, postMessage: (data: unknown) => { skips.push(data); } } : null;
   const registration = {
-    waiting: opts.waiting ?? null,
-    installing: null as { state: string; addEventListener: (type: string, fn: Handler) => void } | null,
+    waiting,
+    installing: null as { state: string; addEventListener: (type: string, fn: Handler) => void; postMessage?: (data: unknown) => void } | null,
     addEventListener: (type: string, fn: Handler) => add(listeners, `reg:${type}`, fn),
   };
+  const slot = makeEl('div');
   const host = {
     sw: {
       controller: opts.controller,
       register: async () => registration,
       getRegistration: async () => registration,
       addEventListener: (type: string, fn: Handler) => add(listeners, type, fn),
+      removeEventListener: (type: string, fn: Handler) => {
+        listeners.set(type, (listeners.get(type) ?? []).filter(item => item !== fn));
+      },
     },
     doc: {
-      body: { append: (node: unknown) => { nodes.push(node as Record<string, unknown>); } },
-      getElementById: (id: string) => nodes.find(n => n['id'] === id) ?? null,
+      body: {
+        append: (node: unknown) => { nodes.push(node as Record<string, unknown>); },
+        prepend: (node: unknown) => { nodes.unshift(node as Record<string, unknown>); },
+      },
+      getElementById: (id: string) => (slot['children'] as Array<Record<string, unknown>>).find(n => n['id'] === id) ?? nodes.find(n => n['id'] === id) ?? null,
       createElement: (tag: string) => makeEl(tag),
-      querySelector: () => ({ getAttribute: () => 'kanithanj-v2-now' }),
+      querySelector: (selector: string) => selector === '[data-sw-slot]' ? slot : ({ getAttribute: () => 'kanithanj-v2-now' }),
       querySelectorAll: () => [],
     },
     win: {
       addEventListener: (type: string, fn: Handler) => add(winListeners, type, fn),
+      setTimeout: (fn: () => void) => setTimeout(fn, 0),
       location: { reload: () => { reloads += 1; } },
+      MutationObserver: class {
+        observe() {}
+        disconnect() {}
+      },
     },
     store: {
       data: new Map<string, string>(),
@@ -58,89 +72,49 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
   return {
     host: host as unknown as UpdateHost, nodes, registration,
     reloads: () => reloads,
+    skips: () => skips,
     fireSw: (type: string, extra?: { data?: unknown; ports?: MessagePort[] }) => fire(listeners, type, extra),
     fireWin: (type: string) => fire(winListeners, type),
-    notice: () => nodes.find(n => n['id'] === 'sw-refresh'),
+    notice: () => (slot['children'] as Array<Record<string, unknown>>).find(n => n['id'] === 'sw-refresh'),
   };
 };
 
-test('the refresher appears when a worker is waiting', async () => {
-  const env = fakeHost({ controller: {}, waiting: null });
+test('a waiting worker shows the notice and does not reload or take over', async () => {
+  const env = fakeHost({ controller: {}, waiting: {} });
   await watchUpdates(env.host);
-  env.fireWin('pointerdown');
-  env.registration.waiting = {};
-  env.fireSw('controllerchange');
+  assert.deepEqual(env.skips(), []);
+  assert.equal(env.reloads(), 0);
   const bar = env.notice();
   assert.ok(bar);
   const kids = bar['children'] as Array<Record<string, unknown>>;
   const status = kids.find(k => (k['attrs'] as Record<string, string>)['role'] === 'status');
   const button = kids.find(k => k['tag'] === 'button');
-  assert.equal(status?.['textContent'], 'New version available');
-  assert.equal((status?.['attrs'] as Record<string, string>)['aria-live'], 'polite');
-  assert.equal(button?.['textContent'], 'Refresh');
-  assert.equal(env.reloads(), 0);
+  assert.equal(status?.['textContent'], 'A new version is ready.');
+  assert.equal(button?.['textContent'], 'Reload');
 });
 
-test('no auto-reload after interaction; the notice waits for Refresh', async () => {
-  const env = fakeHost({ controller: {}, waiting: null });
-  await watchUpdates(env.host);
-  env.fireWin('pointerdown');
-  env.registration.waiting = {};
-  env.fireSw('controllerchange');
-  assert.equal(env.reloads(), 0);
-  assert.ok(env.notice());
-  const button = (env.notice()!['children'] as Array<Record<string, unknown>>).find(k => k['tag'] === 'button');
-  (button?.['onclick'] as Handler | undefined)?.();
-  (button?.['onclick'] as Handler | undefined)?.();
-  assert.equal(env.reloads(), 1);
-});
-
-test('a waiting worker reloads once when the visitor has not interacted', async () => {
+test('Reload asks the waiting worker to take over and then reloads once', async () => {
   const env = fakeHost({ controller: {}, waiting: {} });
   await watchUpdates(env.host);
+  const button = (env.notice()!['children'] as Array<Record<string, unknown>>).find(k => k['tag'] === 'button');
+  (button?.['onclick'] as Handler | undefined)?.();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(env.skips(), [{ type: 'sw-skip' }]);
+  env.fireSw('controllerchange');
+  await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(env.reloads(), 1);
-  assert.equal(env.notice(), undefined);
 });
 
-test('auto-reload once when a new worker takes control before any interaction', async () => {
+test('controllerchange alone never reloads', async () => {
   const env = fakeHost({ controller: {}, waiting: null });
   await watchUpdates(env.host);
   env.fireSw('controllerchange');
   env.fireSw('controllerchange');
-  assert.equal(env.reloads(), 1);
-  assert.equal(env.notice(), undefined);
-});
-
-test('the page answers the build handshake and reports unsaved typed fields', async () => {
-  const { answerHello, hasUnsavedInput } = await import('../src/sw-update.ts');
-  const field = { value: 'typed role', defaultValue: '' };
-  const doc = { querySelector: () => ({ getAttribute: () => 'kanithanj-v2-now' }), querySelectorAll: () => [field] };
-  assert.equal(hasUnsavedInput(doc as unknown as Document), true);
-  assert.deepEqual(answerHello(doc as unknown as Document), { type: 'sw-hello', build: 'kanithanj-v2-now', unsaved: true });
-});
-
-test('a sw-refresh message shows the existing notice', async () => {
-  const env = fakeHost({ controller: {}, waiting: null });
-  await watchUpdates(env.host);
-  env.fireWin('pointerdown');
-  env.fireSw('message', { data: { type: 'sw-refresh' } });
-  env.fireSw('message', { data: { type: 'sw-refresh' } });
-  env.fireSw('controllerchange');
-  assert.equal(env.nodes.filter(n => n['id'] === 'sw-refresh').length, 1);
   assert.equal(env.reloads(), 0);
-});
-
-test('a hello reply does not show the notice or reload', async () => {
-  const env = fakeHost({ controller: {}, waiting: null });
-  await watchUpdates(env.host);
-  const replies: unknown[] = [];
-  env.fireSw('message', { data: { type: 'sw-hello' }, ports: [{ postMessage: (data: unknown) => { replies.push(data); } } as unknown as MessagePort] });
-  assert.equal(replies.length, 1);
   assert.equal(env.notice(), undefined);
-  assert.equal(env.reloads(), 0);
 });
 
-test('first install neither reloads nor shows the refresher', async () => {
+test('first install neither reloads nor shows the notice', async () => {
   const env = fakeHost({ controller: null, waiting: null });
   await watchUpdates(env.host);
   env.host.sw.controller = {};

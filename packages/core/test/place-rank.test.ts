@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { orderByPlace, placePrefsFrom, reachableMove, remoteReachable, type PlaceRow } from '../src/index.ts';
+import { keepByPlace, orderByPlace, placePrefsFrom, reachableMove, remoteReachable, type PlaceRow } from '../src/index.ts';
 
 const row = (id: string, location: string, region: string, remote: PlaceRow['remote']): PlaceRow =>
   ({ id, location, region, remote });
@@ -73,9 +73,45 @@ test('remote roles skip the region filter and remote-from-Sweden stays reachable
   const ranked = orderByPlace([remoteUs, onsiteUs, remoteSe], prefs, () => false);
   assert.ok(ranked.some(r => r.id === 'remote-se'));
   assert.ok(ranked.some(r => r.id === 'us-remote'));
-  assert.equal(ranked.some(r => r.id === 'us-austin'), false);
+  assert.ok(ranked.some(r => r.id === 'us-austin'));
   assert.equal(ranked[0]?.id, 'remote-se');
   assert.ok(ranked.findIndex(r => r.id === 'remote-se') < ranked.findIndex(r => r.id === 'us-remote'));
+  assert.ok(ranked.findIndex(r => r.id === 'remote-se') < ranked.findIndex(r => r.id === 'us-austin'));
+});
+
+test('keepByPlace returns jobs outside the chosen place with a count', () => {
+  const prefs = placePrefsFrom({
+    description: 'Senior software engineer in Stockholm with EU work rights.',
+    cities: ['Stockholm'],
+    workAuthorizedIn: ['EU'],
+  });
+  const split = keepByPlace(S1_ROWS, prefs);
+  assert.ok(split.outsideCount >= 2);
+  assert.equal(split.outsideCount, split.outside.length);
+  assert.ok(split.outside.some(r => r.id === 'us-austin'));
+  assert.ok(split.outside.some(r => r.id === 'uk-london'));
+  assert.ok(split.kept.some(r => r.id === 'se-sthlm'));
+  assert.ok(split.kept.every(r => r.remote === 'remote' || r.region === 'SE' || r.region === 'EU'));
+  const ranked = orderByPlace(S1_ROWS, prefs, () => false);
+  assert.equal(ranked.length, S1_ROWS.length);
+  assert.ok(ranked.some(r => r.id === 'us-austin'));
+  assert.ok(ranked.findIndex(r => r.id === 'se-sthlm') < ranked.findIndex(r => r.id === 'us-austin'));
+});
+
+test('remote with unknown region stays listed and is not fully reachable', () => {
+  const prefs = placePrefsFrom({
+    description: 'Senior software engineer in Stockholm with EU work rights.',
+    cities: ['Stockholm'],
+    workAuthorizedIn: ['EU'],
+  });
+  const unknownRemote: PlaceRow = { id: 'remote-unknown', location: 'Remote', region: null, remote: 'remote' };
+  const remoteSe = row('remote-se', 'Remote, Sweden', 'SE', 'remote');
+  assert.equal(remoteReachable(unknownRemote, prefs), false);
+  assert.equal(reachableMove(unknownRemote, prefs), false);
+  const ranked = orderByPlace([unknownRemote, remoteSe], prefs, () => false);
+  assert.ok(ranked.some(r => r.id === 'remote-unknown'));
+  assert.equal(ranked[0]?.id, 'remote-se');
+  assert.ok(ranked.findIndex(r => r.id === 'remote-se') < ranked.findIndex(r => r.id === 'remote-unknown'));
 });
 
 test('staleness is the tiebreak inside the same place tier', () => {

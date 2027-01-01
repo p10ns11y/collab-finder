@@ -203,7 +203,7 @@ export function AboutMeDialog({
           </label>
           <label className="grid gap-1 text-sm">
             Countries where you can work now
-            <Input value={authorized} onChange={e => setAuthorized(e.target.value)} placeholder="e.g. SE, EU" autoComplete="off" data-testid="about-work-rights" />
+            <Input value={authorized} onChange={e => setAuthorized(e.target.value)} placeholder="e.g. Sweden, Germany" autoComplete="off" data-testid="about-work-rights" />
           </label>
           <label className="grid gap-1 text-sm">
             Languages you work in

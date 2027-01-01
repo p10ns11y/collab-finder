@@ -1,7 +1,9 @@
 import {
+  keepByPlace,
   match,
   orderByPlace,
   placePrefsFrom,
+  regionUnknown,
   STALE_DAYS,
   type HiddenRow,
   type MatchProfile,
@@ -75,7 +77,75 @@ export type DirectionBuildResult = {
   poolStaleWarning: string | null;
   connectorFailures: ReadonlyArray<ConnectorFailure>;
   error: string | null;
+  outsidePlaceCount: number;
+  outsidePlaceIds: ReadonlyArray<string>;
+  placeLabel: string | null;
 };
+
+const REGION_LABEL: Readonly<Record<string, string>> = {
+  SE: 'Sweden',
+  EU: 'European Union',
+  UK: 'United Kingdom',
+  US: 'United States',
+  CA: 'Canada',
+  LATAM: 'Latin America',
+  APAC: 'Asia Pacific',
+  MEA: 'Middle East and Africa',
+};
+
+export function regionLabel(region: string | null): string {
+  if (!region || regionUnknown(region) || region === 'remote-anywhere') return 'Unknown';
+  return REGION_LABEL[region] ?? region;
+}
+
+export function plainPlaceText(text: string | null): string | null {
+  if (!text) return text;
+  return text.replace(/\b(SE|EU|UK|US|CA|LATAM|APAC|MEA)\b/g, code => REGION_LABEL[code] ?? code);
+}
+
+export function placeLabelOf(aboutMe: AboutMe, description: string): string | null {
+  const city = aboutMe.cities.map(v => v.trim()).find(Boolean);
+  if (city) return city;
+  const prefs = placePrefsFrom({
+    description,
+    cities: aboutMe.cities,
+    workAuthorizedIn: aboutMe.workAuthorizedIn,
+  });
+  if (prefs.includes('SE')) return 'Sweden';
+  const first = prefs[0];
+  return first ? regionLabel(first) : null;
+}
+
+const listingPlaceRows = (moves: ReadonlyArray<DirectionMove>) =>
+  moves
+    .filter(move => move.kind === 'listing')
+    .map(move => ({
+      id: move.id,
+      region: move.region,
+      remote: move.remote,
+      location: move.location,
+      likelyStale: move.likelyStale,
+    }));
+
+const rankingKey = (
+  moves: ReadonlyArray<DirectionMove>,
+  description: string,
+  aboutMe: AboutMe,
+): string => {
+  const prefs = placePrefsFrom({
+    description,
+    cities: aboutMe.cities,
+    workAuthorizedIn: aboutMe.workAuthorizedIn,
+  });
+  return orderByPlace(listingPlaceRows(moves), prefs, row => row.likelyStale).map(row => row.id).join('|');
+};
+
+const rankingWouldChange = (
+  description: string,
+  aboutMe: AboutMe,
+  moves: ReadonlyArray<DirectionMove>,
+  next: AboutMe,
+): boolean => rankingKey(moves, description, aboutMe) !== rankingKey(moves, description, next);
 
 export function formatDateShort(iso: string | null): string {
   if (!iso) return 'Unknown';
@@ -501,6 +571,9 @@ export function buildDirection(params: {
   let understood: Understood | null = null;
   let listingMoves: DirectionMove[] = [];
   let hiddenFlagged: DirectionMove[] = [];
+  let outsidePlaceCount = 0;
+  let outsidePlaceIds: string[] = [];
+  let placeLabel: string | null = null;
   let matchResult: MatchResult | null = null;
   let error: string | null = null;
 
@@ -518,11 +591,12 @@ export function buildDirection(params: {
         cities: params.aboutMe.cities,
         workAuthorizedIn: params.aboutMe.workAuthorizedIn,
       });
-      listingMoves = orderByPlace(
-        ranked.map(r => toListingMove(r, rawById.get(r.id), now)),
-        prefs,
-        m => m.likelyStale,
-      );
+      const listingRows = ranked.map(r => toListingMove(r, rawById.get(r.id), now));
+      const split = keepByPlace(listingRows, prefs);
+      outsidePlaceCount = split.outsideCount;
+      outsidePlaceIds = split.outside.map(row => row.id);
+      placeLabel = placeLabelOf(params.aboutMe, params.description);
+      listingMoves = orderByPlace(listingRows, prefs, m => m.likelyStale);
       hiddenFlagged = matchResult.hidden.map(h => toFlaggedFromHidden(h, rawById.get(h.id), checkedFallback, now));
     }
   } else if (matchRes.error.kind === 'InputEmpty' || matchRes.error.kind === 'InputTooShort' || matchRes.error.kind === 'InputTooLong' || matchRes.error.kind === 'PiiDetected') {
@@ -579,24 +653,43 @@ export function buildDirection(params: {
     poolStaleWarning,
     connectorFailures: connectorRes.failures,
     error,
+    outsidePlaceCount,
+    outsidePlaceIds,
+    placeLabel,
   };
 }
 
-export function contextualPromptFor(move: DirectionMove, aboutMe: AboutMe): ContextualPrompt | null {
+export function contextualPromptFor(
+  move: DirectionMove,
+  aboutMe: AboutMe,
+  description = '',
+  moves: ReadonlyArray<DirectionMove> = [],
+): ContextualPrompt | null {
   if (move.remote === 'onsite' && move.location && aboutMe.cities.length === 0) {
     const city = move.location.split(/[,|/]/)[0]?.trim() ?? move.location;
-    return {
-      kind: 'place',
-      prompt: `On-site in ${city}. Which cities can you work on-site in?`,
-      valueHint: `e.g. ${city}`,
-    };
+    const next: AboutMe = { ...aboutMe, cities: [city] };
+    if (moves.length === 0 || rankingWouldChange(description, aboutMe, moves, next)) {
+      return {
+        kind: 'place',
+        prompt: 'Which cities can you work on-site?',
+        valueHint: `e.g. ${city}`,
+      };
+    }
   }
-  if ((move.kind === 'listing' || move.kind === 'collaboration') && move.region && move.region !== 'remote-anywhere' && move.region !== 'other' && !aboutMe.workRightsAnswered) {
-    return {
-      kind: 'workRights',
-      prompt: `Work rights in ${move.region} may apply. Which countries can you work in now?`,
-      valueHint: `e.g. ${move.region}`,
+  if ((move.kind === 'listing' || move.kind === 'collaboration') && move.region && move.region !== 'remote-anywhere' && !regionUnknown(move.region) && !aboutMe.workRightsAnswered) {
+    const name = regionLabel(move.region);
+    const next: AboutMe = {
+      ...aboutMe,
+      workAuthorizedIn: [...aboutMe.workAuthorizedIn, name],
+      workRightsAnswered: true,
     };
+    if (name !== 'Unknown' && (moves.length === 0 || rankingWouldChange(description, aboutMe, moves, next))) {
+      return {
+        kind: 'workRights',
+        prompt: 'Where are you allowed to work?',
+        valueHint: 'e.g. Sweden, European Union',
+      };
+    }
   }
   if (move.requiredLanguage && !aboutMe.languages.some(l => l.trim().toLowerCase() === move.requiredLanguage!.toLowerCase())) {
     return {

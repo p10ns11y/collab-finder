@@ -32,8 +32,13 @@ export function App() {
   return (
     <div className="mx-auto w-full max-w-[40rem] px-4 py-4 sm:px-6 sm:py-6">
       <header className="mb-4 sm:mb-6" data-column="header">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
           <h1 className="text-sm font-semibold tracking-tight text-text-muted">kanithanj.ai</h1>
+          <div className="ml-auto flex min-h-11 items-center justify-end" data-sw-slot="">
+            <nav className="min-h-11 items-center justify-end gap-3" data-sw-links="" aria-label="Site">
+              <a className="inline-flex min-h-11 items-center text-xs text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="/privacy">Privacy and terms</a>
+            </nav>
+          </div>
         </div>
         <p className="mt-1 text-xs text-text-muted" data-testid="freshness">
           {pool
