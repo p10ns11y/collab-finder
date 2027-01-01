@@ -253,7 +253,7 @@ test('the empty country option reads Choose a country and cannot be picked', asy
   await openFirst(page);
   const placeholder = page.getByTestId('hint-country').locator('option[value=""]');
   await expect(placeholder).toHaveText('Choose a country');
-  await expect(placeholder).toBeDisabled();
+  expect(await placeholder.evaluate(option => (option as HTMLOptionElement).disabled)).toBe(true);
 });
 
 test('changing country announces once and the same value stays quiet', async ({ page }) => {
