@@ -44,7 +44,7 @@ pub mod prepare_fit;
     about = "Find, rank and prepare job applications on this machine. It never submits; you do."
 )]
 struct Cli {
-    /// Tracker home (runs, packs). Default: $KANITHANJ_HOME, else ~/.local/share/kanithanj
+    /// Tracker home (runs, packs). Required: --home or $KANITHANJ_HOME. There is no default path.
     #[arg(long, global = true)]
     home: Option<PathBuf>,
     /// ISO clock override (tests)
@@ -1571,26 +1571,34 @@ fn cmd_extract(file: &Path, schema: &str, provider: &str) -> Result<String, Stri
     Ok(out)
 }
 
-/// Run ids for sample and walkthrough runs. These never go to the default tracker home.
-const SAMPLE_RUN_PREFIXES: [&str; 4] = ["run-sample-", "sample-", "run-walkthrough-", "walkthrough-"];
-
-/// A sample or walkthrough run needs an explicit home (--home or $KANITHANJ_HOME), so it can
-/// never land in the real tracker by accident. Other run ids pass unchanged.
-fn refuse_sample_on_default_home(run: &str, home_explicit: bool) -> Result<(), String> {
-    if home_explicit || !SAMPLE_RUN_PREFIXES.iter().any(|p| run.starts_with(p)) {
-        return Ok(());
+/// Tracker home from --home or $KANITHANJ_HOME. Never falls back to a path under HOME.
+fn resolve_home(flag: Option<PathBuf>) -> Result<PathBuf, String> {
+    if let Some(h) = flag {
+        return Ok(h);
     }
-    Err(format!(
-        "run {run} is a sample run: pass --home <dir> or set KANITHANJ_HOME (refusing the default tracker home)"
-    ))
+    match std::env::var("KANITHANJ_HOME") {
+        Ok(h) if !h.is_empty() => Ok(PathBuf::from(h)),
+        _ => Err("pass --home <dir> or set KANITHANJ_HOME".into()),
+    }
 }
 
-fn default_home() -> PathBuf {
-    if let Ok(h) = std::env::var("KANITHANJ_HOME") {
-        return h.into();
+fn command_needs_home(cmd: &Cmd) -> bool {
+    match cmd {
+        Cmd::Finder { .. }
+        | Cmd::RankingQuality { .. }
+        | Cmd::Validate { .. }
+        | Cmd::Extract { .. }
+        | Cmd::OutcomesMigrate { .. }
+        | Cmd::Answers { .. }
+        | Cmd::Check { .. }
+        | Cmd::SelectEval { .. }
+        | Cmd::Score { .. }
+        | Cmd::Metrics { .. }
+        | Cmd::Serve { a2a: None, agui: None, loop_cmds: false, .. } => false,
+        Cmd::Pack { submit_ready: true, .. } => false,
+        Cmd::Cv { cv } => matches!(cv, CvCmd::Choose { .. }),
+        _ => true,
     }
-    let base = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    Path::new(&base).join(".local/share/kanithanj")
 }
 
 /// `today`: explicit files, else the data dir (`--data-dir` or $KANITHANJ_DATA_DIR).
@@ -1741,17 +1749,16 @@ pub fn run(args: &[&str]) -> Result<String, String> {
         }
         Err(e) => return Err(e.to_string()),
     };
-    let home_explicit = cli.home.is_some() || std::env::var_os("KANITHANJ_HOME").is_some();
-    let home = cli.home.unwrap_or_else(default_home);
+    let home = if command_needs_home(&cli.cmd) {
+        resolve_home(cli.home.clone())?
+    } else {
+        cli.home.clone().unwrap_or_else(|| PathBuf::from("."))
+    };
     let now_arg = cli.now.clone();
     let now = cli.now.unwrap_or_else(|| Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true));
-    let open = |run: &str| {
-        refuse_sample_on_default_home(run, home_explicit)?;
-        Ctx::open(&home, &now, run)
-    };
+    let open = |run: &str| Ctx::open(&home, &now, run);
     let mut c = match &cli.cmd {
         Cmd::SampleRun { run, fixtures } => {
-            refuse_sample_on_default_home(run, home_explicit)?;
             return cmd_sample_run(&home, &now, run, fixtures);
         }
         Cmd::Serve { a2a: Some(addr), fixtures: Some(f), allow, .. } => {

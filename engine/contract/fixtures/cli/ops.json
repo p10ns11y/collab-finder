@@ -444,7 +444,7 @@
     },
     {
       "name": "keys",
-      "title": "Send keys",
+      "title": "Run keys",
       "description": "DESTRUCTIVE (can dispatch claim_reject / claim_fix): runs a key sequence through the CCM grammar; every complete command is one operation call, logged for undo. Returns the screen.",
       "effect": "destructive",
       "idempotent": false,

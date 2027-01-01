@@ -64,3 +64,20 @@ fn no_operation_submits() {
     assert!(api::call(&mut st, "submit_application", &json!({})).is_err());
     assert!(api::call(&mut st, "pack_rules", &json!({"rules": []})).is_err());
 }
+
+#[test]
+fn operation_table_has_no_submit_send_pay_or_sign() {
+    const FORBIDDEN: [&str; 4] = ["submit", "send", "pay", "sign"];
+    for op in api::OPS {
+        let tokens: Vec<&str> = op.name.split(|c: char| !c.is_ascii_alphanumeric()).collect();
+        for bad in FORBIDDEN {
+            assert!(!tokens.iter().any(|t| t.eq_ignore_ascii_case(bad)), "operation {} must not {bad}", op.name);
+        }
+    }
+    let d = tempfile::tempdir().unwrap();
+    let mut st = open(&d.path().join("a.db"));
+    for name in ["submit", "send", "pay", "sign", "submit_application", "message_send"] {
+        assert!(api::op(name).is_none(), "{name}");
+        assert!(api::call(&mut st, name, &json!({})).is_err(), "{name}");
+    }
+}

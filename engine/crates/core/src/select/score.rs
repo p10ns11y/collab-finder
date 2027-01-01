@@ -44,7 +44,7 @@ pub struct Config {
     pub private: Value,
     pub company_basis: String,
     pub city_basis: String,
-    /// General-layer facts {"postings": {posting_id or firm: facts}} (box file); Null = none given.
+    /// General-layer facts {"postings": {posting_id or firm: facts}} (local file); Null = none given.
     pub general: Value,
 }
 
@@ -54,7 +54,7 @@ pub const LOW_CONFIDENCE: f64 = 0.5;
 const FAMILY_ORDER: [&str; 5] = ["fullstack", "frontend", "product", "agentic", "general"];
 
 impl Config {
-    /// `private` = runtime box file (work rights, home city, history). Never committed except a synthetic fixture.
+    /// `private` = runtime local file (work rights, home city, history). Never committed except a synthetic fixture.
     pub fn load(
         weights: &Value,
         cities: &str,
@@ -460,7 +460,7 @@ impl Scorer {
             "location": lbl(json!(p.location), "posting", if p.location.as_deref().is_some_and(|l| !l.is_empty()) { "stated" } else { "missing" }),
             "remote": lbl(json!(p.remote), "posting", if p.remote.is_some() { "stated" } else { "missing" }),
             "region": lbl(json!(region), region_src, if region.is_some() { "inferred" } else { "missing" }),
-            "work_rights": lbl(json!(rights), "private box file", if rights == "unknown" { "missing" } else { "stated" }),
+            "work_rights": lbl(json!(rights), "private local file", if rights == "unknown" { "missing" } else { "stated" }),
             "remote_from_se": lbl(json!(remote.remote), &remote.basis, remote.status),
             "published_at": lbl(json!(p.published_at), if age_src_lbl == "derived" { "derived age (not the board date)" } else { "board publishedAt (day precision)" }, if p.published_at.is_none() { "missing" } else if age_src_lbl == "derived" { "derived" } else { "stated" }),
             "description": lbl(json!(p.description.as_ref().map(|d| d.len())), "posting (length shown)", if p.description.is_some() { "stated" } else { "missing" }),
