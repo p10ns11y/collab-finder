@@ -129,23 +129,34 @@ const machineMoveList = (
   return [...byId.values()];
 };
 
-const pinMovesBelow = (
+const pinHeldMoves = (
   previous: ReadonlyArray<DirectionMove>,
-  next: ReadonlyArray<DirectionMove>,
+  inPlace: ReadonlyArray<DirectionMove>,
+  held: ReadonlyMap<string, DirectionMove>,
   anchorId: string | null,
+  openId: string | null,
 ): DirectionMove[] => {
-  if (!anchorId) return [...next];
-  const index = previous.findIndex(move => move.id === anchorId);
-  if (index < 0) return [...next];
-  const nextById = new Map(next.map(move => [move.id, move]));
-  const frozen = previous.slice(0, index).flatMap(move => {
-    const found = nextById.get(move.id);
-    return found ? [found] : [];
-  });
-  const frozenIds = new Set(frozen.map(move => move.id));
-  const anchor = nextById.get(anchorId);
-  const rest = next.filter(move => !frozenIds.has(move.id) && move.id !== anchorId);
-  return [...frozen, ...(anchor ? [anchor] : []), ...rest];
+  const pinId = anchorId ?? openId;
+  if (!pinId || previous.length === 0) {
+    const openMove = openId ? held.get(openId) : undefined;
+    if (openMove && !inPlace.some(move => move.id === openMove.id)) return [...inPlace, openMove];
+    return [...inPlace];
+  }
+  const index = previous.findIndex(move => move.id === pinId);
+  if (index < 0) {
+    const openMove = openId ? held.get(openId) : undefined;
+    if (openMove && !inPlace.some(move => move.id === openMove.id)) return [...inPlace, openMove];
+    return [...inPlace];
+  }
+  const prefix = previous.slice(0, index).map(move => held.get(move.id) ?? move);
+  const prefixIds = new Set(prefix.map(move => move.id));
+  const pinned = held.get(pinId) ?? previous[index]!;
+  const rest = inPlace.filter(move => !prefixIds.has(move.id) && move.id !== pinId);
+  const openMove = openId && openId !== pinId ? held.get(openId) : undefined;
+  const withOpen = openMove && openMove.id !== pinned.id && !prefixIds.has(openMove.id) && !rest.some(move => move.id === openMove.id)
+    ? [...rest, openMove]
+    : rest;
+  return [...prefix, pinned, ...withOpen];
 };
 
 const CONNECTOR_BACKED_KINDS: ReadonlySet<DestinationKind> = new Set(['project', 'collaboration', 'person']);
@@ -193,7 +204,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const focusRestore = useRef<string | null>(null);
   const rankAnchor = useRef<string | null>(null);
-  const prevDisplayed = useRef<ReadonlyArray<DirectionMove>>([]);
+  const heldOrder = useRef<ReadonlyArray<DirectionMove>>([]);
 
   const bindActor = useCallback((nextActor: ReturnType<typeof makeActor>) => {
     actorUnsub.current?.();
@@ -302,6 +313,9 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     setError(null);
     setMore(false);
     setOpenId(null);
+    setShowOutside(false);
+    rankAnchor.current = null;
+    heldOrder.current = [];
     const a = actorRef.current;
     const allKnown = machineMoveList(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable);
     if (stateKeyOf(a.getSnapshot().value) === 'ask') {
@@ -322,6 +336,9 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
   const handleChange = () => {
     setOpenId(null);
+    setShowOutside(false);
+    rankAnchor.current = null;
+    heldOrder.current = [];
     setDwellText('');
     const a = actorRef.current;
     const cur = stateKeyOf(a.getSnapshot().value);
@@ -358,6 +375,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
   const handleSelectType = (kind: DestinationKind | 'all') => {
     setOpenId(null);
+    rankAnchor.current = null;
     setMore(false);
     ensureListState();
     actorRef.current.send({ type: 'SHOW_TYPE', kind });
@@ -368,6 +386,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
       if (openId === move.id) {
         ensureListState();
         setOpenId(null);
+        rankAnchor.current = null;
         return;
       }
       ensureListState();
@@ -430,8 +449,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
   const handleSaveAboutMe = (next: AboutMe) => {
     focusRestore.current = 'about-me-trigger';
-    rankAnchor.current = null;
-    prevDisplayed.current = [];
+    rankAnchor.current = openId;
     const previousKey = built?.activeMoves.map(m => m.id).join('|') ?? '';
     setAboutMe(next);
     saveAboutMeIfOptedIn(next);
@@ -517,16 +535,26 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     ? (altFromMachine.length > 0 ? altFromMachine : (built?.alternatives ?? []))
     : filteredMoves;
   const outsideIdSet = useMemo(() => new Set(built?.outsidePlaceIds ?? []), [built]);
-  const anchoredMoves = pinMovesBelow(prevDisplayed.current, displayedMoves, rankAnchor.current);
-  const inPlaceMoves = anchoredMoves.filter(move => showOutside || !outsideIdSet.has(move.id) || move.id === openId);
-  const fallbackMoves = inPlaceMoves.length > 0 ? inPlaceMoves : (built?.alternatives ?? []);
+  const heldById = new Map(moveById);
+  for (const move of heldOrder.current) {
+    if (!heldById.has(move.id)) heldById.set(move.id, move);
+  }
+  const inPlaceMoves = displayedMoves.filter(move => !outsideIdSet.has(move.id));
+  const anchoredMoves = pinHeldMoves(heldOrder.current, inPlaceMoves, heldById, rankAnchor.current, openId);
+  const fallbackMoves = anchoredMoves.length > 0 ? anchoredMoves : (built?.alternatives ?? []);
   const initialCount = 6;
   const slicedMoves = more ? fallbackMoves : fallbackMoves.slice(0, initialCount);
   const openedHidden = openId ? fallbackMoves.find(move => move.id === openId) : undefined;
   const visibleMoves = openId && openedHidden && !slicedMoves.some(move => move.id === openId)
     ? [...slicedMoves, openedHidden]
     : slicedMoves;
+  const shownMainIds = useMemo(() => new Set(visibleMoves.map(move => move.id)), [visibleMoves]);
+  const hiddenOutside = displayedMoves.filter(move => outsideIdSet.has(move.id) && !shownMainIds.has(move.id));
+  const outsideShown = showOutside ? hiddenOutside : [];
   const openedMove = visibleMoves.find(m => m.id === openId) ?? machineMoves.find(m => m.id === openId) ?? (openId ? moveById.get(openId) ?? null : null);
+  const outsideCount = hiddenOutside.length;
+  const moveIsOutside = (move: DirectionMove) =>
+    outsideIdSet.has(move.id) || move.flagCode === 'onsite-excluded-city';
 
   useEffect(() => {
     const testId = focusRestore.current;
@@ -545,8 +573,8 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   }, [aboutMe, openId, built]);
 
   useEffect(() => {
-    prevDisplayed.current = displayedMoves;
-  }, [displayedMoves]);
+    heldOrder.current = visibleMoves;
+  }, [visibleMoves]);
 
   return (
     <section
@@ -722,7 +750,8 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                     description={description}
                     aboutMe={aboutMe}
                     moves={built.activeMoves}
-                    outside={outsideIdSet.has(move.id)}
+                    outside={moveIsOutside(move)}
+                    placeLabel={built.placeLabel}
                     stateKey={stateKey}
                     approvedVersion={snap.context.approvedVersion}
                     version={snap.context.version}
@@ -777,20 +806,81 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                 </Button>
               </div>
             )}
-            {built.outsidePlaceCount > 0 && built.placeLabel && (
+            {outsideCount > 0 && built.placeLabel && (
               <button
                 type="button"
                 data-testid="outside-place-toggle"
                 aria-expanded={showOutside}
+                aria-controls="outside-place-list"
                 onClick={() => setShowOutside(value => !value)}
-                className="inline-flex min-h-11 cursor-pointer items-center text-sm text-text underline focus-visible:outline-2 focus-visible:outline-accent"
+                className="umber-rule inline-flex min-h-11 w-full cursor-pointer items-center px-3 text-left text-sm text-text underline focus-visible:outline-2 focus-visible:outline-accent"
               >
-                {built.outsidePlaceCount} more outside {built.placeLabel}
+                {outsideCount} more outside {built.placeLabel}
               </button>
+            )}
+            {outsideShown.length > 0 && (
+              <ul id="outside-place-list" className="grid gap-3" data-testid="outside-place-list">
+                {outsideShown.map(move => (
+                  <li key={move.id} className="min-w-0">
+                    <MoveRowCard
+                      move={move}
+                      open={openId === move.id}
+                      description={description}
+                      aboutMe={aboutMe}
+                      moves={built.activeMoves}
+                      outside
+                      placeLabel={built.placeLabel}
+                      stateKey={stateKey}
+                      approvedVersion={snap.context.approvedVersion}
+                      version={snap.context.version}
+                      unchecked={snap.context.unchecked}
+                      onToggle={() => handleToggleMove(move)}
+                      onDwell={handleDwell}
+                      onLeave={handleLeave}
+                      onContextAnswer={handleContextAnswer}
+                      onPrepare={() => handlePrepare(move)}
+                      onEditPack={handleEditPack}
+                      onReviewPack={() => actorRef.current.send({ type: 'HE_REVIEWS' })}
+                      onApprovePack={() => actorRef.current.send({ type: 'HE_APPROVES' })}
+                      onCancelReview={() => actorRef.current.send({ type: 'HE_CHANGES' })}
+                      onSkipPack={() => {
+                        actorRef.current.send({ type: 'HE_SKIPS' });
+                        actorRef.current.send({ type: 'BACK' });
+                        setOpenId(null);
+                      }}
+                      onMoved={(record: MoveRecord) => {
+                        actorRef.current.send({ type: 'HE_MOVED', record });
+                        upsertTracked(move, 'moved', record);
+                      }}
+                      onConfirmationSeen={() => {
+                        actorRef.current.send({ type: 'CONFIRMATION_SEEN' });
+                        upsertTracked(move, 'watching', snap.context.record ?? 'personWord');
+                      }}
+                      onNoConfirmation={() => {
+                        actorRef.current.send({ type: 'NO_CONFIRMATION' });
+                        upsertTracked(move, 'needsCheck', snap.context.record ?? 'personWord');
+                      }}
+                      onConfirmWentThrough={() => {
+                        actorRef.current.send({ type: 'HE_CONFIRMS' });
+                        upsertTracked(move, 'watching', snap.context.record ?? 'personWord');
+                      }}
+                      onOutcome={outcome => {
+                        const map = { declined: 'DECLINE_SEEN', nextStage: 'NEXT_STAGE_SEEN', waiting: 'NO_REPLY' } as const;
+                        actorRef.current.send({ type: map[outcome] });
+                        upsertTracked(move, outcome, snap.context.record ?? 'personWord');
+                      }}
+                      onFeedbackRecorded={feedback => {
+                        actorRef.current.send({ type: 'FEEDBACK_RECORDED' });
+                        upsertTracked(move, 'captured', snap.context.record ?? 'personWord', feedback);
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
 
-          <FlaggedSection flagged={built.flaggedMoves} onKeep={handleKeepFlagged} onDrop={handleDropFlagged} />
+          <FlaggedSection flagged={built.flaggedMoves.filter(move => move.id !== openId)} onKeep={handleKeepFlagged} onDrop={handleDropFlagged} />
 
           {built.poolStaleWarning && (
             <div className="rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-text" data-testid="stale-warning">

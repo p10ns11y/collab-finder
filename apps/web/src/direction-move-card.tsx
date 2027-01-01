@@ -54,6 +54,7 @@ export function MoveRowCard({
   aboutMe,
   moves,
   outside,
+  placeLabel,
   stateKey,
   approvedVersion,
   version,
@@ -81,6 +82,7 @@ export function MoveRowCard({
   aboutMe: AboutMe;
   moves: ReadonlyArray<DirectionMove>;
   outside: boolean;
+  placeLabel: string | null;
   stateKey: string;
   approvedVersion: number | null;
   version: number;
@@ -192,6 +194,11 @@ export function MoveRowCard({
             {unknownRemote && (
               <p className="umber-rule mt-2 px-3 py-2 text-sm" data-testid="remote-region-unknown">
                 Where you can work from: Unknown.
+              </p>
+            )}
+            {outside && placeLabel && (
+              <p className="umber-rule mt-2 px-3 py-2 text-sm" data-testid="outside-place-note">
+                Outside {placeLabel}
               </p>
             )}
             {prompt && <ContextualPromptRow prompt={prompt} onSave={onContextAnswer} />}

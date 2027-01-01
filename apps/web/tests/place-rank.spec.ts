@@ -126,11 +126,73 @@ test('outside-place count toggles hidden jobs and stays absent at zero', async (
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveText(/\d+ more outside Stockholm/);
   await expect(page.locator('[data-move-id="us-austin"]')).toHaveCount(0);
+  await expect(toggle).toHaveClass(/umber-rule/);
   await toggle.click();
-  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
-  await expect(page.locator('[data-move-id="us-austin"]')).toBeVisible();
+  await expect(page.getByTestId('outside-place-list').locator('[data-move-id="us-austin"]')).toBeVisible();
   await expect(page.locator('[data-move-id="us-austin"]')).toHaveAttribute('data-outside-place', 'true');
   await expect(page.locator('[data-move-id="us-austin"]')).toHaveClass(/umber-rule/);
+});
+
+test('one press on the outside-place count reveals the hidden jobs', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await expect(page.locator('[data-move-id="us-austin"]')).toHaveCount(0);
+  await page.getByTestId('outside-place-toggle').click();
+  await expect(page.getByTestId('outside-place-list')).toBeVisible();
+  await expect(page.getByTestId('outside-place-list').locator('article').first()).toBeVisible();
+  await expect(page.locator('[data-move-id="us-austin"]')).toBeVisible();
+});
+
+test('opened move that leaves the place stays pinned until it is closed', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const london = page.locator('[data-move-id="uk-onsite"]');
+  await expect(london).toBeVisible();
+  await london.getByTestId('role-open').click();
+  await page.getByTestId('prepare-pack').click();
+  await expect(page.getByTestId('direction-pack')).toBeVisible();
+  await page.getByTestId('review-pack').click();
+  await page.getByTestId('approve-confirm').click();
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await expect(london).toBeVisible();
+  await expect(london).toHaveClass(/umber-rule/);
+  await expect(london.getByTestId('outside-place-note')).toHaveText('Outside Stockholm');
+  await expect(london.getByTestId('role-detail')).toBeVisible();
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+  await london.getByTestId('role-open').click();
+  await expect(page.locator('[data-testid="best-roles"] [data-move-id="uk-onsite"]')).toHaveCount(0);
+});
+
+test('inline place edit leaves cards above the edited control in place', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const london = page.locator('[data-move-id="uk-onsite"]');
+  await expect(london).toBeVisible();
+  const above = page.getByTestId('best-roles').locator('article');
+  const londonIndex = await above.evaluateAll(cards => cards.findIndex(card => card.getAttribute('data-move-id') === 'uk-onsite'));
+  expect(londonIndex).toBeGreaterThan(0);
+  const before = await above.evaluateAll((cards, index) => cards.slice(0, index).map(card => {
+    const box = card.getBoundingClientRect();
+    return { id: card.getAttribute('data-move-id'), top: box.top + window.scrollY, left: box.left + window.scrollX, width: box.width, height: box.height };
+  }), londonIndex);
+  await london.getByTestId('role-open').click();
+  await page.getByTestId('context-input-place').fill('London');
+  await page.getByTestId('context-save-place').click();
+  await expect(page.getByTestId('rank-status')).toHaveText('Moves updated for London.');
+  const after = await above.evaluateAll((cards, index) => cards.slice(0, index).map(card => {
+    const box = card.getBoundingClientRect();
+    return { id: card.getAttribute('data-move-id'), top: box.top + window.scrollY, left: box.left + window.scrollX, width: box.width, height: box.height };
+  }), londonIndex);
+  expect(after).toEqual(before);
 });
 
 test('outside-place count stays absent when every job is in the chosen place', async ({ page }) => {
