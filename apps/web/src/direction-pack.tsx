@@ -65,6 +65,7 @@ export function DirectionPack({
   approvedVersion,
   version,
   unchecked,
+  restoredFields,
   onEdit,
   onReview,
   onApprove,
@@ -83,6 +84,7 @@ export function DirectionPack({
   approvedVersion: number | null;
   version: number;
   unchecked: ReadonlyArray<string>;
+  restoredFields?: ReadonlyArray<PackField> | undefined;
   onEdit: () => void;
   onReview: () => void;
   onApprove: () => void;
@@ -96,15 +98,15 @@ export function DirectionPack({
   onFeedbackRecorded: (feedback: string) => void;
 }) {
   const initialPack = buildDirectionPack(description, move);
-  const [fields, setFields] = useState<ReadonlyArray<PackField>>(initialPack.fields);
+  const [fields, setFields] = useState<ReadonlyArray<PackField>>(restoredFields ?? initialPack.fields);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
   const approvalCurrent = approvedVersion !== null && approvedVersion === version;
 
   useEffect(() => {
-    setFields(buildDirectionPack(description, move).fields);
+    setFields(restoredFields ?? buildDirectionPack(description, move).fields);
     setCopiedId(null);
-  }, [description, move.id]);
+  }, [description, move.id, restoredFields]);
 
   const updateField = (id: string, text: string) => {
     setFields(prev => prev.map(f => (f.id === id ? { ...f, text } : f)));

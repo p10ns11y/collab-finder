@@ -14,8 +14,14 @@
   .reveal-late { animation-delay: 120ms; }
   .pop { display: inline-block; animation: pop 360ms ease-out both; }
   .role-detail { overflow: hidden; max-height: 0; transition: max-height 180ms ease-out; }
+  .rank-shift { transition: transform 180ms ease-out, opacity 180ms ease-out; }
   .role-detail[data-open='true'] { max-height: 160rem; }
   .handoff-ring { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent); }
+  .umber-rule {
+    border-left: 6px solid var(--color-warn-stroke);
+    background: var(--color-warn-fill);
+    color: var(--color-warn-text);
+  }
   .chip-rail {
     display: flex;
     flex-wrap: nowrap;
@@ -47,27 +53,38 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .reveal, .pop { animation: none; }
-    .role-detail { transition: none; }
+    .role-detail, .rank-shift { transition: none; }
     ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   }
   form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }
-  .sw-refresh {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 40;
+  [data-sw-slot] {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 8px 16px;
-    background: var(--color-surface);
-    color: var(--color-text);
-    border-top: 1px solid var(--color-border);
-    animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 44px;
+    flex-shrink: 0;
   }
-  .sw-refresh p { margin: 0; font-size: var(--text-sm); }
+  [data-sw-links] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-height: 44px;
+  }
+  [data-sw-slot]:has(#sw-refresh) [data-sw-links] { display: none; }
+  @media (max-width: 22.4375rem) {
+    [data-sw-slot] { flex: 1 0 100%; }
+  }
+  .sw-refresh {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--color-text);
+  }
+  .sw-refresh p { margin: 0; font-size: var(--text-sm); white-space: nowrap; }
   .sw-refresh button {
     min-height: 44px;
     min-width: 44px;
@@ -80,6 +97,16 @@
     font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
+  }
+  @media (max-width: 26rem) {
+    [data-sw-slot],
+    .sw-refresh { gap: 4px; }
+    .sw-refresh button { padding: 8px; }
+  }
+  @media (max-width: 18rem) {
+    [data-sw-slot],
+    .sw-refresh { gap: 2px; }
+    .sw-refresh button { padding: 8px 6px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sw-refresh { animation: none; }

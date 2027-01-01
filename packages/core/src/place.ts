@@ -15,7 +15,16 @@ export type PlaceRow = {
   location: string | null;
 };
 
+export type PlaceKeep<T extends PlaceRow> = {
+  kept: T[];
+  outside: T[];
+  outsideCount: number;
+};
+
 const WORLD: ReadonlySet<string> = new Set(WORLD_REGIONS);
+
+export const regionUnknown = (region: string | null): boolean =>
+  region === null || region === '' || region === 'other';
 
 export const regionOk = (prefs: ReadonlyArray<PlaceRegionPref>, r: string | null): 'yes' | 'no' | 'unknown' => {
   if (r === 'remote-anywhere') return 'yes';
@@ -52,15 +61,29 @@ export function placePrefsFrom(input: PlaceInput): ReadonlyArray<PlaceRegionPref
 export function remoteReachable(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): boolean {
   if (row.remote !== 'remote') return false;
   if (prefs.length === 0) return true;
-  if (row.region === 'remote-anywhere' || row.region === null || row.region === '' || row.region === 'other') return true;
+  if (row.region === 'remote-anywhere') return true;
+  if (regionUnknown(row.region)) return false;
   if (row.region === 'SE') return prefs.includes('SE') || prefs.includes('EU');
   return regionOk(prefs, row.region) === 'yes';
 }
 
-export function keepByPlace(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): boolean {
+const keptInPlace = (row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): boolean => {
   if (prefs.length === 0) return true;
   if (row.remote === 'remote') return true;
   return regionOk(prefs, row.region) !== 'no';
+};
+
+export function keepByPlace<T extends PlaceRow>(
+  rows: ReadonlyArray<T>,
+  prefs: ReadonlyArray<PlaceRegionPref>,
+): PlaceKeep<T> {
+  const kept: T[] = [];
+  const outside: T[] = [];
+  for (const row of rows) {
+    if (keptInPlace(row, prefs)) kept.push(row);
+    else outside.push(row);
+  }
+  return { kept, outside, outsideCount: outside.length };
 }
 
 export function placeTier(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): number {
@@ -69,6 +92,7 @@ export function placeTier(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>):
   if (remote) {
     if (row.region === 'SE' && (prefs.includes('SE') || prefs.includes('EU'))) return 2;
     if (swedenFar(prefs, row.region)) return 4;
+    if (regionUnknown(row.region)) return 5;
     if (remoteReachable(row, prefs)) return 3;
     return 7;
   }
@@ -81,6 +105,19 @@ export function placeTier(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>):
   return 6;
 }
 
+const rankRows = <T extends PlaceRow>(
+  rows: ReadonlyArray<T>,
+  prefs: ReadonlyArray<PlaceRegionPref>,
+  staleOf: (row: T) => boolean,
+): T[] =>
+  rows
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) =>
+      placeTier(a.row, prefs) - placeTier(b.row, prefs)
+      || Number(staleOf(a.row)) - Number(staleOf(b.row))
+      || a.index - b.index)
+    .map(({ row }) => row);
+
 export function orderByPlace<T extends PlaceRow>(
   rows: ReadonlyArray<T>,
   prefs: ReadonlyArray<PlaceRegionPref>,
@@ -89,14 +126,8 @@ export function orderByPlace<T extends PlaceRow>(
   if (prefs.length === 0) {
     return [...rows].sort((a, b) => Number(staleOf(a)) - Number(staleOf(b)));
   }
-  return rows
-    .map((row, index) => ({ row, index }))
-    .filter(({ row }) => keepByPlace(row, prefs))
-    .sort((a, b) =>
-      placeTier(a.row, prefs) - placeTier(b.row, prefs)
-      || Number(staleOf(a.row)) - Number(staleOf(b.row))
-      || a.index - b.index)
-    .map(({ row }) => row);
+  const split = keepByPlace(rows, prefs);
+  return [...rankRows(split.kept, prefs, staleOf), ...rankRows(split.outside, prefs, staleOf)];
 }
 
 export function reachableMove(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): boolean {

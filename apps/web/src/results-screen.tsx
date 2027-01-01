@@ -10,17 +10,20 @@ import {
   parsePastedMove,
   type ContextualPrompt,
   type DirectionMove,
+  type PackField,
 } from './direction-data.ts';
 import {
   createDirectionMachine,
   DESTINATION_KINDS,
   stateKeyOf,
   type DestinationKind,
+  type DirectionContext,
   type MoveRecord,
 } from './direction-machine.ts';
 import { MoveRowCard } from './direction-move-card.tsx';
 import { AboutMeDialog, FlaggedSection, StageLine } from './direction-stage.tsx';
 import { DirectionTracking } from './direction-tracking.tsx';
+import { approvedPackVerified, packText, readJourney, rememberWordsForReload, writeJourney, type SavedPack } from './journey-store.ts';
 import { UncheckedLines } from './unchecked-lines.tsx';
 import {
   deleteTrackedRecords,
@@ -99,6 +102,17 @@ const machineRegistry = (): ConnectorRegistry =>
 
 const makeActor = () => createActor(createDirectionMachine(machineRegistry()));
 
+const snapshotWithMoves = (
+  snapshot: ReturnType<ReturnType<typeof makeActor>['getPersistedSnapshot']>,
+  moves: ReadonlyArray<DirectionMove>,
+) => {
+  const current = snapshot as unknown as { context: DirectionContext };
+  return {
+    ...current,
+    context: { ...current.context, moves },
+  } as unknown as typeof snapshot;
+};
+
 const splitCsv = (s: string): string[] => s.split(',').map(v => v.trim()).filter(Boolean);
 
 const scrollTopInstant = () => {
@@ -115,6 +129,36 @@ const machineMoveList = (
   const byId = new Map<string, DirectionMove>();
   for (const m of [...base, ...flagged]) byId.set(m.id, m);
   return [...byId.values()];
+};
+
+const pinHeldMoves = (
+  previous: ReadonlyArray<DirectionMove>,
+  inPlace: ReadonlyArray<DirectionMove>,
+  held: ReadonlyMap<string, DirectionMove>,
+  anchorId: string | null,
+  openId: string | null,
+): DirectionMove[] => {
+  const pinId = anchorId ?? openId;
+  if (!pinId || previous.length === 0) {
+    const openMove = openId ? held.get(openId) : undefined;
+    if (openMove && !inPlace.some(move => move.id === openMove.id)) return [...inPlace, openMove];
+    return [...inPlace];
+  }
+  const index = previous.findIndex(move => move.id === pinId);
+  if (index < 0) {
+    const openMove = openId ? held.get(openId) : undefined;
+    if (openMove && !inPlace.some(move => move.id === openMove.id)) return [...inPlace, openMove];
+    return [...inPlace];
+  }
+  const prefix = previous.slice(0, index).map(move => held.get(move.id) ?? move);
+  const prefixIds = new Set(prefix.map(move => move.id));
+  const pinned = held.get(pinId) ?? previous[index]!;
+  const rest = inPlace.filter(move => !prefixIds.has(move.id) && move.id !== pinId);
+  const openMove = openId && openId !== pinId ? held.get(openId) : undefined;
+  const withOpen = openMove && openMove.id !== pinned.id && !prefixIds.has(openMove.id) && !rest.some(move => move.id === openMove.id)
+    ? [...rest, openMove]
+    : rest;
+  return [...prefix, pinned, ...withOpen];
 };
 
 const CONNECTOR_BACKED_KINDS: ReadonlySet<DestinationKind> = new Set(['project', 'collaboration', 'person']);
@@ -140,13 +184,16 @@ const alternativesUncheckedLines = (
 };
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
+  const savedJourney = useRef<ReturnType<typeof readJourney> | undefined>(undefined);
+  if (savedJourney.current === undefined) savedJourney.current = readJourney();
   const actorRef = useRef(makeActor().start());
+  const actorUnsub = useRef<(() => void) | null>(null);
   const [snap, setSnap] = useState(() => actorRef.current.getSnapshot());
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(() => savedJourney.current?.description ?? '');
   const [pasteText, setPasteText] = useState('');
   const [pasteKind, setPasteKind] = useState<DestinationKind>('listing');
   const [pastedMoves, setPastedMoves] = useState<ReadonlyArray<DirectionMove>>([]);
-  const [aboutMe, setAboutMe] = useState<AboutMe>(() => readSavedAboutMe() ?? EMPTY_ABOUT_ME);
+  const [aboutMe, setAboutMe] = useState<AboutMe>(() => savedJourney.current?.aboutMe ?? readSavedAboutMe() ?? EMPTY_ABOUT_ME);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [optedIn, setOptedIn] = useState<boolean>(() => isTrackingOptedIn());
   const [trackedMoves, setTrackedMoves] = useState<ReadonlyArray<TrackedMove>>(() => readTrackedMoves());
@@ -156,20 +203,32 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const [more, setMore] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [dwellText, setDwellText] = useState('');
+  const [rankNote, setRankNote] = useState('');
+  const [showOutside, setShowOutside] = useState(false);
   const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const focusRestore = useRef<string | null>(null);
+  const rankAnchor = useRef<string | null>(null);
+  const heldOrder = useRef<ReadonlyArray<DirectionMove>>([]);
+  const packs = useRef<Record<string, SavedPack>>(savedJourney.current?.packs ?? {});
+  const restoreOpen = useRef<string | null>(savedJourney.current?.openId ?? null);
+  const restoredSearch = useRef(false);
+  const closeFocus = useRef<string | null>(null);
 
   const bindActor = useCallback((nextActor: ReturnType<typeof makeActor>) => {
+    actorUnsub.current?.();
     actorRef.current.stop();
     actorRef.current = nextActor;
     nextActor.start();
     setSnap(nextActor.getSnapshot());
-    return nextActor.subscribe(s => setSnap(s));
+    const sub = nextActor.subscribe(s => setSnap(s));
+    actorUnsub.current = () => sub.unsubscribe();
   }, []);
 
   useEffect(() => {
     const sub = actorRef.current.subscribe(s => setSnap(s));
+    actorUnsub.current = () => sub.unsubscribe();
     return () => {
-      sub.unsubscribe();
+      actorUnsub.current?.();
       actorRef.current.stop();
       if (dwellTimer.current) clearTimeout(dwellTimer.current);
     };
@@ -212,6 +271,31 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     setOpenId(null);
   }, [bindActor, description]);
 
+  const rerankInPlace = useCallback((
+    moves: ReadonlyArray<DirectionMove>,
+    alternatives: ReadonlyArray<DirectionMove>,
+    flaggedMoves: ReadonlyArray<DirectionMove>,
+    marketUsable: boolean,
+    viewKind: DestinationKind | 'all' = 'all',
+  ) => {
+    const a = actorRef.current;
+    const cur = stateKeyOf(a.getSnapshot().value);
+    if (cur === 'ask' || cur === 'pointing') {
+      resetToResults(moves, alternatives, flaggedMoves, marketUsable, viewKind);
+      return;
+    }
+    const restored = createActor(createDirectionMachine(machineRegistry()), {
+      snapshot: snapshotWithMoves(
+        a.getPersistedSnapshot(),
+        machineMoveList(moves, alternatives, flaggedMoves, marketUsable),
+      ),
+    });
+    bindActor(restored);
+    if (viewKind !== 'all' && restored.getSnapshot().context.shown !== viewKind) {
+      restored.send({ type: 'SHOW_TYPE', kind: viewKind });
+    }
+  }, [bindActor, resetToResults]);
+
   const run = (overrideAbout?: AboutMe) => {
     if (description.trim().length < MIN_CHARS) {
       setError(`At least ${MIN_CHARS} characters.`);
@@ -237,6 +321,9 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     setError(null);
     setMore(false);
     setOpenId(null);
+    setShowOutside(false);
+    rankAnchor.current = null;
+    heldOrder.current = [];
     const a = actorRef.current;
     const allKnown = machineMoveList(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable);
     if (stateKeyOf(a.getSnapshot().value) === 'ask') {
@@ -257,6 +344,9 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
   const handleChange = () => {
     setOpenId(null);
+    setShowOutside(false);
+    rankAnchor.current = null;
+    heldOrder.current = [];
     setDwellText('');
     const a = actorRef.current;
     const cur = stateKeyOf(a.getSnapshot().value);
@@ -293,21 +383,88 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
   const handleSelectType = (kind: DestinationKind | 'all') => {
     setOpenId(null);
+    rankAnchor.current = null;
     setMore(false);
     ensureListState();
     actorRef.current.send({ type: 'SHOW_TYPE', kind });
   };
 
+  const readPackFields = (moveId: string): PackField[] => {
+    const root = document.querySelector(`[data-move-id="${moveId}"]`);
+    if (!root) return [];
+    return [...root.querySelectorAll('[data-testid^="pack-field-"]')].flatMap(node => {
+      const id = node.getAttribute('data-testid')?.slice('pack-field-'.length) ?? '';
+      const label = node.querySelector('label')?.textContent?.trim() ?? '';
+      const area = node.querySelector('textarea');
+      if (!id || !(area instanceof HTMLTextAreaElement)) return [];
+      return [{ id, label, text: area.value }];
+    });
+  };
+
+  const rememberPack = (move: DirectionMove) => {
+    const current = actorRef.current.getSnapshot();
+    const key = stateKeyOf(current.value);
+    if (current.context.id !== move.id) return;
+    const approved = key === 'approved' && current.context.approvedVersion === current.context.version;
+    if (!approved) {
+      if (!packs.current[move.id]) return;
+      const next = { ...packs.current };
+      delete next[move.id];
+      packs.current = next;
+      return;
+    }
+    const fields = readPackFields(move.id);
+    if (fields.length === 0) return;
+    packs.current = {
+      ...packs.current,
+      [move.id]: {
+        kind: move.kind,
+        approved: true,
+        unchecked: current.context.unchecked,
+        record: current.context.record,
+        fields,
+        approvedText: packText(fields),
+      },
+    };
+  };
+
+  const restorePack = (move: DirectionMove) => {
+    const saved = packs.current[move.id];
+    const a = actorRef.current;
+    a.send({ type: 'PICK', id: move.id, kind: move.kind });
+    a.send({ type: 'SCREEN_PASS' });
+    if (!saved || !approvedPackVerified(saved)) {
+      if (saved) {
+        const next = { ...packs.current };
+        delete next[move.id];
+        packs.current = next;
+      }
+      return;
+    }
+    a.send({ type: 'PREPARE' });
+    a.send({ type: 'RESEARCHED', unchecked: [...saved.unchecked] });
+    a.send({ type: 'DRAFTED' });
+    a.send({ type: 'HE_REVIEWS' });
+    a.send({ type: 'HE_APPROVES' });
+  };
+
   const handleToggleMove = useCallback((move: DirectionMove) => {
     withViewTransition(() => {
       if (openId === move.id) {
+        rememberPack(move);
+        const card = document.querySelector(`[data-move-id="${move.id}"]`);
+        if (card?.getAttribute('data-outside-place') === 'true') closeFocus.current = move.id;
         ensureListState();
         setOpenId(null);
+        rankAnchor.current = null;
         return;
       }
+      if (openId) {
+        const previous = document.querySelector(`[data-move-id="${openId}"]`);
+        if (previous) rememberPack({ id: openId, kind: (previous.getAttribute('data-move-kind') ?? move.kind) as DirectionMove['kind'] } as DirectionMove);
+      }
       ensureListState();
-      actorRef.current.send({ type: 'PICK', id: move.id, kind: move.kind });
-      actorRef.current.send({ type: 'SCREEN_PASS' });
+      restorePack(move);
       setOpenId(move.id);
     });
   }, [ensureListState, openId]);
@@ -332,6 +489,13 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     actorRef.current.send({ type: 'HE_DROPS' });
   };
 
+  const announceRank = (nextBuilt: NonNullable<typeof built>) => {
+    const label = nextBuilt.placeLabel;
+    const note = label ? `Moves updated for ${label}.` : 'Moves updated.';
+    setRankNote('');
+    window.setTimeout(() => setRankNote(note), 0);
+  };
+
   const handleContextAnswer = (kind: ContextualPrompt['kind'], value: string) => {
     const values = splitCsv(value);
     const next: AboutMe = kind === 'place'
@@ -339,20 +503,33 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
       : kind === 'workRights'
         ? { ...aboutMe, workAuthorizedIn: [...new Set([...aboutMe.workAuthorizedIn, ...values])], workRightsAnswered: true }
         : { ...aboutMe, languages: [...new Set([...aboutMe.languages, ...values])] };
+    focusRestore.current = `context-save-${kind}`;
+    rankAnchor.current = openId;
     setAboutMe(next);
     saveAboutMeIfOptedIn(next);
     if (stateKey !== 'ask' && (kind === 'place' || kind === 'workRights')) {
       const nextBuilt = buildDirection({ description, pool, aboutMe: next, trackedMoves, keptIds, droppedIds, pastedMoves });
-      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+      if (!nextBuilt.error) {
+        rerankInPlace(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+        announceRank(nextBuilt);
+      }
     }
   };
 
   const handleSaveAboutMe = (next: AboutMe) => {
+    focusRestore.current = 'about-me-trigger';
+    rankAnchor.current = openId;
+    const placeOrRightsChanged = next.cities.join('|') !== aboutMe.cities.join('|')
+      || next.workAuthorizedIn.join('|') !== aboutMe.workAuthorizedIn.join('|')
+      || next.workRightsAnswered !== aboutMe.workRightsAnswered;
     setAboutMe(next);
     saveAboutMeIfOptedIn(next);
     if (stateKey !== 'ask') {
       const nextBuilt = buildDirection({ description, pool, aboutMe: next, trackedMoves, keptIds, droppedIds, pastedMoves });
-      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+      if (!nextBuilt.error) {
+        rerankInPlace(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+        if (placeOrRightsChanged) announceRank(nextBuilt);
+      }
     }
   };
 
@@ -428,10 +605,106 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const displayedMoves = stateKey === 'alternatives'
     ? (altFromMachine.length > 0 ? altFromMachine : (built?.alternatives ?? []))
     : filteredMoves;
-  const fallbackMoves = displayedMoves.length > 0 ? displayedMoves : (built?.alternatives ?? []);
+  const outsideIdSet = useMemo(() => new Set(built?.outsidePlaceIds ?? []), [built]);
+  const heldById = new Map(moveById);
+  for (const move of heldOrder.current) {
+    if (!heldById.has(move.id)) heldById.set(move.id, move);
+  }
+  const inPlaceMoves = displayedMoves.filter(move => !outsideIdSet.has(move.id));
+  const anchoredMoves = pinHeldMoves(heldOrder.current, inPlaceMoves, heldById, rankAnchor.current, openId);
+  const fallbackMoves = anchoredMoves.length > 0 ? anchoredMoves : (built?.alternatives ?? []);
   const initialCount = 6;
-  const visibleMoves = more ? fallbackMoves : fallbackMoves.slice(0, initialCount);
+  const slicedMoves = more ? fallbackMoves : fallbackMoves.slice(0, initialCount);
+  const openedHidden = openId ? fallbackMoves.find(move => move.id === openId) : undefined;
+  const visibleMoves = openId && openedHidden && !slicedMoves.some(move => move.id === openId)
+    ? [...slicedMoves, openedHidden]
+    : slicedMoves;
+  const shownMainIds = useMemo(() => new Set(visibleMoves.map(move => move.id)), [visibleMoves]);
+  const hiddenOutside = displayedMoves.filter(move => outsideIdSet.has(move.id) && !shownMainIds.has(move.id));
+  const outsideShown = showOutside ? hiddenOutside : [];
   const openedMove = visibleMoves.find(m => m.id === openId) ?? machineMoves.find(m => m.id === openId) ?? (openId ? moveById.get(openId) ?? null : null);
+  const outsideCount = hiddenOutside.length;
+  const moveIsOutside = (move: DirectionMove) =>
+    outsideIdSet.has(move.id) || move.flagCode === 'onsite-excluded-city';
+
+  useEffect(() => {
+    const testId = focusRestore.current;
+    if (!testId) return;
+    const node = document.querySelector(`[data-testid="${testId}"]`);
+    if (node instanceof HTMLElement) node.focus({ preventScroll: true });
+    else {
+      const openToggle = document.querySelector('[data-testid="role-open"][aria-expanded="true"]');
+      if (openToggle instanceof HTMLElement) openToggle.focus({ preventScroll: true });
+      else {
+        const trigger = document.querySelector('[data-testid="about-me-trigger"]');
+        if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+      }
+    }
+    focusRestore.current = null;
+  }, [aboutMe, openId, built]);
+
+  useEffect(() => {
+    heldOrder.current = visibleMoves;
+  }, [visibleMoves]);
+
+  useEffect(() => {
+    writeJourney({ description: '', aboutMe, openId, packs: packs.current });
+  }, [aboutMe, openId, snap]);
+
+  useEffect(() => {
+    const save = () => {
+      const field = document.querySelector('[data-testid="free-text"]');
+      const words = field instanceof HTMLTextAreaElement && field.value ? field.value : description;
+      if (openId) {
+        const openMove = document.querySelector(`[data-move-id="${openId}"]`);
+        const kind = openMove?.getAttribute('data-move-kind');
+        if (kind) rememberPack({ id: openId, kind } as DirectionMove);
+      }
+      rememberWordsForReload(words);
+      writeJourney({ description: words, aboutMe, openId, packs: packs.current });
+    };
+    window.addEventListener('pagehide', save);
+    return () => window.removeEventListener('pagehide', save);
+  }, [description, aboutMe, openId]);
+
+  useEffect(() => {
+    if (restoredSearch.current || !savedJourney.current?.description) return;
+    restoredSearch.current = true;
+    run();
+  }, []);
+
+  useEffect(() => {
+    const id = restoreOpen.current;
+    if (!id || !built || stateKey === 'ask' || stateKey === 'pointing') return;
+    const move = moveById.get(id);
+    if (!move) return;
+    restoreOpen.current = null;
+    ensureListState();
+    restorePack(move);
+    setOpenId(id);
+  }, [built, stateKey, moveById, ensureListState]);
+
+  useEffect(() => {
+    if (closeFocus.current === null || openId) return;
+    const nextId = closeFocus.current;
+    closeFocus.current = null;
+    const toggle = document.querySelector('[data-testid="outside-place-toggle"]');
+    if (toggle instanceof HTMLElement) {
+      toggle.focus({ preventScroll: true });
+      return;
+    }
+    const closed = nextId ? document.querySelector(`[data-move-id="${nextId}"]`) : null;
+    const articles = [...document.querySelectorAll('[data-testid="best-roles"] article, [data-testid="outside-place-list"] article')];
+    const at = closed ? articles.indexOf(closed) : -1;
+    const neighbor = articles[at + 1] ?? articles[at - 1] ?? articles[0];
+    const next = neighbor?.querySelector('[data-testid="role-open"]') ?? null;
+    if (next instanceof HTMLElement) {
+      next.focus({ preventScroll: true });
+      return;
+    }
+    const any = document.querySelector('[data-testid="role-open"]');
+    if (any instanceof HTMLElement) any.focus({ preventScroll: true });
+  }, [openId, built, showOutside]);
 
   return (
     <section
@@ -570,9 +843,12 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
           <p className="text-sm text-text-muted" data-testid="results-freshness">{freshnessLine(pool, visibleMoves)}</p>
 
-          <p className="min-h-4 text-xs text-text-muted" aria-live="polite" data-testid="dwell-status">
+          <p className="min-h-4 text-xs text-text-muted max-[18rem]:min-h-8" data-testid="dwell-status">
             {dwellText}
           </p>
+          <output className="sr-only" role="status" aria-live="polite" data-testid="rank-status">
+            {rankNote}
+          </output>
 
           {stateKey === 'alternatives' && (
             <Alert tone="info" data-testid="alternatives-panel" className="grid gap-2">
@@ -595,7 +871,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                   ? 'Directions that move you there'
                   : KIND_PLURAL[shown]}
             </h3>
-            <ul className="grid gap-3" data-testid="best-roles">
+            <ul className="rank-shift grid gap-3" data-testid="best-roles">
               {visibleMoves.map(move => (
                 <li key={move.id} className="min-w-0">
                   <MoveRowCard
@@ -603,10 +879,14 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                     open={openId === move.id}
                     description={description}
                     aboutMe={aboutMe}
+                    moves={built.activeMoves}
+                    outside={moveIsOutside(move)}
+                    placeLabel={built.placeLabel}
                     stateKey={stateKey}
                     approvedVersion={snap.context.approvedVersion}
                     version={snap.context.version}
                     unchecked={snap.context.unchecked}
+                    restoredFields={approvedPackVerified(packs.current[move.id]) ? packs.current[move.id]?.fields : undefined}
                     onToggle={() => handleToggleMove(move)}
                     onDwell={handleDwell}
                     onLeave={handleLeave}
@@ -614,7 +894,10 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                     onPrepare={() => handlePrepare(move)}
                     onEditPack={handleEditPack}
                     onReviewPack={() => actorRef.current.send({ type: 'HE_REVIEWS' })}
-                    onApprovePack={() => actorRef.current.send({ type: 'HE_APPROVES' })}
+                    onApprovePack={() => {
+                      actorRef.current.send({ type: 'HE_APPROVES' });
+                      rememberPack(move);
+                    }}
                     onCancelReview={() => actorRef.current.send({ type: 'HE_CHANGES' })}
                     onSkipPack={() => {
                       actorRef.current.send({ type: 'HE_SKIPS' });
@@ -657,9 +940,85 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                 </Button>
               </div>
             )}
+            {outsideCount > 0 && built.placeLabel && (
+              <button
+                type="button"
+                data-testid="outside-place-toggle"
+                aria-expanded={showOutside}
+                aria-controls="outside-place-list"
+                onClick={() => setShowOutside(value => !value)}
+                className="umber-rule inline-flex min-h-11 w-full cursor-pointer items-center px-3 text-left text-sm text-text underline focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {outsideCount} more outside {built.placeLabel}
+              </button>
+            )}
+            {outsideShown.length > 0 && (
+              <ul id="outside-place-list" className="grid gap-3" data-testid="outside-place-list">
+                {outsideShown.map(move => (
+                  <li key={move.id} className="min-w-0">
+                    <MoveRowCard
+                      move={move}
+                      open={openId === move.id}
+                      description={description}
+                      aboutMe={aboutMe}
+                      moves={built.activeMoves}
+                      outside
+                      placeLabel={built.placeLabel}
+                      stateKey={stateKey}
+                      approvedVersion={snap.context.approvedVersion}
+                      version={snap.context.version}
+                      unchecked={snap.context.unchecked}
+                      restoredFields={approvedPackVerified(packs.current[move.id]) ? packs.current[move.id]?.fields : undefined}
+                      onToggle={() => handleToggleMove(move)}
+                      onDwell={handleDwell}
+                      onLeave={handleLeave}
+                      onContextAnswer={handleContextAnswer}
+                      onPrepare={() => handlePrepare(move)}
+                      onEditPack={handleEditPack}
+                      onReviewPack={() => actorRef.current.send({ type: 'HE_REVIEWS' })}
+                      onApprovePack={() => {
+                      actorRef.current.send({ type: 'HE_APPROVES' });
+                      rememberPack(move);
+                    }}
+                      onCancelReview={() => actorRef.current.send({ type: 'HE_CHANGES' })}
+                      onSkipPack={() => {
+                        actorRef.current.send({ type: 'HE_SKIPS' });
+                        actorRef.current.send({ type: 'BACK' });
+                        setOpenId(null);
+                      }}
+                      onMoved={(record: MoveRecord) => {
+                        actorRef.current.send({ type: 'HE_MOVED', record });
+                        upsertTracked(move, 'moved', record);
+                      }}
+                      onConfirmationSeen={() => {
+                        actorRef.current.send({ type: 'CONFIRMATION_SEEN' });
+                        upsertTracked(move, 'watching', snap.context.record ?? 'personWord');
+                      }}
+                      onNoConfirmation={() => {
+                        actorRef.current.send({ type: 'NO_CONFIRMATION' });
+                        upsertTracked(move, 'needsCheck', snap.context.record ?? 'personWord');
+                      }}
+                      onConfirmWentThrough={() => {
+                        actorRef.current.send({ type: 'HE_CONFIRMS' });
+                        upsertTracked(move, 'watching', snap.context.record ?? 'personWord');
+                      }}
+                      onOutcome={outcome => {
+                        const map = { declined: 'DECLINE_SEEN', nextStage: 'NEXT_STAGE_SEEN', waiting: 'NO_REPLY' } as const;
+                        actorRef.current.send({ type: map[outcome] });
+                        upsertTracked(move, outcome, snap.context.record ?? 'personWord');
+                      }}
+                      onFeedbackRecorded={feedback => {
+                        actorRef.current.send({ type: 'FEEDBACK_RECORDED' });
+                        upsertTracked(move, 'captured', snap.context.record ?? 'personWord', feedback);
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          <FlaggedSection flagged={built.flaggedMoves} onKeep={handleKeepFlagged} onDrop={handleDropFlagged} />
+          <FlaggedSection flagged={built.flaggedMoves.filter(move => move.id !== openId)} onKeep={handleKeepFlagged} onDrop={handleDropFlagged} />
 
           {built.poolStaleWarning && (
             <div className="rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-text" data-testid="stale-warning">
@@ -684,7 +1043,10 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           <AboutMeDialog
             open={aboutOpen}
             aboutMe={aboutMe}
-            onClose={() => setAboutOpen(false)}
+            onClose={() => {
+              focusRestore.current = 'about-me-trigger';
+              setAboutOpen(false);
+            }}
             onSave={handleSaveAboutMe}
           />
           {stateKey !== 'alternatives' && <UncheckedLines lines={snap.context.unchecked} />}
