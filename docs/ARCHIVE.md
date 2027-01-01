@@ -49,7 +49,7 @@ PR #169 restore SHAs were reused where the rows match.
 
 ## Part 2
 
-Removed the leftover matcher that sat behind `/?all`. Restore a file with `git checkout <sha> -- <path>`. The restore SHA is the last main commit that still has the item.
+Removed the leftover matcher that sat behind `/?all`. Restore a file with `git checkout <sha> -- <path>`. The restore SHA is the last main commit that still has the pre-removal version. Most rows use `ae7591e`. `results-screen.tsx` uses `c8ccc2a` because #183 changed that file on main.
 
 | path | what it was | reason | restore SHA |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Removed the leftover matcher that sat behind `/?all`. Restore a file with `git c
 | `docs/liturgy/flow-intent.json` | Older matcher liturgy intent | Liturgy now checks the direction machine only | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
 | `apps/web/src/App.tsx` | Public page shell | Removed the `/?all` branch and older form | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
 | `apps/web/src/main.tsx` | Page entry | Removed the ProofProvider wrapper | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
-| `apps/web/src/results-screen.tsx` | Direction screen | Removed the Show all options link | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/results-screen.tsx` | Direction screen | Removed the Show all options link | `c8ccc2aec65f782423ca57386ad606ae66983897` |
 | `apps/web/src/page-tools.ts` | Outline and pack helpers | Removed the page-tool parsers | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
 | `apps/web/src/ui/index.ts` | Web UI exports | Removed Card, Label, FilterBar, and Inline | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
 | `apps/web/src/ui/layout.tsx` | Stack layout helper | Removed unused FilterBar and Inline | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
