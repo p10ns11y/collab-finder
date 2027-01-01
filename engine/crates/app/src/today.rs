@@ -198,7 +198,7 @@ pub fn score(i: &Input, p: &Profile, f: &Filters) -> Option<Row> {
     }
     let fde = is_fde_title(i.title);
     match (f.max_age_days, i.age_days) {
-        (Some(m), Some(a)) if a > m && !fde => return None,
+        (Some(m), Some(a)) if a > m => return None,
         (Some(_), None) => pending.push("posted date unknown".into()),
         _ => {}
     }
@@ -299,7 +299,7 @@ fn has_skill_pairing(text: &str) -> bool {
     rx(&PY, r"(?i)\bpython\b").is_match(text)
         && rx(&LLM, r"(?i)\bllms?\b").is_match(text)
         && rx(&SQL, r"(?i)\bsql\b|\bpostgres(?:ql)?\b").is_match(text)
-        && rx(&TS, r"(?i)\btypescript\b|\bts\b").is_match(text)
+        && rx(&TS, r"(?i)\btypescript\b").is_match(text)
 }
 
 fn profile_pairing(p: &Profile) -> bool {

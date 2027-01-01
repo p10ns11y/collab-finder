@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fdeDemoted, match, orderByPlace, placePrefsFrom, type MatchRow, type PublicPool, type PublicRow } from '../src/index.ts';
+import { fdeDemoted, hasSkillPairing, match, orderByPlace, placePrefsFrom, type MatchRow, type PublicPool, type PublicRow } from '../src/index.ts';
 
 const now = new Date('2026-12-31T00:00:00Z');
 
@@ -54,6 +54,8 @@ test('shared Python LLM SQL TypeScript pairing ranks higher and stays off visibl
   const rows = listed(match(profile, pool([plain, shared]), { now, limit: 10 }));
   assert.equal(rows[0]?.id, 'shared');
   assert.equal(rows[1]?.id, 'plain');
+  assert.equal(hasSkillPairing('Python LLM SQL TypeScript'), true);
+  assert.equal(hasSkillPairing('Python LLM SQL TS'), false);
   assert.equal(rows[0]?.score, rows[1]?.score);
   const blob = JSON.stringify(rows);
   assert.equal(/pairing|python \+ llm|llm \+ sql/i.test(blob), false);

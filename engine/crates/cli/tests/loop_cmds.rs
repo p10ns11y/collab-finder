@@ -167,7 +167,7 @@ fn ingest_select_and_eval_on_public_fixtures() {
     .unwrap();
     assert!(out.contains("35 scored"), "{out}");
     assert!(
-        out.ends_with("us_origin: 2 of 4 passing are US-HQ; HQ sourced (non-estimate) 4 of 4; joint flow+spacex bonus on 1; ordering violations 0\n"),
+        out.ends_with("us_origin: 2 of 3 passing are US-HQ; HQ sourced (non-estimate) 3 of 3; joint flow+spacex bonus on 0; ordering violations 0\n"),
         "{out}"
     );
     let evs = read_run(&d.path().join("runs/run-s.jsonl")).unwrap();

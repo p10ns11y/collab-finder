@@ -218,7 +218,7 @@ pub fn has_skill_pairing(text: &str) -> bool {
     static LLM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\bllms?\b").expect("static regex"));
     static SQL: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"(?i)\bsql\b|\bpostgres(?:ql)?\b").expect("static regex"));
-    static TS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\btypescript\b|\bts\b").expect("static regex"));
+    static TS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\btypescript\b").expect("static regex"));
     PY.is_match(text) && LLM.is_match(text) && SQL.is_match(text) && TS.is_match(text)
 }
 
@@ -391,8 +391,7 @@ impl Scorer {
             |name: &str, pass: bool, detail: String| gates.push(json!({"name": name, "pass": pass, "detail": detail}));
         if mode == Mode::Live {
             gate("open", p.open, "listed on a reachable board at last pull".into());
-            let fde = is_fde_title(&p.title);
-            gate("fresh", fde || age.is_some_and(|a| a <= max_age), format!("age {age:?} days, max {max_age}"));
+            gate("fresh", age.is_some_and(|a| a <= max_age), format!("age {age:?} days, max {max_age}"));
         }
         gate("title_family", family.is_some(), format!("family {family:?}"));
         let rights_detail = if loc_status == "unknown" {

@@ -146,7 +146,7 @@ const FDE_TITLE = /forward[\s-]?deployed|\bfde\b/i;
 const PAIR_PYTHON = /\bpython\b/i;
 const PAIR_LLM = /\bllms?\b/i;
 const PAIR_SQL = /\bsql\b|\bpostgres(?:ql)?\b/i;
-const PAIR_TS = /\btypescript\b|\bts\b/i;
+const PAIR_TS = /\btypescript\b/i;
 export const hasSkillPairing = (text: string): boolean =>
   PAIR_PYTHON.test(text) && PAIR_LLM.test(text) && PAIR_SQL.test(text) && PAIR_TS.test(text);
 export const postingPairingText = (row: PublicRow): string =>

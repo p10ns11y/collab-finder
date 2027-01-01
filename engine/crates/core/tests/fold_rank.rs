@@ -94,6 +94,7 @@ fn shared_skill_pairing_ranks_higher_and_stays_out_of_the_trace() {
     let plain = post("plain", "Software Engineer, Python SQL TypeScript", Some(1), None);
     assert!(has_skill_pairing("Python LLM SQL TypeScript"));
     assert!(!has_skill_pairing("Python SQL TypeScript"));
+    assert!(!has_skill_pairing("Python LLM SQL TS"));
     let ranked = s.rank(&[plain.clone(), shared.clone()], NOW).unwrap();
     let ids: Vec<&str> = ranked.iter().map(|t| t["posting_id"].as_str().unwrap()).collect();
     assert_eq!(ids, ["shared", "plain"], "{ranked:?}");
@@ -119,20 +120,25 @@ fn stale_and_unknown_fde_rows_rank_after_fresh_rows_and_stay() {
         post("fresh-a", "Software Engineer", Some(2), None),
         post("fde-3", "Forward Deployed Engineer", Some(3), None),
         post("fresh-b", "Full-Stack Engineer", Some(1), None),
+        post("fde-10", "Forward Deployed Engineer", Some(10), None),
         post("fde-40", "Forward Deployed Engineer", Some(40), None),
+        post("old-swe", "Software Engineer", Some(40), None),
         post("fde-unk", "Forward Deployed Engineer", None, None),
+        post("unk-swe", "Software Engineer", None, None),
     ];
     let ranked = s.rank(&posts, NOW).unwrap();
     let ids: Vec<&str> = ranked.iter().map(|t| t["posting_id"].as_str().unwrap()).collect();
-    assert_eq!(ids.len(), 5, "{ids:?}");
-    for id in ["fde-3", "fde-40", "fde-unk"] {
-        assert!(ids.contains(&id), "{ids:?}");
-        let row = ranked.iter().find(|t| t["posting_id"] == id).unwrap();
-        assert_eq!(row["gates_passed"], true, "{row}");
+    let passed = |id: &str| ranked.iter().find(|t| t["posting_id"] == id).unwrap()["gates_passed"] == true;
+    for id in ["fresh-a", "fresh-b", "fde-3", "fde-10"] {
+        assert!(passed(id), "{id} {ranked:?}");
+    }
+    for id in ["fde-40", "old-swe", "fde-unk", "unk-swe"] {
+        assert!(!passed(id), "{id} {ranked:?}");
     }
     let pos = |id: &str| ids.iter().position(|x| *x == id).unwrap();
-    assert!(pos("fde-3") < pos("fde-40"), "{ids:?}");
-    assert!(pos("fresh-a") < pos("fde-40"), "{ids:?}");
-    assert!(pos("fresh-b") < pos("fde-unk"), "{ids:?}");
-    assert!(pos("fde-40") >= 3 && pos("fde-unk") >= 3, "{ids:?}");
+    assert!(pos("fde-3") < pos("fde-10"), "{ids:?}");
+    assert!(pos("fresh-a") < pos("fde-10"), "{ids:?}");
+    assert!(pos("fresh-b") < pos("fde-10"), "{ids:?}");
+    assert!(pos("fde-10") < pos("fde-40"), "{ids:?}");
+    assert!(pos("fde-10") < pos("old-swe"), "{ids:?}");
 }
