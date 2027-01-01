@@ -168,6 +168,25 @@ export function postedLabel(postedAt: string | null): string {
   return postedAt ? `Posted: ${formatDateShort(postedAt)}` : 'Posted: Unknown';
 }
 
+export function postedDateUnknown(postedAt: string | null): boolean {
+  if (!postedAt) return true;
+  return !Number.isFinite(Date.parse(postedAt)) || formatDateShort(postedAt) === 'Unknown';
+}
+
+export function postedLine(
+  title: string,
+  postedAt: string | null,
+  now: Date = new Date(),
+): { text: string; umber: boolean } {
+  if (postedDateUnknown(postedAt)) return { text: 'Posted: Unknown.', umber: true };
+  if (fdeDemoted(title, postedAt, now)) {
+    const age = ageDaysBetween(postedAt, now) ?? 0;
+    const ageText = age === 1 ? '1 day ago' : `${age} days ago`;
+    return { text: `Posted ${formatDateShort(postedAt)} · ${ageText}`, umber: true };
+  }
+  return { text: postedLabel(postedAt), umber: false };
+}
+
 export function checkedLabel(checkedAt: string): string {
   return `checked ${formatDateShort(checkedAt)}`;
 }

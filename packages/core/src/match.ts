@@ -143,22 +143,11 @@ const dayMs = 864e5;
 const ageOf = (iso: string, now: Date): number => { const t = Date.parse(iso); return Number.isFinite(t) ? Math.max(0, Math.floor((now.getTime() - t) / dayMs)) : 9999; };
 export const FDE_FRESH_DAYS = 7;
 const FDE_TITLE = /forward[\s-]?deployed|\bfde\b/i;
-const PAIR_PYTHON = /\bpython\b/i;
-const PAIR_LLM = /\bllms?\b/i;
-const PAIR_SQL = /\bsql\b|\bpostgres(?:ql)?\b/i;
-const PAIR_TS = /\btypescript\b/i;
 export const hasSkillPairing = (text: string): boolean =>
-  PAIR_PYTHON.test(text) && PAIR_LLM.test(text) && PAIR_SQL.test(text) && PAIR_TS.test(text);
-export const postingPairingText = (row: PublicRow): string =>
-  `${row.title} ${row.summary ?? ''} ${row.role_tags.join(' ')}`;
+  /\bpython\b/i.test(text) && /\bllms?\b/i.test(text) && /\bsql\b|\bpostgres(?:ql)?\b/i.test(text) && /\btypescript\b/i.test(text);
 export const isFdeTitle = (title: string): boolean => FDE_TITLE.test(title);
-export const fdeDemoted = (title: string, postedAt: string | null, now: Date): boolean => {
-  if (!isFdeTitle(title)) return false;
-  if (!postedAt) return true;
-  const t = Date.parse(postedAt);
-  if (!Number.isFinite(t)) return true;
-  return Math.max(0, Math.floor((now.getTime() - t) / dayMs)) > FDE_FRESH_DAYS;
-};
+export const fdeDemoted = (title: string, postedAt: string | null, now: Date): boolean =>
+  isFdeTitle(title) && (!postedAt || ageOf(postedAt, now) > FDE_FRESH_DAYS);
 
 export const inScope = (row: PublicRow): boolean =>
   row.seniority !== 'executive' && (ENGINEERING_TITLE.test(inEnglish(row.title)) || ROLE_FIT_TITLE.test(inEnglish(row.title)) || row.role_tags.some(t => t in TAG_TERMS)) && !NON_ENGINEERING_TITLE.test(inEnglish(row.title)) && !MANAGER_TITLE.test(inEnglish(row.title));
@@ -455,7 +444,7 @@ export function matchUnder(stats: CorpusStats, profile: MatchProfile, pool: Publ
       const dupKey = url ? `${url}|${row.company.toLowerCase().trim()}|${normalizedTitle(row.title)}` : '';
       if (dupKey && seenUrl.has(dupKey)) { hidden.push({ id: row.id, title: row.title, company: row.company, url: row.url, reason: 'duplicate', detail: 'Same posting already listed' }); continue; }
       if (dupKey) seenUrl.add(dupKey);
-      all[s.group].push(s.row); mobileOf.set(s.row.id, s.mobile); focusOf.set(s.row.id, titleFocus(prefs.query, row.title)); crowdOf.set(s.row.id, { sv: swedishOnlyTitle(row.title), agency: isAgencyRow(row), lead: isLeadershipRow(row), lang: unlistedLanguage(prefs.query, row.title, u.skills), far: swedenFar(prefs.regions, s.row.region) }); pairOf.set(s.row.id, prefs.pairing && hasSkillPairing(postingPairingText(row)));
+      all[s.group].push(s.row); mobileOf.set(s.row.id, s.mobile); focusOf.set(s.row.id, titleFocus(prefs.query, row.title)); crowdOf.set(s.row.id, { sv: swedishOnlyTitle(row.title), agency: isAgencyRow(row), lead: isLeadershipRow(row), lang: unlistedLanguage(prefs.query, row.title, u.skills), far: swedenFar(prefs.regions, s.row.region) }); pairOf.set(s.row.id, prefs.pairing && hasSkillPairing(`${row.title} ${row.summary ?? ''} ${row.role_tags.join(' ')}`));
     }
     const x = acrossGroups(all);
     const rank = byRank(focusOf, crowdOf, pairOf, english, leadership);

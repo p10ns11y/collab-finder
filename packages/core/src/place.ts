@@ -113,11 +113,7 @@ const rankRows = <T extends PlaceRow>(
 ): T[] =>
   rows
     .map((row, index) => ({ row, index }))
-    .sort((a, b) =>
-      placeTier(a.row, prefs) - placeTier(b.row, prefs)
-      || Number(demoteOf(a.row)) - Number(demoteOf(b.row))
-      || Number(staleOf(a.row)) - Number(staleOf(b.row))
-      || a.index - b.index)
+    .sort((a, b) => placeTier(a.row, prefs) - placeTier(b.row, prefs) || Number(staleOf(a.row)) - Number(staleOf(b.row)) || Number(demoteOf(a.row)) - Number(demoteOf(b.row)) || a.index - b.index)
     .map(({ row }) => row);
 
 export function orderByPlace<T extends PlaceRow>(
@@ -126,10 +122,7 @@ export function orderByPlace<T extends PlaceRow>(
   staleOf: (row: T) => boolean,
   demoteOf: (row: T) => boolean = () => false,
 ): T[] {
-  if (prefs.length === 0) {
-    return rankRows(rows, prefs, staleOf, demoteOf);
-  }
-  const split = keepByPlace(rows, prefs);
+  const split = prefs.length === 0 ? { kept: [...rows], outside: [] as T[] } : keepByPlace(rows, prefs);
   return [...rankRows(split.kept, prefs, staleOf, demoteOf), ...rankRows(split.outside, prefs, staleOf, demoteOf)];
 }
 

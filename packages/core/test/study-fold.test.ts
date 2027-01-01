@@ -87,3 +87,34 @@ test('FDE rows older than 7 days or with unknown posted date rank after fresh ro
   assert.ok(ids.indexOf('fresh-a') < ids.indexOf('fde-40'));
   assert.ok(ids.indexOf('fresh-b') < ids.indexOf('fde-unk'));
 });
+
+test('a 90-day row ranks below a 12-day FDE row', () => {
+  const prefs = placePrefsFrom({
+    description: 'Senior software engineer in Stockholm.',
+    cities: ['Stockholm'],
+    workAuthorizedIn: ['SE'],
+  });
+  const rows = [
+    { id: 'fresh', title: 'Senior Software Engineer', postedAt: '2026-12-29', region: 'SE', remote: 'hybrid' as const, location: 'Stockholm, Sweden' },
+    { id: 'fde-12', title: 'Forward Deployed Engineer', postedAt: '2026-12-19', region: 'SE', remote: 'hybrid' as const, location: 'Stockholm, Sweden' },
+    { id: 'old-90', title: 'Senior Software Engineer, Platform', postedAt: '2026-10-02', region: 'SE', remote: 'hybrid' as const, location: 'Stockholm, Sweden' },
+    { id: 'us-fresh', title: 'Senior Software Engineer', postedAt: '2026-12-30', region: 'US', remote: 'hybrid' as const, location: 'Austin, Texas' },
+  ];
+  const ageOf = (postedAt: string | null): number | null => {
+    if (!postedAt) return null;
+    return Math.max(0, Math.floor((now.getTime() - Date.parse(postedAt)) / 86_400_000));
+  };
+  const ranked = orderByPlace(
+    rows,
+    prefs,
+    r => {
+      const age = ageOf(r.postedAt);
+      return age !== null && age >= 90;
+    },
+    r => fdeDemoted(r.title, r.postedAt, now),
+  );
+  const ids = ranked.map(r => r.id);
+  assert.ok(ids.indexOf('fde-12') < ids.indexOf('old-90'));
+  assert.ok(ids.indexOf('fresh') < ids.indexOf('fde-12'));
+  assert.ok(ids.indexOf('old-90') < ids.indexOf('us-fresh'));
+});

@@ -111,7 +111,7 @@ export const termsIn = (text: string): Set<string> => {
 export const label = (key: string): string => TERMS.find(x => x.key === key)?.label ?? key;
 export const kindOf = (key: string): TermKind => TERMS.find(x => x.key === key)?.kind ?? 'skill';
 export const ENGINEERING_TITLE = /(?:^|[^a-z])(?:engineer(?:ing)?|developer|scientist|architect|programmer|sre|devops|swe|utvecklare|ingenj[öo]r|member of technical staff|mts)(?=$|[^a-z])/i;
-export const ROLE_FIT_TITLE = /(?:^|[^a-z0-9])(?:ai implementation specialist|ai solutions engineer|agentic consumer(?: experience)?)(?=$|[^a-z0-9])/i;
+export const ROLE_FIT_TITLE = /\b(?:ai implementation specialist|ai solutions engineer|agentic consumer(?: experience)?)\b/i;
 export const NON_ENGINEERING_TITLE = /(?:^|[^a-z])(?:sales|account executive|account manager|marketing|recruit(?:er|ing)|talent|customer success|customer service|support|workplace|it (?:engineer|support)|help ?desk|field service|facilities|mechanical|electrical|civil|manufacturing|technician|quality assurance technician)(?=$|[^a-z])/i;
 export const MANAGER_TITLE = /(?:^|[^a-z])(?:manager|director|head of|vp|vice president|chief)(?=$|[^a-z])/i;
 const LEADERSHIP_VETO = /(?:^|[^a-z0-9])(?:business development|executive assistant|assistant to|assistant|chief of staff|office of the|to the|sox|materials management|startups?|account director|partner(?:ship)?s?|accounting|sales|design|operations|counsel)(?=$|[^a-z0-9])/i;

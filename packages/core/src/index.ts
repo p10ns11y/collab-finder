@@ -15,5 +15,5 @@ export { isLocationPart } from './vocab.ts';
 export { INDUSTRIES, INDUSTRY_IDS, MIN_COMPANY_SHARE, MIN_DISTINCT_TERMS, companyIndustries, industriesOfText, industryOfLike, type Industry } from './industry.ts';
 export { buildPublicPool, honestRegion, inPoolScope, shapeRows, type PostingText, type ShapeStats } from './shape.ts';
 export { regionOk, swedenFar, placePrefsFrom, remoteReachable, keepByPlace, placeTier, orderByPlace, reachableMove, regionUnknown, type PlaceInput, type PlaceRow, type PlaceRegionPref, type PlaceKeep } from './place.ts';
-export { FDE_FRESH_DAYS, hasSkillPairing, postingPairingText, isFdeTitle, fdeDemoted } from './match.ts';
+export { FDE_FRESH_DAYS, hasSkillPairing, isFdeTitle, fdeDemoted } from './match.ts';
 export { ROLE_FIT_TITLE } from './vocab.ts';
