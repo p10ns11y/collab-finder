@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { S1_DESCRIPTION, S1_DESCRIPTION_NO_PLACE, S1_POOL, STOCKHOLM_ONLY_POOL } from './fixtures/s1-place.fixture.ts';
 
-const servePool = async (page: Page, pool: typeof S1_POOL | typeof STOCKHOLM_ONLY_POOL = S1_POOL) => {
+const servePool = async (page: Page, pool: unknown = S1_POOL) => {
   await page.route(/\/pool\.json/, route => route.fulfill({
     contentType: 'application/json',
     body: JSON.stringify(pool),
@@ -50,12 +50,12 @@ test('S1: Stockholm engineer with EU work rights sees reachable moves first and 
   expect(cards[0]?.text ?? '').not.toMatch(/Remote, US|Austin|New York/);
   expect(cards[0]?.id.startsWith('us-')).toBe(false);
   for (const card of cards) {
-    expect(card.posted).toMatch(/^Posted: /);
+    expect(card.posted).toMatch(/^Posted:\s/);
     expect(card.checked).toMatch(/^checked /);
   }
   await expect(page.getByTestId('best-roles')).not.toContainText(/score|points|Scoring/i);
   await page.getByTestId('view-listing').click();
-  await expect(page.locator('[data-move-id="unknown-posted"] [data-testid="move-posted"]')).toHaveText('Posted: Unknown');
+  await expect(page.locator('[data-move-id="unknown-posted"] [data-testid="move-posted"]')).toHaveText('Posted: Unknown.');
   await expect(page.locator('[data-move-id="unknown-posted"] [data-testid="move-checked"]')).toContainText('checked');
 });
 
@@ -410,4 +410,157 @@ test('remote job with unknown region stays listed and shows the unknown line', a
     return { bg: style.backgroundColor, border: style.borderLeftColor };
   });
   expect(colors.bg).not.toMatch(/255,\s*255,\s*0|255,\s*2[0-4]\d,\s*0/);
+});
+
+const daysAgoIso = (days: number): string => {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
+};
+
+const foldRow = (
+  id: string,
+  company: string,
+  title: string,
+  posted: string | null,
+) => ({
+  id,
+  source: 'greenhouse',
+  company,
+  title,
+  url: `https://jobs.example.com/${id}`,
+  location: 'Stockholm, Sweden',
+  remote: 'hybrid' as const,
+  region: 'SE',
+  role_tags: ['software'],
+  seniority: 'senior',
+  posted_at: posted,
+  status: 'open' as const,
+  status_checked_at: new Date().toISOString(),
+});
+
+const FOLD_POOL = {
+  version: 'fold-posted-fixture',
+  checkedRange: { from: new Date().toISOString(), to: new Date().toISOString() },
+  rows: [
+    foldRow('fresh-row', 'North Works', 'Senior Software Engineer', daysAgoIso(2)),
+    foldRow('fde-12', 'South Works', 'Forward Deployed Software Engineer', daysAgoIso(12)),
+    foldRow('old-90', 'East Works', 'Senior Software Engineer, Platform', daysAgoIso(90)),
+    foldRow('unknown-date', 'West Works', 'Senior Software Engineer, Tools', null),
+  ],
+};
+
+const postedTextOf = (iso: string): string => {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const d = new Date(Date.parse(iso));
+  return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
+
+test('umber class appears only on demoted rows and rows with unknown dates', async ({ page }) => {
+  await servePool(page, FOLD_POOL);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const posted = (id: string) => page.locator(`[data-move-id="${id}"] [data-testid="move-posted"]`);
+  await expect(posted('fde-12')).toHaveClass(/umber-rule/);
+  await expect(posted('unknown-date')).toHaveClass(/umber-rule/);
+  await expect(posted('fresh-row')).not.toHaveClass(/umber-rule/);
+  await expect(posted('old-90')).toHaveClass(/umber-rule/);
+  await expect(posted('unknown-date')).toHaveText('Posted: Unknown.');
+  await expect(page.locator('[data-move-id="unknown-date"] [data-testid="likely-stale"]')).toHaveCount(0);
+  const unknownColors = await posted('unknown-date').evaluate(node => getComputedStyle(node).backgroundColor);
+  expect(unknownColors).not.toMatch(/255,\s*255,\s*0|255,\s*2[0-4]\d,\s*0/);
+  await expect(posted('fde-12')).toHaveCSS('font-variant-numeric', 'tabular-nums');
+});
+
+test('a 90-day row ranks below a 12-day FDE row in the moves list', async ({ page }) => {
+  await servePool(page, FOLD_POOL);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const listingIds = await page.getByTestId('best-roles').locator('article[data-move-kind="listing"]').evaluateAll(cards =>
+    cards.map(card => card.getAttribute('data-move-id')),
+  );
+  expect(listingIds.indexOf('fde-12')).toBeGreaterThanOrEqual(0);
+  expect(listingIds.indexOf('old-90')).toBeGreaterThan(listingIds.indexOf('fde-12'));
+});
+
+test('the posted line text matches the demoted date and age format', async ({ page }) => {
+  await servePool(page, FOLD_POOL);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const postedAt = FOLD_POOL.rows[1]!.posted_at!;
+  const age = Math.max(0, Math.floor((Date.now() - Date.parse(postedAt)) / 86_400_000));
+  const ageText = age === 1 ? '1 day ago.' : `${age} days ago.`;
+  await expect(page.locator('[data-move-id="fde-12"] [data-testid="move-posted"]')).toHaveText(
+    `Posted: ${postedTextOf(postedAt)}, ${ageText}`,
+  );
+  const freshAt = FOLD_POOL.rows[0]!.posted_at!;
+  const freshAge = Math.max(0, Math.floor((Date.now() - Date.parse(freshAt)) / 86_400_000));
+  const freshAgeText = freshAge === 1 ? '1 day ago.' : `${freshAge} days ago.`;
+  await expect(page.locator('[data-move-id="fresh-row"] [data-testid="move-posted"]')).toHaveText(
+    `Posted: ${postedTextOf(freshAt)}, ${freshAgeText}`,
+  );
+  await expect(page.locator('[data-move-id="fresh-row"] [data-testid="move-posted"]')).not.toHaveClass(/umber-rule/);
+});
+
+test('a 90-day or older row gets the umber class', async ({ page }) => {
+  await servePool(page, FOLD_POOL);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  await expect(page.locator('[data-move-id="old-90"] [data-testid="move-posted"]')).toHaveClass(/umber-rule/);
+});
+
+const postedLineBoxes = async (page: Page, id: string) =>
+  page.locator(`[data-move-id="${id}"] [data-testid="move-posted"]`).evaluate(node => {
+    const text = node.textContent ?? '';
+    const textNode = node.firstChild;
+    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return { text, lines: [text] };
+    const range = document.createRange();
+    const lines: string[] = [];
+    let current = '';
+    let lastTop: number | null = null;
+    for (let i = 0; i < text.length; i += 1) {
+      range.setStart(textNode, i);
+      range.setEnd(textNode, i + 1);
+      const top = range.getBoundingClientRect().top;
+      if (lastTop !== null && Math.abs(top - lastTop) > 2) {
+        lines.push(current);
+        current = '';
+      }
+      current += text[i] ?? '';
+      lastTop = top;
+    }
+    if (current) lines.push(current);
+    return { text, lines };
+  });
+
+test('at 280 px and 320 px the posted line breaks only after the comma', async ({ page }) => {
+  await servePool(page, FOLD_POOL);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  for (const width of [280, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    const box = await postedLineBoxes(page, 'fde-12');
+    expect(box.text).toContain('\u00a0');
+    expect(box.lines.some(line => line.trim() === 'ago' || line.trim() === 'ago.')).toBe(false);
+    expect(box.lines.length).toBe(2);
+    expect(box.lines[0]?.trimEnd().endsWith(',')).toBe(true);
+    expect(box.lines[1]?.replaceAll('\u00a0', ' ').trim()).toMatch(/^\d+ days? ago\.$/);
+    const date = box.text.split(', ')[0] ?? '';
+    expect(date.includes(' ')).toBe(false);
+  }
 });

@@ -1,4 +1,5 @@
 import {
+  fdeDemoted,
   keepByPlace,
   match,
   orderByPlace,
@@ -125,6 +126,8 @@ const listingPlaceRows = (moves: ReadonlyArray<DirectionMove>) =>
       remote: move.remote,
       location: move.location,
       likelyStale: move.likelyStale,
+      title: move.title,
+      postedAt: move.postedAt,
     }));
 
 const rankingKey = (
@@ -137,7 +140,13 @@ const rankingKey = (
     cities: aboutMe.cities,
     workAuthorizedIn: aboutMe.workAuthorizedIn,
   });
-  return orderByPlace(listingPlaceRows(moves), prefs, row => row.likelyStale).map(row => row.id).join('|');
+  const now = new Date();
+  return orderByPlace(
+    listingPlaceRows(moves),
+    prefs,
+    row => row.likelyStale,
+    row => fdeDemoted(row.title, row.postedAt, now),
+  ).map(row => row.id).join('|');
 };
 
 const rankingWouldChange = (
@@ -157,6 +166,25 @@ export function formatDateShort(iso: string | null): string {
 
 export function postedLabel(postedAt: string | null): string {
   return postedAt ? `Posted: ${formatDateShort(postedAt)}` : 'Posted: Unknown';
+}
+
+export function postedDateUnknown(postedAt: string | null): boolean {
+  if (!postedAt) return true;
+  return !Number.isFinite(Date.parse(postedAt)) || formatDateShort(postedAt) === 'Unknown';
+}
+
+const nbsp = (text: string): string => text.replaceAll(' ', '\u00a0');
+
+export function postedLine(
+  title: string,
+  postedAt: string | null,
+  now: Date = new Date(),
+): { text: string; umber: boolean } {
+  if (postedDateUnknown(postedAt)) return { text: 'Posted: Unknown.', umber: true };
+  const age = ageDaysBetween(postedAt, now) ?? 0;
+  const ageText = age === 1 ? '1 day ago.' : `${age} days ago.`;
+  const umber = fdeDemoted(title, postedAt, now) || age >= MONTHS_STALE_DAYS;
+  return { text: `Posted:\u00a0${nbsp(formatDateShort(postedAt))}, ${nbsp(ageText)}`, umber };
 }
 
 export function checkedLabel(checkedAt: string): string {
@@ -596,7 +624,12 @@ export function buildDirection(params: {
       outsidePlaceCount = split.outsideCount;
       outsidePlaceIds = split.outside.map(row => row.id);
       placeLabel = placeLabelOf(params.aboutMe, params.description);
-      listingMoves = orderByPlace(listingRows, prefs, m => m.likelyStale);
+      listingMoves = orderByPlace(
+        listingRows,
+        prefs,
+        m => m.likelyStale,
+        m => fdeDemoted(m.title, m.postedAt, now),
+      );
       hiddenFlagged = matchResult.hidden.map(h => toFlaggedFromHidden(h, rawById.get(h.id), checkedFallback, now));
     }
   } else if (matchRes.error.kind === 'InputEmpty' || matchRes.error.kind === 'InputTooShort' || matchRes.error.kind === 'InputTooLong' || matchRes.error.kind === 'PiiDetected') {

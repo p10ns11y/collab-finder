@@ -4,7 +4,7 @@
   "fullstack": "full.?stack",
   "frontend": "front.?end|frontend|web",
   "product": "product engineer",
-  "agentic": "agent|applied|forward deployed|\\bllm\\b|\\bai engineer\\b|\\bai/ml engineer\\b",
+  "agentic": "agent|applied|forward deployed|\\bllm\\b|\\bai engineer\\b|\\bai/ml engineer\\b|ai implementation specialist|ai solutions engineer|agentic consumer",
   "general": "software engineer|member of technical staff"
  },
  "family_skills": {

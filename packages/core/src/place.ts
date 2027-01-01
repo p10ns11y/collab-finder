@@ -109,25 +109,21 @@ const rankRows = <T extends PlaceRow>(
   rows: ReadonlyArray<T>,
   prefs: ReadonlyArray<PlaceRegionPref>,
   staleOf: (row: T) => boolean,
+  demoteOf: (row: T) => boolean,
 ): T[] =>
   rows
     .map((row, index) => ({ row, index }))
-    .sort((a, b) =>
-      placeTier(a.row, prefs) - placeTier(b.row, prefs)
-      || Number(staleOf(a.row)) - Number(staleOf(b.row))
-      || a.index - b.index)
+    .sort((a, b) => placeTier(a.row, prefs) - placeTier(b.row, prefs) || Number(staleOf(a.row)) - Number(staleOf(b.row)) || Number(demoteOf(a.row)) - Number(demoteOf(b.row)) || a.index - b.index)
     .map(({ row }) => row);
 
 export function orderByPlace<T extends PlaceRow>(
   rows: ReadonlyArray<T>,
   prefs: ReadonlyArray<PlaceRegionPref>,
   staleOf: (row: T) => boolean,
+  demoteOf: (row: T) => boolean = () => false,
 ): T[] {
-  if (prefs.length === 0) {
-    return [...rows].sort((a, b) => Number(staleOf(a)) - Number(staleOf(b)));
-  }
-  const split = keepByPlace(rows, prefs);
-  return [...rankRows(split.kept, prefs, staleOf), ...rankRows(split.outside, prefs, staleOf)];
+  const split = prefs.length === 0 ? { kept: [...rows], outside: [] as T[] } : keepByPlace(rows, prefs);
+  return [...rankRows(split.kept, prefs, staleOf, demoteOf), ...rankRows(split.outside, prefs, staleOf, demoteOf)];
 }
 
 export function reachableMove(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): boolean {
