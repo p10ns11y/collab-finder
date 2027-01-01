@@ -26,6 +26,7 @@ export type Journey = {
   aboutMe: AboutMe;
   openId: string | null;
   packs: Record<string, SavedPack>;
+  hintCountry: 'SE' | 'US' | null;
 };
 
 const KEY = 'kanithanj.journey';
@@ -48,6 +49,7 @@ const parseJourney = (raw: string | null): Journey | null => {
       aboutMe: parsed.aboutMe,
       openId: typeof parsed.openId === 'string' ? parsed.openId : null,
       packs: parsed.packs,
+      hintCountry: parsed.hintCountry === 'SE' || parsed.hintCountry === 'US' ? parsed.hintCountry : null,
     };
   } catch {
     return null;
@@ -88,7 +90,7 @@ export const writeJourney = (journey: Journey) => {
       || next.aboutMe.languages.length > 0
       || next.aboutMe.workRightsAnswered
       || next.aboutMe.needsSponsorship;
-    if (!next.description.trim() && !next.openId && Object.keys(next.packs).length === 0 && !aboutSaved) {
+    if (!next.description.trim() && !next.openId && Object.keys(next.packs).length === 0 && !aboutSaved && !next.hintCountry) {
       store.removeItem(KEY);
       return;
     }
@@ -108,5 +110,6 @@ export const rememberWordsForReload = (words: string) => {
     aboutMe: kept?.aboutMe ?? EMPTY_ABOUT_ME,
     openId: kept?.openId ?? null,
     packs: kept?.packs ?? {},
+    hintCountry: kept?.hintCountry ?? null,
   });
 };

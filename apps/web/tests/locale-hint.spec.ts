@@ -75,12 +75,14 @@ test('A3: no place or London shows the neutral line and the country question wit
   await openFirst(page);
   await expect(page.getByTestId('locale-hint-line')).toHaveText('Ask one person who does this work how they got in.');
   await expect(page.getByTestId('locale-hint')).toContainText('Which country are you looking in?');
-  await expect(page.getByTestId('hint-country-sweden')).toHaveText('Sweden');
-  await expect(page.getByTestId('hint-country-united-states')).toHaveText('United States');
+  await expect(page.getByTestId('hint-country')).toHaveValue('');
+  await expect(page.getByTestId('hint-country').locator('option', { hasText: 'Sweden' })).toHaveCount(1);
+  await expect(page.getByTestId('hint-country').locator('option', { hasText: 'United States' })).toHaveCount(1);
   expect(await page.getByTestId('locale-hint').innerText()).not.toMatch(CODE_RE);
   const before = await moveIds(page);
-  await page.getByTestId('hint-country-sweden').click();
+  await page.getByTestId('hint-country').selectOption('SE');
   await expect(page.getByTestId('locale-hint-line')).toHaveText('Contact the team directly if no ad fits.');
+  await expect(page.getByTestId('hint-country')).toHaveValue('SE');
   expect(await moveIds(page)).toEqual(before);
 
   await page.goto('/');
@@ -157,7 +159,7 @@ test('A6: a hint sends or submits nothing', async ({ page }) => {
   await openFirst(page);
   writes.length = 0;
   await page.getByTestId('locale-hint-line').click();
-  await page.getByTestId('hint-country-united-states').click();
+  await page.getByTestId('hint-country').selectOption('US');
   await expect(page.getByTestId('locale-hint-line')).toHaveText("Apply on the company's own careers page.");
   await page.getByTestId('locale-hint-line').click();
   expect(writes).toEqual([]);
@@ -172,10 +174,94 @@ for (const width of [280, 320, 390, 1280] as const) {
     await answer(page, S1_DESCRIPTION_NO_PLACE);
     await openFirst(page);
     await expect(page.getByTestId('locale-hint-line')).toBeVisible();
-    await expect(page.getByTestId('hint-country-sweden')).toBeVisible();
+    await expect(page.getByTestId('hint-country')).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await expect(page.getByTestId('rank-status')).toHaveCount(1);
     await expect(page.locator('[aria-live]')).toHaveCount(1);
   });
 }
+
+test('hint sits in the metadata stack after the dates and the country control is not inside a button', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, LONDON);
+  await openFirst(page);
+  const card = page.getByTestId('best-roles').locator('article').first();
+  const placement = await card.evaluate(el => {
+    const checked = el.querySelector('[data-testid="move-checked"]');
+    const hint = el.querySelector('[data-testid="locale-hint"]');
+    const reason = el.querySelector('[data-testid="move-reason"]');
+    const open = el.querySelector('[data-testid="role-open"]');
+    const select = el.querySelector('[data-testid="hint-country"]');
+    return {
+      hintAfterChecked: Boolean(checked && hint && (checked.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      hintBeforeReason: Boolean(hint && reason && (hint.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      hintInButton: Boolean(open && hint && open.contains(hint)),
+      selectInButton: Boolean(select?.closest('button')),
+      selectTag: select?.tagName ?? '',
+    };
+  });
+  expect(placement.hintAfterChecked).toBe(true);
+  expect(placement.hintBeforeReason).toBe(true);
+  expect(placement.hintInButton).toBe(false);
+  expect(placement.selectInButton).toBe(false);
+  expect(placement.selectTag).toBe('SELECT');
+  await page.getByTestId('role-open').first().click();
+  await expect(page.getByTestId('locale-hint')).toHaveCount(0);
+});
+
+test('choosing a country keeps focus on the select and a reload keeps the country', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, LONDON);
+  await openFirst(page);
+  const select = page.getByTestId('hint-country');
+  await select.focus();
+  await select.selectOption('SE');
+  await expect(page.getByTestId('locale-hint-line')).toHaveText('Contact the team directly if no ad fits.');
+  await expect(select).toBeFocused();
+  await expect(select).toHaveValue('SE');
+  const stored = await page.evaluate(() => sessionStorage.getItem('kanithanj.journey') ?? '');
+  expect(stored).toContain('"hintCountry":"SE"');
+  await page.reload();
+  await expect(page.getByTestId('direction-sentence')).toBeVisible();
+  if (await page.getByTestId('locale-hint-line').count() === 0) await openFirst(page);
+  await expect(page.getByTestId('locale-hint-line')).toHaveText('Contact the team directly if no ad fits.');
+  await expect(page.getByTestId('hint-country')).toHaveValue('SE');
+});
+
+test('changing country announces once and the same value stays quiet', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, LONDON);
+  await openFirst(page);
+  await page.evaluate(() => {
+    const node = document.querySelector('[data-testid="rank-status"]');
+    const notes: string[] = [];
+    (window as unknown as { hintNotes: string[] }).hintNotes = notes;
+    if (!node) return;
+    new MutationObserver(() => {
+      const text = node.textContent ?? '';
+      if (text) notes.push(text);
+    }).observe(node, { childList: true, characterData: true, subtree: true });
+  });
+  await page.getByTestId('hint-country').selectOption('SE');
+  await expect(page.getByTestId('rank-status')).toHaveText('Sweden. Contact the team directly if no ad fits.');
+  await page.getByTestId('hint-country').selectOption('SE');
+  await expect(page.getByTestId('rank-status')).toHaveText('Sweden. Contact the team directly if no ad fits.');
+  const notes = await page.evaluate(() => (window as unknown as { hintNotes: string[] }).hintNotes);
+  expect(notes.filter(note => note === 'Sweden. Contact the team directly if no ad fits.')).toHaveLength(1);
+});
+
+test('a move with no shown hint renders no hint block', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await addPaste(page, 'Study paths', 'Field study notes');
+  await answer(page, AUSTIN);
+  await page.getByTestId('view-study').click();
+  await openKind(page, 'study');
+  await expect(page.getByTestId('locale-hint')).toHaveCount(0);
+  await expect(page.getByTestId('locale-hint-checked')).toHaveCount(0);
+  await expect(page.getByTestId('role-detail')).toBeVisible();
+});

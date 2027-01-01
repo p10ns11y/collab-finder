@@ -142,47 +142,56 @@ export function MoveRowCard({
       onMouseEnter={() => onDwell(move)}
       onMouseLeave={onLeave}
     >
-      <button
-        type="button"
-        data-posting-id={move.id}
-        data-testid="role-open"
-        aria-expanded={open}
-        aria-controls={panelId}
-        className="flex min-h-11 w-full items-start justify-between gap-3 p-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
-        onClick={onToggle}
-        onFocus={() => onDwell(move)}
-        onBlur={onLeave}
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-base font-semibold text-text break-words">{move.title}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-text-muted" data-testid="move-meta">
-            <span data-testid="move-kind">{move.kindLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span data-testid="move-posted" className={`max-w-full min-w-0 tabular-nums${posted.umber ? ' umber-rule' : ''}`}>{posted.text}</span>
-            <span aria-hidden="true">·</span>
-            <span data-testid="move-checked">{checkedLabel(move.checkedAt)}</span>
-            {move.organisationName && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>{move.organisationName}</span>
-              </>
-            )}
-            {move.location && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>{plainPlaceText(move.location)}</span>
-              </>
-            )}
-            {move.likelyStale && <Badge tone="warn" data-testid="likely-stale">Likely stale</Badge>}
+      <div className="p-4">
+        <button
+          type="button"
+          data-posting-id={move.id}
+          data-testid="role-open"
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="flex min-h-11 w-full items-start justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-accent"
+          onClick={onToggle}
+          onFocus={() => onDwell(move)}
+          onBlur={onLeave}
+        >
+          <span className="min-w-0 flex-1 text-base font-semibold text-text break-words">{move.title}</span>
+          <span className="flex shrink-0 items-center pt-1 text-text-muted" aria-hidden="true">
+            <svg viewBox="0 0 16 16" className={`size-4 ${open ? 'rotate-180' : ''}`}>
+              <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
           </span>
-          <span className="mt-2 block text-sm text-text break-words" data-testid="move-reason">{move.reason}</span>
-        </span>
-        <span className="flex shrink-0 items-center pt-1 text-text-muted" aria-hidden="true">
-          <svg viewBox="0 0 16 16" className={`size-4 ${open ? 'rotate-180' : ''}`}>
-            <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        </span>
-      </button>
+        </button>
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-text-muted" data-testid="move-meta">
+          <span data-testid="move-kind">{move.kindLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span data-testid="move-posted" className={`max-w-full min-w-0 tabular-nums${posted.umber ? ' umber-rule' : ''}`}>{posted.text}</span>
+          <span aria-hidden="true">·</span>
+          <span data-testid="move-checked">{checkedLabel(move.checkedAt)}</span>
+          {move.organisationName && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{move.organisationName}</span>
+            </>
+          )}
+          {move.location && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{plainPlaceText(move.location)}</span>
+            </>
+          )}
+          {move.likelyStale && <Badge tone="warn" data-testid="likely-stale">Likely stale</Badge>}
+        </div>
+        {open && (
+          <LocaleHintPanel
+            kind={move.kind}
+            description={description}
+            aboutMe={aboutMe}
+            chosen={hintCountry}
+            onChoose={onHintCountry}
+          />
+        )}
+        <p className="mt-2 text-sm text-text break-words" data-testid="move-reason">{move.reason}</p>
+      </div>
 
       <div
         id={panelId}
@@ -194,13 +203,6 @@ export function MoveRowCard({
       >
         {open && (
           <div className="border-t border-hairline px-4 pb-4 pt-3">
-            <LocaleHintPanel
-              kind={move.kind}
-              description={description}
-              aboutMe={aboutMe}
-              chosen={hintCountry}
-              onChoose={onHintCountry}
-            />
             <h3 ref={detailHeading} tabIndex={-1} className="text-base font-semibold text-text outline-none">
               Fit, gaps and next step
             </h3>

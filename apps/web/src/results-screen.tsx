@@ -21,7 +21,7 @@ import {
   type MoveRecord,
 } from './direction-machine.ts';
 import { MoveRowCard } from './direction-move-card.tsx';
-import type { HintLocale } from './locale-hint.ts';
+import { shownHint, type HintLocale } from './locale-hint.ts';
 import { AboutMeDialog, FlaggedSection, StageLine } from './direction-stage.tsx';
 import { DirectionTracking } from './direction-tracking.tsx';
 import { approvedPackVerified, packText, readJourney, rememberWordsForReload, writeJourney, type SavedPack } from './journey-store.ts';
@@ -208,7 +208,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const [dwellText, setDwellText] = useState('');
   const [rankNote, setRankNote] = useState('');
   const [showOutside, setShowOutside] = useState(false);
-  const [hintCountry, setHintCountry] = useState<HintLocale | null>(null);
+  const [hintCountry, setHintCountry] = useState<HintLocale | null>(() => savedJourney.current?.hintCountry ?? null);
   const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const focusRestore = useRef<string | null>(null);
   const rankAnchor = useRef<string | null>(null);
@@ -519,6 +519,17 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     actorRef.current.send({ type: 'HE_DROPS' });
   };
 
+  const chooseHintCountry = (locale: HintLocale) => {
+    if (hintCountry === locale) return;
+    setHintCountry(locale);
+    const move = openId ? moveById.get(openId) : undefined;
+    const hint = move ? shownHint(locale, move.kind)?.text : undefined;
+    const name = locale === 'SE' ? 'Sweden' : 'United States';
+    const note = hint ? `${name}. ${hint}` : name;
+    setRankNote('');
+    window.setTimeout(() => setRankNote(note), 0);
+  };
+
   const announceRank = (nextBuilt: NonNullable<typeof built>) => {
     const label = nextBuilt.placeLabel;
     const note = label ? `Moves updated for ${label}.` : 'Moves updated.';
@@ -678,8 +689,8 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   }, [visibleMoves]);
 
   useEffect(() => {
-    writeJourney({ description: '', aboutMe, openId, packs: packs.current });
-  }, [aboutMe, openId, snap]);
+    writeJourney({ description: '', aboutMe, openId, packs: packs.current, hintCountry });
+  }, [aboutMe, openId, snap, hintCountry]);
 
   useEffect(() => {
     const save = () => {
@@ -691,11 +702,11 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
         if (kind) rememberPack({ id: openId, kind } as DirectionMove);
       }
       rememberWordsForReload(words);
-      writeJourney({ description: words, aboutMe, openId, packs: packs.current });
+      writeJourney({ description: words, aboutMe, openId, packs: packs.current, hintCountry });
     };
     window.addEventListener('pagehide', save);
     return () => window.removeEventListener('pagehide', save);
-  }, [description, aboutMe, openId]);
+  }, [description, aboutMe, openId, hintCountry]);
 
   useEffect(() => {
     if (restoredSearch.current || !savedJourney.current?.description) return;
@@ -1041,7 +1052,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                     onDwell={handleDwell}
                     onLeave={handleLeave}
                     onContextAnswer={handleContextAnswer}
-                    onHintCountry={setHintCountry}
+                    onHintCountry={chooseHintCountry}
                     onPrepare={() => handlePrepare(move)}
                     onEditPack={handleEditPack}
                     onReviewPack={() => actorRef.current.send({ type: 'HE_REVIEWS' })}
@@ -1125,7 +1136,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                       onDwell={handleDwell}
                       onLeave={handleLeave}
                       onContextAnswer={handleContextAnswer}
-                      onHintCountry={setHintCountry}
+                      onHintCountry={chooseHintCountry}
                       onPrepare={() => handlePrepare(move)}
                       onEditPack={handleEditPack}
                       onReviewPack={() => actorRef.current.send({ type: 'HE_REVIEWS' })}
