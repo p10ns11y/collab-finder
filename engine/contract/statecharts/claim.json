@@ -1,0 +1,44 @@
+{
+  "id": "claim",
+  "initial": "missing",
+  "states": {
+    "missing": {
+      "on": {
+        "EVIDENCE.ADDED": {
+          "target": "check"
+        }
+      }
+    },
+    "check": {
+      "on": {
+        "VERIFY": {
+          "target": "verified",
+          "guard": "hasEvidence"
+        },
+        "REJECT": {
+          "target": "rejected"
+        },
+        "SUPERSEDE": {
+          "target": "superseded"
+        }
+      }
+    },
+    "verified": {
+      "on": {
+        "REOPEN": {
+          "target": "check",
+          "guard": "notInSubmittedApplication"
+        },
+        "SUPERSEDE": {
+          "target": "superseded"
+        }
+      }
+    },
+    "rejected": {
+      "type": "final"
+    },
+    "superseded": {
+      "type": "final"
+    }
+  }
+}

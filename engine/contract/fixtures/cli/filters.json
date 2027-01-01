@@ -1,0 +1,14 @@
+{
+  "schema": "kanithanj.cli/v1",
+  "command": "filters",
+  "ok": true,
+  "data": {
+    "target_only": true,
+    "regions": [],
+    "seniority": [],
+    "hide_visa_no": true,
+    "salary_floor_sek": null,
+    "max_age_days": 30,
+    "text": ""
+  }
+}

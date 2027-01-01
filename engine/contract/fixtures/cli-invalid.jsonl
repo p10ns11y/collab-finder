@@ -1,0 +1,5 @@
+{"why_invalid": "wrong schema version", "doc": {"schema": "kanithanj.cli/v0", "command": "filters", "ok": true, "data": {"target_only": true, "regions": [], "seniority": [], "hide_visa_no": true, "salary_floor_sek": null, "max_age_days": 30, "text": ""}}}
+{"why_invalid": "error envelope carrying data", "doc": {"schema": "kanithanj.cli/v1", "command": "match", "ok": false, "error": "x", "data": {}}}
+{"why_invalid": "ok envelope without data", "doc": {"schema": "kanithanj.cli/v1", "command": "today", "ok": true}}
+{"why_invalid": "unknown requirement status", "doc": {"schema": "kanithanj.cli/v1", "command": "match", "ok": true, "data": {"posting_id": 1, "company": "S", "title": "T", "match": {"items": [{"text": "x", "class": "required", "covers": [], "status": "maybe", "points": 0}], "required_coverage": 0, "nice_coverage": 0, "skill_match": 0, "missing": []}}}}
+{"why_invalid": "unknown command", "doc": {"schema": "kanithanj.cli/v1", "command": "apply", "ok": false, "error": "x"}}

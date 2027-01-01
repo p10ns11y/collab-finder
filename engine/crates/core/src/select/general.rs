@@ -1,5 +1,5 @@
 //! General expert layer (det): mutual fit and odds of an offer, separate from his preference layer in score.rs.
-//! Facts come from a per-posting file (box path for real data; synthetic fixture in the repo). Nothing is guessed:
+//! Facts come from a per-posting file (a local path for real data; synthetic fixture in the repo). Nothing is guessed:
 //! a sub-input with no value is "unknown"; a factor with every sub-input unknown is excluded and the remaining
 //! weights are renormalized. A hard red flag vetoes the posting (general and combined = 0, vetoed = true).
 use serde_json::{json, Value};

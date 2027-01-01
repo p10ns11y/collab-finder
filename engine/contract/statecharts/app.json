@@ -1,0 +1,92 @@
+{
+  "id": "app",
+  "type": "parallel",
+  "states": {
+    "Session": {
+      "initial": "booting",
+      "states": {
+        "booting": { "on": { "BOOT": [{ "target": "ready", "guard": "cleanShutdown" }, { "target": "recovering" }] } },
+        "recovering": {
+          "on": {
+            "REPLAY.OK": [{ "target": "readonly", "guard": "leaseHeldElsewhere" }, { "target": "ready" }],
+            "REPLAY.FAIL": { "target": "readonly" }
+          }
+        },
+        "readonly": { "on": { "TAKEOVER": { "target": "ready", "guard": "isKeyOrClick" } } },
+        "ready": { "on": { "LEASE.LOST": { "target": "readonly" } } }
+      }
+    },
+    "Nav": {
+      "initial": "first_run",
+      "states": {
+        "first_run": { "on": { "FIRST_RUN.DONE": { "target": "main", "guard": "minProfileVerified" } } },
+        "main": {
+          "initial": "today",
+          "on": {
+            "NAV.TODAY": { "target": ".today" },
+            "NAV.PROFILE": { "target": ".profile" },
+            "NAV.APPLICATIONS": { "target": ".applications" },
+            "NAV.SETTINGS": { "target": ".settings" },
+            "HELP": { "target": "help" }
+          },
+          "states": {
+            "hist": { "type": "history", "history": "deep" },
+            "today": {
+              "initial": "list",
+              "states": {
+                "list": { "on": { "NAV.OPEN": { "target": "posting", "guard": "hasFocus" } } },
+                "posting": { "on": { "NAV.PACK": { "target": "pack" }, "NAV.BACK": { "target": "list" } } },
+                "pack": { "on": { "NAV.APPLY": { "target": "apply", "guard": "packReady" }, "NAV.BACK": { "target": "posting" } } },
+                "apply": { "on": { "NAV.BACK": { "target": "pack" } } }
+              }
+            },
+            "profile": {},
+            "applications": {
+              "initial": "list",
+              "states": {
+                "list": { "on": { "NAV.FOLLOWUPS": { "target": "followups" } } },
+                "followups": { "on": { "NAV.BACK": { "target": "list" } } }
+              }
+            },
+            "settings": {}
+          }
+        },
+        "help": { "on": { "HELP.CLOSE": { "target": "main.hist" } } }
+      }
+    },
+    "Mode": {
+      "initial": "normal",
+      "states": {
+        "normal": {
+          "on": {
+            "MODE.INSERT": { "target": "insert", "guard": "hasFocus" },
+            "MODE.VISUAL": { "target": "visual", "guard": "hasFocus" },
+            "MODE.CMDLINE": { "target": "cmdline" },
+            "MODE.SEARCH": { "target": "search" }
+          }
+        },
+        "insert": { "on": { "MODE.ESC": { "target": "normal" } } },
+        "visual": { "on": { "MODE.ESC": { "target": "normal" }, "CMD.APPLIED": { "target": "normal" } } },
+        "cmdline": { "on": { "MODE.ESC": { "target": "normal" }, "MODE.ENTER": { "target": "normal" } } },
+        "search": { "on": { "MODE.ESC": { "target": "normal" }, "MODE.ENTER": { "target": "normal" } } }
+      }
+    },
+    "Command": {
+      "initial": "idle",
+      "on": { "CMD.CANCEL": { "target": ".idle" } },
+      "states": {
+        "idle": { "on": { "CMD.KEY": { "target": "collecting" } } },
+        "collecting": { "on": { "CMD.PLAN": { "target": "planning" } } },
+        "planning": { "on": { "PLAN.READY": { "target": "checking" } } },
+        "checking": {
+          "on": {
+            "CHECK.DONE": [{ "target": "readback", "guard": "needsReadback" }, { "target": "applying" }],
+            "CHECK.FAIL": { "target": "idle" }
+          }
+        },
+        "readback": { "on": { "READBACK.YES": { "target": "applying" }, "READBACK.NO": { "target": "idle" } } },
+        "applying": { "on": { "CMD.APPLIED": { "target": "idle" } } }
+      }
+    }
+  }
+}

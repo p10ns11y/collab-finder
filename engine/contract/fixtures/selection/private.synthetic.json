@@ -1,5 +1,5 @@
 {
- "note": "SYNTHETIC test fixture. The real file (work rights, applications, outcomes) lives on the box and is passed at runtime with --private.",
+ "note": "SYNTHETIC test fixture. The real file (work rights, applications, outcomes) lives on laptop-1 and is passed at runtime with --private.",
  "work_rights": {
   "SE": "yes",
   "EU": "yes",

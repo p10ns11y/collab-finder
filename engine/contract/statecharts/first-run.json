@@ -1,0 +1,196 @@
+{
+  "id": "first_run",
+  "initial": "welcome",
+  "states": {
+    "welcome": {
+      "on": {
+        "START": {
+          "target": "consent"
+        }
+      }
+    },
+    "consent": {
+      "on": {
+        "CONSENT.LOCAL_ONLY": {
+          "target": "sources"
+        }
+      }
+    },
+    "sources": {
+      "type": "parallel",
+      "on": {
+        "SOURCES.NEXT": {
+          "target": "build",
+          "guard": "atLeastOneSourceParsed"
+        }
+      },
+      "states": {
+        "linkedin": {
+          "initial": "none",
+          "states": {
+            "none": {
+              "on": {
+                "LINKEDIN.ADD": {
+                  "target": "added"
+                }
+              }
+            },
+            "added": {
+              "on": {
+                "LINKEDIN.PARSE": {
+                  "target": "parsing"
+                },
+                "LINKEDIN.REMOVE": {
+                  "target": "none"
+                }
+              }
+            },
+            "parsing": {
+              "on": {
+                "LINKEDIN.DONE": {
+                  "target": "parsed"
+                },
+                "LINKEDIN.FAIL": {
+                  "target": "failed"
+                }
+              }
+            },
+            "parsed": {
+              "on": {
+                "LINKEDIN.REMOVE": {
+                  "target": "none"
+                }
+              }
+            },
+            "failed": {
+              "on": {
+                "LINKEDIN.RETRY": {
+                  "target": "parsing"
+                },
+                "LINKEDIN.REMOVE": {
+                  "target": "none"
+                }
+              }
+            }
+          }
+        },
+        "github": {
+          "initial": "none",
+          "states": {
+            "none": {
+              "on": {
+                "GITHUB.ADD": {
+                  "target": "added"
+                }
+              }
+            },
+            "added": {
+              "on": {
+                "GITHUB.PARSE": {
+                  "target": "parsing"
+                },
+                "GITHUB.REMOVE": {
+                  "target": "none"
+                }
+              }
+            },
+            "parsing": {
+              "on": {
+                "GITHUB.DONE": {
+                  "target": "parsed"
+                },
+                "GITHUB.FAIL": {
+                  "target": "failed"
+                }
+              }
+            },
+            "parsed": {
+              "on": {
+                "GITHUB.REMOVE": {
+                  "target": "none"
+                }
+              }
+            },
+            "failed": {
+              "on": {
+                "GITHUB.RETRY": {
+                  "target": "parsing"
+                },
+                "GITHUB.REMOVE": {
+                  "target": "none"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "build": {
+      "initial": "extract",
+      "on": {
+        "BACK": {
+          "target": "sources"
+        }
+      },
+      "states": {
+        "extract": {
+          "on": {
+            "BUILD.NEXT": {
+              "target": "clean"
+            }
+          }
+        },
+        "clean": {
+          "on": {
+            "BUILD.NEXT": {
+              "target": "conflicts"
+            }
+          }
+        },
+        "conflicts": {
+          "on": {
+            "BUILD.NEXT": {
+              "target": "#first_run.confirm",
+              "guard": "noBlockingConflicts"
+            }
+          }
+        }
+      }
+    },
+    "confirm": {
+      "on": {
+        "PROFILE.CONFIRMED": {
+          "target": "preferences",
+          "guard": "minProfileVerified"
+        },
+        "BACK": {
+          "target": "build"
+        }
+      }
+    },
+    "preferences": {
+      "on": {
+        "PREF.DONE": {
+          "target": "gold_labels",
+          "guard": "prefsComplete"
+        },
+        "BACK": {
+          "target": "confirm"
+        }
+      }
+    },
+    "gold_labels": {
+      "on": {
+        "SKIP_LABELS": {
+          "target": "done"
+        },
+        "LABELS.DONE": {
+          "target": "done"
+        }
+      }
+    },
+    "done": {
+      "type": "final"
+    }
+  }
+}

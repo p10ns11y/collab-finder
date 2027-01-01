@@ -1,0 +1,12 @@
+{"chart":"claim","guards":{"hasEvidence":true,"notInSubmittedApplication":true},"events":["EVIDENCE.ADDED"],"configs":[["claim.check"]]}
+{"chart":"claim","guards":{"hasEvidence":true,"notInSubmittedApplication":true},"events":["EVIDENCE.ADDED","REJECT"],"configs":[["claim.check"],["claim.rejected"]]}
+{"chart":"claim","guards":{"hasEvidence":true,"notInSubmittedApplication":true},"events":["EVIDENCE.ADDED","SUPERSEDE"],"configs":[["claim.check"],["claim.superseded"]]}
+{"chart":"claim","guards":{"hasEvidence":true,"notInSubmittedApplication":true},"events":["EVIDENCE.ADDED","VERIFY"],"configs":[["claim.check"],["claim.verified"]]}
+{"chart":"claim","guards":{"hasEvidence":true,"notInSubmittedApplication":true},"events":["EVIDENCE.ADDED","VERIFY","REOPEN"],"configs":[["claim.check"],["claim.verified"],["claim.check"]]}
+{"chart":"claim","guards":{"hasEvidence":true,"notInSubmittedApplication":true},"events":["EVIDENCE.ADDED","VERIFY","SUPERSEDE"],"configs":[["claim.check"],["claim.verified"],["claim.superseded"]]}
+{"chart":"claim","guards":{"hasEvidence":false,"notInSubmittedApplication":false},"events":["EVIDENCE.ADDED"],"configs":[["claim.check"]]}
+{"chart":"claim","guards":{"hasEvidence":false,"notInSubmittedApplication":false},"events":["EVIDENCE.ADDED","REJECT"],"configs":[["claim.check"],["claim.rejected"]]}
+{"chart":"claim","guards":{"hasEvidence":false,"notInSubmittedApplication":false},"events":["EVIDENCE.ADDED","SUPERSEDE"],"configs":[["claim.check"],["claim.superseded"]]}
+{"chart":"claim","guards":{"hasEvidence":false,"notInSubmittedApplication":false},"events":["EVIDENCE.ADDED"],"configs":[["claim.check"]]}
+{"chart":"claim","guards":{"hasEvidence":false,"notInSubmittedApplication":false},"events":["EVIDENCE.ADDED","REJECT"],"configs":[["claim.check"],["claim.rejected"]]}
+{"chart":"claim","guards":{"hasEvidence":false,"notInSubmittedApplication":false},"events":["EVIDENCE.ADDED","SUPERSEDE"],"configs":[["claim.check"],["claim.superseded"]]}

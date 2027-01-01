@@ -363,7 +363,7 @@ fn every_field_carries_source_and_confidence() {
     assert_eq!(f["region"]["source"], "country table");
     assert_eq!(f["published_at"]["confidence"], "stated");
     assert_eq!(f["description"]["confidence"], "stated");
-    assert_eq!(f["work_rights"]["source"], "private box file");
+    assert_eq!(f["work_rights"]["source"], "private local file");
     let t = scorer().score(&post("acme", "Software Engineer", "Remote", Some(true), 1), NOW).unwrap();
     assert_eq!(t["fields"]["region"]["source"], "remote rule (home region)");
     assert_eq!(t["fields"]["description"]["confidence"], "missing");

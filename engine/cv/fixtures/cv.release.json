@@ -1,0 +1,327 @@
+{
+  "schema": 1,
+  "person": {
+    "name": "Alex Example",
+    "headline": "Staff Software Engineer",
+    "location": "Example City, EX",
+    "citizenship": "Exampleland",
+    "email": "alex@example.com",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://example.com/u/alex-example",
+        "kind": "github"
+      },
+      {
+        "label": "Site",
+        "url": "https://example.com/~alex",
+        "kind": "site"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://example.com/in/alex-example",
+        "kind": "linkedin"
+      }
+    ]
+  },
+  "summary": {
+    "default": "Engineer building reliable platforms and agentic tooling. Writes about {{w}} systems with a focus on measurable outcomes.",
+    "variants": {
+      "fde": "Forward-deployed engineer who ships integrations customers can operate."
+    }
+  },
+  "skills": [
+    {
+      "group": "Languages",
+      "items": [
+        "Rust",
+        "TypeScript",
+        "Python"
+      ],
+      "tags": [
+        "core"
+      ]
+    },
+    {
+      "group": "Platforms",
+      "items": [
+        "Linux",
+        "Containers",
+        "CI pipelines"
+      ],
+      "tags": [
+        "infra"
+      ]
+    },
+    {
+      "group": "Practices",
+      "items": [
+        "Observability",
+        "Contract testing",
+        "Technical writing"
+      ],
+      "tags": [
+        "quality"
+      ]
+    }
+  ],
+  "independent": {
+    "title": "Independent projects",
+    "org": "Self-directed",
+    "from": "2024-01",
+    "to": "2026-03",
+    "groups": [
+      {
+        "id": "agentic",
+        "title": "Agentic tooling",
+        "tags": [
+          "agentic"
+        ],
+        "items": [
+          {
+            "id": "ind.kanithanj",
+            "text": "Built a deterministic job-search assistant with hard layout checks for generated documents.",
+            "strong": [
+              "deterministic",
+              "layout checks"
+            ],
+            "links": [
+              {
+                "label": "repo",
+                "url": "https://example.com/kanithanj"
+              }
+            ],
+            "tags": [
+              "agentic"
+            ],
+            "priority": 1
+          },
+          {
+            "id": "ind.statechart-lab",
+            "text": "Published a statechart lab for teaching event-driven UX flows.",
+            "tags": [
+              "products"
+            ],
+            "priority": 2
+          }
+        ]
+      },
+      {
+        "id": "infra",
+        "title": "Infrastructure experiments",
+        "tags": [
+          "infra"
+        ],
+        "items": [
+          {
+            "id": "ind.metrics",
+            "text": "Prototyped a metrics pipeline with explicit sampling and back-pressure.",
+            "tags": [
+              "infra"
+            ],
+            "priority": 2
+          }
+        ]
+      }
+    ]
+  },
+  "experience": [
+    {
+      "id": "exp.acme.lead",
+      "title": "Platform Lead",
+      "org": "Acme Example Ltd",
+      "location": "Remote",
+      "from": "2021-10",
+      "to": "2022-12",
+      "bullets": [
+        {
+          "id": "exp.acme.lead.1",
+          "text": "Coordinated a small team shipping internal workflow APIs with published SLOs.",
+          "metric": "99.9% monthly availability",
+          "tags": [
+            "lead"
+          ],
+          "priority": 1
+        },
+        {
+          "id": "exp.acme.lead.2",
+          "text": "Added schema checks between services to catch incompatible releases early.",
+          "tags": [
+            "quality"
+          ],
+          "priority": 2
+        },
+        {
+          "id": "exp.acme.lead.r",
+          "text": "Introduced a release checklist that cut rollback time for the example platform.",
+          "tags": [
+            "lead"
+          ],
+          "priority": 1
+        }
+      ],
+      "tools": [
+        "TypeScript",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "id": "exp.horizon.principal",
+      "title": "Principal Engineer",
+      "org": "Horizon Mock AB",
+      "location": "Remote",
+      "from": "2023-01",
+      "to": "2024-12",
+      "bullets": [
+        {
+          "id": "exp.horizon.principal.1",
+          "text": "Owned a document preview service used by many sandbox tenants in weekly demos.",
+          "metric": "35% faster preview median",
+          "tags": [
+            "products"
+          ],
+          "priority": 1
+        },
+        {
+          "id": "exp.horizon.principal.2",
+          "text": "Shortened incident recovery with playbooks and structured logs.",
+          "tags": [
+            "infra"
+          ],
+          "priority": 2
+        },
+        {
+          "id": "exp.horizon.principal.3",
+          "text": "Ran pairing sessions on review habits and test design.",
+          "tags": [
+            "lead"
+          ],
+          "priority": 3
+        },
+        {
+          "id": "exp.horizon.principal.r",
+          "text": "Mentored engineers on incident reviews for a made-up logistics product.",
+          "tags": [
+            "products"
+          ],
+          "priority": 1
+        }
+      ],
+      "tools": [
+        "Rust",
+        "Kubernetes"
+      ]
+    },
+    {
+      "id": "exp.nebula.dev",
+      "title": "Application Developer",
+      "org": "Nebula Sample GmbH",
+      "location": "Example City",
+      "from": "2019-03",
+      "to": "2021-09",
+      "bullets": [
+        {
+          "id": "exp.nebula.dev.1",
+          "text": "Shipped operator dashboards with accessible defaults and keyboard paths.",
+          "tags": [
+            "products"
+          ],
+          "priority": 1
+        },
+        {
+          "id": "exp.nebula.dev.2",
+          "text": "Shared on-call duties and wrote blameless post-incident notes.",
+          "tags": [
+            "infra"
+          ],
+          "priority": 2
+        },
+        {
+          "id": "exp.nebula.dev.r",
+          "text": "Wrote fixture-driven tests for a fictional billing service used only in demos.",
+          "tags": [
+            "products"
+          ],
+          "priority": 1
+        },
+        {
+          "id": "exp.nebula.dev.r2",
+          "text": "Documented the example API so new contributors could onboard in a day.",
+          "tags": [
+            "products"
+          ],
+          "priority": 1
+        }
+      ],
+      "tools": [
+        "Vue",
+        "Node.js"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "M.Sc. Computer Science",
+      "institution": "Example Institute of Technology",
+      "from": "2014-09",
+      "to": "2016-06"
+    }
+  ],
+  "publications": [
+    {
+      "title": "Practical layout verification for generated PDFs",
+      "venue": "Example Systems Letters",
+      "year": 2025
+    },
+    {
+      "title": "Deterministic selection pipelines for job-search agents",
+      "venue": "Example Workshop on Agents",
+      "year": 2024
+    },
+    {
+      "title": "Teaching statecharts with small reproducible labs",
+      "venue": "Example CS Education Forum",
+      "year": 2023
+    },
+    {
+      "title": "Synthetic publication note 1 on layout-safe document generation",
+      "venue": "Example Letters",
+      "year": 2020
+    },
+    {
+      "title": "Synthetic publication note 2 on layout-safe document generation",
+      "venue": "Example Letters",
+      "year": 2021
+    },
+    {
+      "title": "Synthetic publication note 3 on layout-safe document generation",
+      "venue": "Example Letters",
+      "year": 2022
+    },
+    {
+      "title": "Synthetic publication note 4 on layout-safe document generation",
+      "venue": "Example Letters",
+      "year": 2023
+    },
+    {
+      "title": "Synthetic publication note 5 on layout-safe document generation",
+      "venue": "Example Letters",
+      "year": 2024
+    },
+    {
+      "title": "Synthetic publication note 6 on layout-safe document generation",
+      "venue": "Example Letters",
+      "year": 2020
+    },
+    {
+      "title": "Synthetic publication note 7 on layout-safe document generation",
+      "venue": "Example Letters",
+      "year": 2021
+    },
+    {
+      "title": "Synthetic publication note 8 on layout-safe document generation",
+      "venue": "Example Letters",
+      "year": 2022
+    }
+  ]
+}

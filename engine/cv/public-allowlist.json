@@ -1,0 +1,28 @@
+{
+  "description": "Fields allowed in the public CV projection. Anything else stays in the private source and is never written to public.json, the site copy, or a released PDF input. Phone, email, home path, street address and their synonyms are always denied, even under an allowlisted subtree or a custom --allowlist. String values are scanned for phone numbers, email addresses and home paths; years and date ranges are allowed.",
+  "fields": [
+    "schema",
+    "person.name",
+    "person.headline",
+    "person.location",
+    "person.citizenship",
+    "person.links",
+    "summary",
+    "skills",
+    "independent",
+    "experience",
+    "education",
+    "publications"
+  ],
+  "always_denied": [
+    "phone",
+    "email",
+    "phone_hint",
+    "home_path",
+    "homePath",
+    "street",
+    "address",
+    "private_notes",
+    "private"
+  ]
+}

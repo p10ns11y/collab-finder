@@ -1,0 +1,641 @@
+{
+  "about": "One scenario, run step by step through every interface (CLI call, MCP stdio, MCP HTTP, ACP) on a fresh synthetic store each. Results must be identical, and equal results.json. $FIX is replaced with the absolute contract/fixtures path.",
+  "steps": [
+    {
+      "op": "filters"
+    },
+    {
+      "op": "today_last"
+    },
+    {
+      "op": "claim_verify",
+      "args": {
+        "id": "role:bluefjord-ab:senior-software-engineer:2020-07:title"
+      }
+    },
+    {
+      "op": "claim_verify",
+      "args": {
+        "id": "role:bluefjord-ab:senior-software-engineer:2020-07:start"
+      }
+    },
+    {
+      "op": "claim_verify",
+      "args": {
+        "id": "project:statechart-lab:language"
+      }
+    },
+    {
+      "op": "claim_verify",
+      "args": {
+        "id": "skill:react:declared"
+      }
+    },
+    {
+      "op": "claim_reopen",
+      "args": {
+        "id": "skill:react:declared"
+      }
+    },
+    {
+      "op": "claim_verify",
+      "args": {
+        "id": "skill:react:declared"
+      }
+    },
+    {
+      "op": "claim_reject",
+      "args": {
+        "id": "project:dotfiles:repo"
+      }
+    },
+    {
+      "op": "claim_verify",
+      "args": {
+        "id": "project:dotfiles:repo"
+      }
+    },
+    {
+      "op": "claim_fix",
+      "args": {
+        "id": "skill:graphql:declared",
+        "value": "GraphQL (Apollo)"
+      }
+    },
+    {
+      "op": "claim_verify",
+      "args": {
+        "id": "no-such-claim"
+      }
+    },
+    {
+      "op": "export"
+    },
+    {
+      "op": "profile"
+    },
+    {
+      "op": "postings"
+    },
+    {
+      "op": "match",
+      "args": {
+        "posting_id": 1
+      }
+    },
+    {
+      "op": "match",
+      "args": {
+        "posting_id": 999
+      }
+    },
+    {
+      "op": "today",
+      "args": {
+        "date": "2026-10-23"
+      }
+    },
+    {
+      "op": "today",
+      "args": {
+        "date": "2026-10-23",
+        "filters": {
+          "regions": [
+            "EU"
+          ]
+        },
+        "n": 3
+      }
+    },
+    {
+      "op": "today_last"
+    },
+    {
+      "op": "today",
+      "args": {
+        "date": "not-a-date"
+      }
+    },
+    {
+      "op": "match",
+      "args": {
+        "posting_id": 1,
+        "submit": true
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "inputs": {
+          "pipeline_postings": "$FIX/search/postings.json",
+          "pipeline_traces": "$FIX/search/traces.json",
+          "jobs": "$FIX/search/jobs.jsonl",
+          "packs": [
+            {
+              "id": "p1",
+              "url": "https://x.test/h",
+              "firm": "h",
+              "role": "Forward Deployed Engineer"
+            }
+          ],
+          "checks": [
+            {
+              "url": "https://jobs.lever.co/e/3",
+              "status": "closed",
+              "posted_date": "2030-01-04"
+            }
+          ],
+          "past": [
+            {
+              "url": null,
+              "firm": "D",
+              "title": "Platform-Engineer",
+              "kind": "applied"
+            }
+          ]
+        },
+        "filters": {
+          "showPast": true
+        },
+        "date": "2030-01-11"
+      }
+    },
+    {
+      "op": "search",
+      "args": {
+        "inputs": {
+          "jobs": "$FIX/search/jobs.jsonl"
+        },
+        "filters": {
+          "region": [
+            "EU"
+          ],
+          "maxAge": 5
+        },
+        "date": "2030-01-11",
+        "limit": 1
+      }
+    },
+    {
+      "op": "view"
+    },
+    {
+      "op": "parse",
+      "args": {
+        "keys": "5jgqy:"
+      }
+    },
+    {
+      "op": "nav",
+      "args": {
+        "screen": "queue"
+      }
+    },
+    {
+      "op": "keys",
+      "args": {
+        "keys": "jy"
+      }
+    },
+    {
+      "op": "keys",
+      "args": {
+        "keys": "j."
+      }
+    },
+    {
+      "op": "undo"
+    },
+    {
+      "op": "redo"
+    },
+    {
+      "op": "keys",
+      "args": {
+        "keys": "uu"
+      }
+    },
+    {
+      "op": "command",
+      "args": {
+        "text": ":verify skill:xstate:declared"
+      }
+    },
+    {
+      "op": "redo"
+    },
+    {
+      "op": "command",
+      "args": {
+        "text": ":reject skill:accessibility:declared"
+      }
+    },
+    {
+      "op": "keys",
+      "args": {
+        "keys": "y"
+      }
+    },
+    {
+      "op": "undo"
+    },
+    {
+      "op": "command",
+      "args": {
+        "text": "gt2j<Enter>w"
+      }
+    },
+    {
+      "op": "keys",
+      "args": {
+        "keys": "3y"
+      }
+    },
+    {
+      "op": "nav",
+      "args": {
+        "url": true
+      }
+    },
+    {
+      "op": "view"
+    },
+    {
+      "op": "voice",
+      "args": {
+        "text": "next",
+        "focused": true
+      }
+    },
+    {
+      "op": "voice_start"
+    },
+    {
+      "op": "mic",
+      "args": {
+        "state": "listening"
+      }
+    },
+    {
+      "op": "keys",
+      "args": {
+        "keys": "gq"
+      }
+    },
+    {
+      "op": "voice_start"
+    },
+    {
+      "op": "voice",
+      "args": {
+        "text": "next, reject that, no wait, verify it",
+        "focused": true
+      }
+    },
+    {
+      "op": "voice",
+      "args": {
+        "text": "yes",
+        "focused": true
+      }
+    },
+    {
+      "op": "voice",
+      "args": {
+        "text": "down two",
+        "focused": false
+      }
+    },
+    {
+      "op": "voice",
+      "args": {
+        "text": "kanithanj, down two, reject it",
+        "focused": false
+      }
+    },
+    {
+      "op": "voice",
+      "args": {
+        "text": "no"
+      }
+    },
+    {
+      "op": "voice",
+      "args": {
+        "text": "stop listening, next",
+        "focused": true
+      }
+    },
+    {
+      "op": "voice",
+      "args": {
+        "text": "next",
+        "focused": true
+      }
+    },
+    {
+      "op": "voice_audio",
+      "args": {
+        "path": "/nonexistent/a.wav"
+      }
+    },
+    {
+      "op": "voice_log",
+      "args": {
+        "limit": 2
+      }
+    },
+    {
+      "op": "mic",
+      "args": {
+        "state": "loud"
+      }
+    },
+    {
+      "op": "view"
+    },
+    {
+      "op": "packs"
+    },
+    {
+      "op": "pack_rules",
+      "args": {
+        "rules": {
+          "blocked_numbers": [
+            "46700000000"
+          ],
+          "pairs": [
+            {
+              "all": [
+                "bluefjord",
+                "team lead"
+              ],
+              "require": "senior software engineer",
+              "reason": "Bluefjord ended as Senior Software Engineer; name both"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "pack_save",
+      "args": {
+        "key": "bluefjord-example",
+        "company": "Example Co",
+        "title": "Synthetic Engineer",
+        "apply_url": "https://jobs.example.test/1/application",
+        "cv_path": "$FIX/packs/cv-synthetic.txt",
+        "answers": [
+          {
+            "field": "Salary",
+            "value": "Open to discuss",
+            "source": "you, 2026-10-23"
+          },
+          {
+            "field": "Experience",
+            "value": "Bluefjord AB: Team Lead 2019-2020, then Senior Software Engineer 2020-2024",
+            "source": "claim role:bluefjord-ab:senior-software-engineer:2020-07:title"
+          }
+        ],
+        "liveness": {
+          "status": "open",
+          "evidence": "posting-api 200: job listed",
+          "checked_at": "2026-10-23T08:00:00Z"
+        }
+      }
+    },
+    {
+      "op": "pack_save",
+      "args": {
+        "key": "bluefjord-example",
+        "company": "Example Co",
+        "title": "Synthetic Engineer",
+        "apply_url": "https://jobs.example.test/1/application",
+        "cv_path": "$FIX/packs/cv-synthetic.txt",
+        "answers": [
+          {
+            "field": "Salary",
+            "value": "Open to discuss",
+            "source": "you, 2026-10-23"
+          },
+          {
+            "field": "Experience",
+            "value": "Bluefjord AB: Team Lead 2019-2020, then Senior Software Engineer 2020-2024",
+            "source": "claim role:bluefjord-ab:senior-software-engineer:2020-07:title"
+          }
+        ],
+        "liveness": {
+          "status": "closed",
+          "evidence": "404",
+          "checked_at": "2026-10-23T08:00:00Z"
+        }
+      }
+    },
+    {
+      "op": "pack_save",
+      "args": {
+        "key": "bluefjord-example",
+        "company": "Example Co",
+        "title": "Synthetic Engineer",
+        "apply_url": "https://jobs.example.test/1/application",
+        "cv_path": "$FIX/packs/cv-synthetic.txt",
+        "answers": [
+          {
+            "field": "Phone",
+            "value": "+46 70 000 00 00",
+            "source": "you"
+          }
+        ],
+        "liveness": {
+          "status": "open",
+          "evidence": "posting-api 200: job listed",
+          "checked_at": "2026-10-23T08:00:00Z"
+        }
+      }
+    },
+    {
+      "op": "pack_save",
+      "args": {
+        "key": "bluefjord-example",
+        "company": "Example Co",
+        "title": "Synthetic Engineer",
+        "apply_url": "https://jobs.example.test/1/application",
+        "cv_path": "$FIX/packs/cv-synthetic.txt",
+        "answers": [
+          {
+            "field": "Experience",
+            "value": "Bluefjord AB, Team Lead",
+            "source": "cv"
+          }
+        ],
+        "liveness": {
+          "status": "open",
+          "evidence": "posting-api 200: job listed",
+          "checked_at": "2026-10-23T08:00:00Z"
+        }
+      }
+    },
+    {
+      "op": "pack_save",
+      "args": {
+        "key": "bluefjord-example",
+        "company": "Example Co",
+        "title": "Synthetic Engineer",
+        "apply_url": "https://jobs.example.test/1/application",
+        "cv_path": "$FIX/packs/cv-synthetic.txt",
+        "answers": [
+          {
+            "field": "Salary",
+            "value": "Open to discuss",
+            "source": ""
+          }
+        ],
+        "liveness": {
+          "status": "open",
+          "evidence": "posting-api 200: job listed",
+          "checked_at": "2026-10-23T08:00:00Z"
+        }
+      }
+    },
+    {
+      "op": "pack_save",
+      "args": {
+        "key": "bluefjord-example",
+        "company": "Example Co",
+        "title": "Synthetic Engineer",
+        "apply_url": "http://jobs.example.test/1",
+        "cv_path": "$FIX/packs/cv-synthetic.txt",
+        "answers": [
+          {
+            "field": "Salary",
+            "value": "Open to discuss",
+            "source": "you, 2026-10-23"
+          },
+          {
+            "field": "Experience",
+            "value": "Bluefjord AB: Team Lead 2019-2020, then Senior Software Engineer 2020-2024",
+            "source": "claim role:bluefjord-ab:senior-software-engineer:2020-07:title"
+          }
+        ],
+        "liveness": {
+          "status": "open",
+          "evidence": "posting-api 200: job listed",
+          "checked_at": "2026-10-23T08:00:00Z"
+        }
+      }
+    },
+    {
+      "op": "pack_save",
+      "args": {
+        "key": "bluefjord-example",
+        "company": "Example Co",
+        "title": "Synthetic Engineer",
+        "apply_url": "https://jobs.example.test/1/application",
+        "cv_path": "$FIX/packs/cv-synthetic.txt",
+        "answers": [
+          {
+            "field": "Salary",
+            "value": "Open to discuss",
+            "source": "you, 2026-10-23"
+          },
+          {
+            "field": "Experience",
+            "value": "Bluefjord AB: Team Lead 2019-2020, then Senior Software Engineer 2020-2024",
+            "source": "claim role:bluefjord-ab:senior-software-engineer:2020-07:title"
+          }
+        ],
+        "liveness": {
+          "status": "open",
+          "evidence": "posting-api 200: job listed",
+          "checked_at": "2026-10-23T08:00:00Z"
+        }
+      }
+    },
+    {
+      "op": "packs"
+    },
+    {
+      "op": "pack",
+      "args": {
+        "key": "bluefjord-example"
+      }
+    },
+    {
+      "op": "pack",
+      "args": {
+        "key": "nope"
+      }
+    },
+    {
+      "op": "skill_verify",
+      "args": {
+        "skill": "Rust"
+      }
+    },
+    {
+      "op": "role_verify",
+      "args": {
+        "subject": "role:bluefjord-ab:senior-software-engineer:2020-07"
+      }
+    },
+    {
+      "op": "claims_verify",
+      "args": {
+        "ids": [
+          "role:bluefjord-ab:senior-software-engineer:2020-07:title",
+          "skill:typescript:declared",
+          "no:such:claim"
+        ]
+      }
+    },
+    {
+      "op": "activity",
+      "args": {
+        "n": 4
+      }
+    },
+    {
+      "op": "consent_set",
+      "args": {
+        "mode": "go"
+      }
+    },
+    {
+      "op": "consent_set",
+      "args": {
+        "mode": "enable"
+      }
+    },
+    {
+      "op": "consent",
+      "args": {
+        "session": "s2"
+      }
+    },
+    {
+      "op": "consent",
+      "args": {
+        "session": "s1"
+      }
+    },
+    {
+      "op": "consent_set",
+      "args": {
+        "mode": "start",
+        "session": "s1"
+      }
+    },
+    {
+      "op": "consent",
+      "args": {}
+    },
+    {
+      "op": "claims_reopen",
+      "args": {
+        "ids": [
+          "project:statechart-lab:language"
+        ]
+      }
+    }
+  ]
+}

@@ -161,7 +161,7 @@ Full system map: [agentic-architecture.md](./agentic-architecture.md).
 | [mission-flow-relevance.md](./mission-flow-relevance.md) | Mission Pull / Next 10 / Evaluate lanes, persistence, CV packet |
 | [mission-flow-coming-next.md](../archive/reports/mission-flow-coming-next.md) | Spacemap audit: scorecard, SN-* cards, sprint order |
 | [ci.md](./ci.md) | Gate, complexity, CRAP report |
-| [engine/README.md](../engine/README.md) | Engine crates `core` and `s1`: what they do, and how to build and test |
+| [engine/README.md](../engine/README.md) | Engine crates `core`, `s1`, `eval`, `app`, and `cli`: what they do, and how to build and test |
 | [release.md](./release.md) | Tag-driven GitHub releases |
 | [quest-flows.md](./quest-flows.md) | Quest chips + example prompts |
 | [tauri-commands.md](./tauri-commands.md) | `invoke` handlers |

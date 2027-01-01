@@ -1,0 +1,6 @@
+{
+  "schema": "kanithanj.cli/v1",
+  "command": "match",
+  "ok": false,
+  "error": "no posting 999"
+}

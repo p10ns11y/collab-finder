@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kanithanj.dev/schema/cv/1",
+  "title": "Kanithanj CV data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "person",
+    "summary",
+    "skills",
+    "independent",
+    "experience",
+    "education",
+    "publications"
+  ],
+  "properties": {
+    "schema": { "const": 1 },
+    "source": { "type": "string", "description": "Optional provenance: where this CV data came from." },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "headline", "location", "email", "links"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "headline": { "type": "string" },
+        "location": { "type": "string" },
+        "citizenship": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link" }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default"],
+      "properties": {
+        "default": { "type": "string" },
+        "variants": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/skillGroup" }
+    },
+    "independent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "org", "from", "to", "groups"],
+      "properties": {
+        "title": { "type": "string" },
+        "org": { "type": "string" },
+        "from": { "$ref": "#/$defs/yearMonth" },
+        "to": { "oneOf": [{ "$ref": "#/$defs/yearMonth" }, { "type": "null" }], "description": "null means ongoing." },
+        "groups": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/indGroup" }
+        }
+      }
+    },
+    "experience": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/role" }
+    },
+    "education": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/education" }
+    },
+    "publications": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/publication" }
+    }
+  },
+  "$defs": {
+    "yearMonth": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+    },
+    "yearOrYearMonth": {
+      "type": "string",
+      "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2]))?$"
+    },
+    "linkKind": {
+      "type": "string",
+      "enum": ["github", "site", "x", "linkedin"]
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url", "kind"],
+      "properties": {
+        "label": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "kind": { "$ref": "#/$defs/linkKind" }
+      }
+    },
+    "inlineLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url"],
+      "properties": {
+        "label": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "skillGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "items"],
+      "properties": {
+        "group": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "indItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string" },
+        "strong": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/inlineLink" }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 3 }
+      }
+    },
+    "indGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "items"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/indItem" }
+        }
+      }
+    },
+    "bullet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string" },
+        "metric": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 3 }
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "org", "from", "to", "bullets"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "org": { "type": "string" },
+        "location": { "type": "string" },
+        "from": { "$ref": "#/$defs/yearMonth" },
+        "to": { "$ref": "#/$defs/yearMonth" },
+        "bullets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/bullet" }
+        },
+        "tools": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "education": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["degree", "institution", "from", "to"],
+      "properties": {
+        "degree": { "type": "string" },
+        "institution": { "type": "string" },
+        "from": { "$ref": "#/$defs/yearOrYearMonth" },
+        "to": { "$ref": "#/$defs/yearOrYearMonth" }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "venue", "year"],
+      "properties": {
+        "title": { "type": "string" },
+        "venue": { "type": "string" },
+        "year": { "type": "integer", "minimum": 1900, "maximum": 2100 }
+      }
+    }
+  }
+}

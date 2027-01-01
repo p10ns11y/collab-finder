@@ -1,0 +1,9 @@
+{"url": "https://jobs.ashbyhq.com/a/1/", "company": "a", "title": "Senior Full-Stack Engineer", "location": "Stockholm HQ", "remote": "hybrid", "region": "SE", "posted_at": "2030-01-08", "fit_score": 90, "source": "ats:ashby", "status": "open", "seniority": "senior"}
+{"url": "https://boards.greenhouse.io/d/jobs/2", "company": "d", "title": "Platform Engineer", "locations": ["Berlin", "Remote"], "posted_date": "2030-01-10", "fit_score": 0.6, "source": "ats:greenhouse", "seniority": "principal"}
+{"apply_url": "https://jobs.lever.co/e/3", "firm": "e", "title": "Frontend Engineer", "is_remote": true, "published_at": null}
+{"link": "https://x.test/f", "org": "f", "title": "Engineer", "workplace": "remote", "date": "2030-01-09", "also_seen_in": ["hn", 3], "prior_application": "applied before: Engineer"}
+{"url": "https://x.test/g", "company": "g", "title": "Eng", "prior_application": "rejected: Eng", "also_seen_in": "x", "seniority": "mid"}
+{"url": "https://x.test/h", "company": "h", "title": "Forward Deployed Engineer", "location": "New York, NY", "posted_at": "2030-01-05", "fit_score": 70}
+{"title": "no url"}
+{"url": "ftp://x"}
+{bad json

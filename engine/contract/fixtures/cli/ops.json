@@ -1,0 +1,783 @@
+{
+  "schema": "kanithanj.cli/v1",
+  "command": "ops",
+  "ok": true,
+  "data": [
+    {
+      "name": "profile",
+      "title": "Profile graph",
+      "description": "Every entity and claim with its status (check, verified, rejected, superseded), tier and evidence. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "export",
+      "title": "Verified profile",
+      "description": "Only verified claims, grouped into roles, skills and projects. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "claim_verify",
+      "title": "Verify a claim",
+      "description": "STATEFUL: marks a claim verified (needs evidence). Undo with claim_reopen.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "claim id, as listed by profile"
+          }
+        }
+      }
+    },
+    {
+      "name": "skill_verify",
+      "title": "Confirm a skill",
+      "description": "STATEFUL: verifies every copy of one skill still waiting (from each project, CV or profile), one claim at a time through its chart. Undo reopens exactly those.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "skill"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "skill": {
+            "type": "string",
+            "description": "skill name as it appears in the facts, e.g. Node.js"
+          }
+        }
+      }
+    },
+    {
+      "name": "role_verify",
+      "title": "Confirm a role",
+      "description": "STATEFUL: verifies the waiting facts of one role (company, title, dates) together, each through its chart. Undo reopens exactly those.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "subject"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "role subject, e.g. role:acme:engineer:2020-01"
+          }
+        }
+      }
+    },
+    {
+      "name": "consent",
+      "title": "What the app may do on its own",
+      "description": "Where consent stands: off (only what he taps), session (on until stop or the next start), trusted (every start until the next version). Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "type": "string",
+            "description": "the running app's id; consent given with start lasts for it only"
+          }
+        }
+      }
+    },
+    {
+      "name": "consent_set",
+      "title": "Start, stop, enable or disable background work",
+      "description": "STATEFUL: start (this session only), stop, enable (until the next version), disable. Only he decides; work he taps always runs. Kept in the consent history, not the undo log.",
+      "effect": "stateful",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop",
+              "enable",
+              "disable"
+            ]
+          },
+          "session": {
+            "type": "string",
+            "description": "the running app's id (needed for start)"
+          }
+        }
+      }
+    },
+    {
+      "name": "activity",
+      "title": "What changed",
+      "description": "The newest changes first: his changes with undo state, every fact's status change, and consent changes. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "claims_verify",
+      "title": "Confirm many facts",
+      "description": "STATEFUL: verifies each given claim that is still waiting (one yes for a list he read), each through its chart. One logged action: undo reopens exactly those.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "claim ids"
+          }
+        }
+      }
+    },
+    {
+      "name": "claims_reopen",
+      "title": "Reopen claims",
+      "description": "STATEFUL: moves each given verified claim back to check (the inverse of skill_verify).",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "claim ids"
+          }
+        }
+      }
+    },
+    {
+      "name": "claim_reopen",
+      "title": "Reopen a claim",
+      "description": "STATEFUL: moves a verified claim back to check.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "claim id, as listed by profile"
+          }
+        }
+      }
+    },
+    {
+      "name": "claim_reject",
+      "title": "Reject a claim",
+      "description": "DESTRUCTIVE: rejects a claim. Rejected is final and cannot be undone; the claim is kept, never deleted.",
+      "effect": "destructive",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "claim id, as listed by profile"
+          }
+        }
+      }
+    },
+    {
+      "name": "claim_fix",
+      "title": "Fix a claim",
+      "description": "DESTRUCTIVE: adds your corrected value as a new verified claim and supersedes the old one (final; kept, never deleted).",
+      "effect": "destructive",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "id",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "description": "the corrected value"
+          }
+        }
+      }
+    },
+    {
+      "name": "postings",
+      "title": "Postings",
+      "description": "Stored postings with parse results, URLs and link checks. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "match",
+      "title": "Explain a match",
+      "description": "Every requirement of one posting, the verified claim that covers it, and what is missing. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "required": [
+          "posting_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "posting_id": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "today",
+      "title": "Build Today",
+      "description": "STATEFUL: filters, scores and ranks open postings, and saves the list exactly as shown (append-only). Never applies.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "as-of day (default: today, UTC)"
+          },
+          "filters": {
+            "type": "object",
+            "description": "Today filters; see the filters operation for defaults"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "today_last",
+      "title": "Last Today list",
+      "description": "The last Today list exactly as it was shown, or null. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "filters",
+      "title": "Default filters",
+      "description": "The default Today filters. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "view",
+      "title": "Current view",
+      "description": "The screen a thin client draws: view state (screen, cursor, mode, pending keys), its rows and the focused one. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "parse",
+      "title": "Parse keys",
+      "description": "Dry run of the CCM grammar: which operation call each command in a key sequence maps to, from the current view. Nothing runs. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "type": "string",
+            "description": "key sequence, e.g. 5j, gq, y, <Enter>, <Esc>, <C-r>"
+          }
+        }
+      }
+    },
+    {
+      "name": "nav",
+      "title": "Move / navigate",
+      "description": "STATEFUL (view only): cursor moves, screens, open/back, why, modes and search. Never opens a URL itself.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "motion": {
+            "enum": [
+              "down",
+              "up",
+              "top",
+              "bottom",
+              "line"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "screen": {
+            "enum": [
+              "today",
+              "queue",
+              "profile"
+            ]
+          },
+          "back": {
+            "type": "boolean"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "normal",
+              "search",
+              "cmdline"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "help": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "keys",
+      "title": "Run keys",
+      "description": "DESTRUCTIVE (can dispatch claim_reject / claim_fix): runs a key sequence through the CCM grammar; every complete command is one operation call, logged for undo. Returns the screen.",
+      "effect": "destructive",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "type": "string",
+            "description": "key sequence, e.g. 5j, gq, y, <Enter>, <Esc>, <C-r>"
+          }
+        }
+      }
+    },
+    {
+      "name": "command",
+      "title": "Run a command string",
+      "description": "DESTRUCTIVE (can dispatch claim_reject / claim_fix): runs a :command or a key sequence through the CCM grammar. Returns the screen.",
+      "effect": "destructive",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": ":ex command (e.g. :verify <id>, :today 2026-10-23) or keys"
+          }
+        }
+      }
+    },
+    {
+      "name": "undo",
+      "title": "Undo",
+      "description": "STATEFUL: undoes the newest logged change (action_log). Final states (rejected, superseded) refuse with the reason.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "redo",
+      "title": "Redo",
+      "description": "STATEFUL: redoes the most recently undone change. Any new change clears redo.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mic",
+      "title": "Mic state",
+      "description": "STATEFUL: muted (mic fully closed: nothing heard or logged), ptt or listening. Starts muted after a crash.",
+      "effect": "stateful",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "enum": [
+              "muted",
+              "ptt",
+              "listening"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "voice_start",
+      "title": "Speech started",
+      "description": "STATEFUL: fixes references (the focus) at the moment speech starts; keys pressed meanwhile still apply at once.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "voice",
+      "title": "Run an utterance",
+      "description": "DESTRUCTIVE (via readback only): runs a final transcript through the voiced-Vim grammar as CCM commands. Verify, reject, reopen and fix wait for a yes. Logged.",
+      "effect": "destructive",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "final transcript from local speech-to-text"
+          },
+          "focused": {
+            "type": "boolean",
+            "description": "the app window has focus; otherwise the wake word is needed",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "voice_audio",
+      "title": "Run a recording",
+      "description": "DESTRUCTIVE (via readback only): transcribes a local WAV on this device (whisper.cpp, never the cloud), then runs it like voice.",
+      "effect": "destructive",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "local 16 kHz mono WAV; transcribed on this device by whisper.cpp"
+          },
+          "focused": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "name": "voice_log",
+      "title": "Voice log",
+      "description": "Recent utterances with their clauses, commands, ops and results. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "pack_save",
+      "title": "Save a pack",
+      "description": "STATEFUL (append-only): saves a new pack version (CV hash, sourced answers, apply URL, liveness) and records the outcome 'ready, awaiting user submit'. Refuses a posting that is not open, an answer without a source, a blocked phone number, or a value that breaks a local term-pair rule (e.g. an earlier title named without the later one). Never submits.",
+      "effect": "stateful",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "required": [
+          "key",
+          "company",
+          "title",
+          "apply_url",
+          "cv_path",
+          "answers",
+          "liveness"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "apply_url": {
+            "type": "string",
+            "description": "https URL of the application form"
+          },
+          "cv_path": {
+            "type": "string",
+            "description": "local CV file; hashed, never copied into the store"
+          },
+          "answers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "value",
+                "source"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "liveness": {
+            "type": "object",
+            "required": [
+              "status",
+              "evidence",
+              "checked_at"
+            ],
+            "description": "posting check result",
+            "properties": {
+              "status": {
+                "enum": [
+                  "open",
+                  "closed",
+                  "unknown"
+                ]
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "checked_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "pack_rules",
+      "title": "Set answer rules",
+      "description": "STATEFUL: replaces the local rules every pack answer is checked against (blocked phone numbers, terms that must appear together). Stored on this device only; returns counts, never the values.",
+      "effect": "stateful",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "rules": {
+            "type": "object",
+            "description": "{blocked_numbers: [digits], pairs: [{all: [terms], require: term, reason}]}; local only"
+          }
+        }
+      }
+    },
+    {
+      "name": "packs",
+      "title": "Packs",
+      "description": "Every pack (newest version) with its apply URL, posting status and outcome. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "pack",
+      "title": "Open a pack",
+      "description": "One pack: paste-ready answers with sources, CV path and hash (cv_changed if the file moved on), apply URL, liveness and outcome. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "pack key, as listed by packs"
+          }
+        }
+      }
+    },
+    {
+      "name": "search",
+      "title": "Search the job index",
+      "description": "Builds the live search index from local files and lists (pipeline, job index, packs, checks, past), then filters and ranks it. Read only.",
+      "effect": "read",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "required": [
+          "inputs"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "type": "object",
+            "description": "{pipeline_postings?, pipeline_traces?, jobs? (local paths), packs[], checks[], past[]}"
+          },
+          "filters": {
+            "type": "object",
+            "description": "{q, region[], workplace[], role[], seniority[], maxAge, keepUndated, minFit, showPast}"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 120
+          }
+        }
+      }
+    }
+  ]
+}

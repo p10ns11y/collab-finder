@@ -1,0 +1,568 @@
+{
+  "schema": "kanithanj.cli/v1",
+  "command": "today",
+  "ok": true,
+  "data": {
+    "as_of": "2026-10-23",
+    "filters": {
+      "target_only": true,
+      "regions": [],
+      "seniority": [],
+      "hide_visa_no": true,
+      "salary_floor_sek": null,
+      "max_age_days": 30,
+      "text": ""
+    },
+    "considered": 8,
+    "passed_filters": 5,
+    "shown": 5,
+    "by_region": {
+      "EU": 2,
+      "SE": 1,
+      "US": 1,
+      "remote-anywhere": 1
+    },
+    "rows": [
+      {
+        "id": 1,
+        "url": "https://jobs.ashbyhq.com/synthwave/aaaaaaaa-0000-4000-8000-000000000001",
+        "company": "Synthwave Labs",
+        "title": "Senior Product Engineer",
+        "location": "Stockholm",
+        "region": "SE",
+        "age_days": 3,
+        "score": 85,
+        "reasons": [
+          "+25 the title is full-stack, product or frontend",
+          "+4 the job text asks for quality and craft",
+          "+2 a product with real users",
+          "+12 senior level",
+          "+15 posted in the last week (3 days ago)",
+          "+10 based in Sweden",
+          "+6 you may work there (EU/EEA)",
+          "+11 57% of what the job asks is in your confirmed facts"
+        ],
+        "pending": [],
+        "seniority": "senior",
+        "visa": "unknown",
+        "salary": null,
+        "match": {
+          "items": [
+            {
+              "text": "5+ years building web products with TypeScript",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "TypeScript",
+                  "claim": "project:statechart-lab:language",
+                  "tier": "proven",
+                  "points": 1.0,
+                  "unverified": "skill:typescript:declared",
+                  "state": "confirmed",
+                  "alternative": false
+                }
+              ],
+              "years": 5,
+              "years_ok": true,
+              "status": "covered",
+              "points": 1.0,
+              "missing": []
+            },
+            {
+              "text": "Experience with React",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "React",
+                  "claim": "skill:react:declared",
+                  "tier": "declared",
+                  "points": 0.4,
+                  "unverified": null,
+                  "state": "confirmed",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "partial",
+              "points": 0.4,
+              "missing": []
+            },
+            {
+              "text": "PostgreSQL in production",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "PostgreSQL",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "PostgreSQL"
+              ]
+            },
+            {
+              "text": "Rust",
+              "class": "nice",
+              "covers": [
+                {
+                  "skill": "Rust",
+                  "claim": "project:tiny-sqlite-log:language",
+                  "tier": "proven",
+                  "points": 1.0,
+                  "unverified": "skill:rust:declared",
+                  "state": "confirmed",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "covered",
+              "points": 1.0,
+              "missing": []
+            }
+          ],
+          "required_coverage": 0.4666666666666666,
+          "nice_coverage": 1.0,
+          "skill_match": 0.573,
+          "missing": [
+            "PostgreSQL"
+          ],
+          "unconfirmed": []
+        }
+      },
+      {
+        "id": 2,
+        "url": "https://jobs.ashbyhq.com/orbitkit/aaaaaaaa-0000-4000-8000-000000000002",
+        "company": "Orbitkit",
+        "title": "Full-Stack Engineer, Agents",
+        "location": "Berlin, Germany",
+        "region": "EU",
+        "age_days": 5,
+        "score": 72,
+        "reasons": [
+          "+25 the title is full-stack, product or frontend",
+          "+10 agents are in the title",
+          "+8 a physical product (devices, robots, vehicles, energy)",
+          "+15 posted in the last week (5 days ago)",
+          "+5 based in Europe",
+          "+6 you may work there (EU/EEA)",
+          "+3 13% of what the job asks is in your confirmed facts"
+        ],
+        "pending": [],
+        "seniority": "unknown",
+        "visa": "unknown",
+        "salary": null,
+        "match": {
+          "items": [
+            {
+              "text": "Experience building LLM agents",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "LLM",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                },
+                {
+                  "skill": "Agents",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "LLM",
+                "Agents"
+              ]
+            },
+            {
+              "text": "TypeScript and Node.js",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "TypeScript",
+                  "claim": "project:statechart-lab:language",
+                  "tier": "proven",
+                  "points": 1.0,
+                  "unverified": "skill:typescript:declared",
+                  "state": "confirmed",
+                  "alternative": false
+                },
+                {
+                  "skill": "Node.js",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "partial",
+              "points": 0.5,
+              "missing": [
+                "Node.js"
+              ]
+            },
+            {
+              "text": "Go or Kotlin",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "Go",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                },
+                {
+                  "skill": "Kotlin",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "Go",
+                "Kotlin"
+              ]
+            },
+            {
+              "text": "MCP",
+              "class": "nice",
+              "covers": [
+                {
+                  "skill": "MCP",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "MCP"
+              ]
+            }
+          ],
+          "required_coverage": 0.16666666666666666,
+          "nice_coverage": 0.0,
+          "skill_match": 0.133,
+          "missing": [
+            "LLM",
+            "Agents",
+            "Node.js",
+            "Go",
+            "Kotlin"
+          ],
+          "unconfirmed": []
+        }
+      },
+      {
+        "id": 7,
+        "url": "https://jobs.ashbyhq.com/tidepool/aaaaaaaa-0000-4000-8000-000000000007",
+        "company": "Tidepool",
+        "title": "Senior Software Engineer",
+        "location": "Remote",
+        "region": "remote-anywhere",
+        "age_days": 11,
+        "score": 48,
+        "reasons": [
+          "+15 the title is an engineering role you look for",
+          "+6 the job text mentions SI or language-model work",
+          "+12 senior level",
+          "+10 posted in the last two weeks (11 days ago)",
+          "+5 based in no fixed place (remote, anywhere)",
+          "+0 0% of what the job asks is in your confirmed facts"
+        ],
+        "pending": [
+          "work rights: remote-anywhere role, visa unknown"
+        ],
+        "seniority": "senior",
+        "visa": "unknown",
+        "salary": null,
+        "match": {
+          "items": [
+            {
+              "text": "Python",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "Python",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "Python"
+              ]
+            },
+            {
+              "text": "Machine learning pipelines",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "Machine learning",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "Machine learning"
+              ]
+            }
+          ],
+          "required_coverage": 0.0,
+          "nice_coverage": null,
+          "skill_match": 0.0,
+          "missing": [
+            "Python",
+            "Machine learning"
+          ],
+          "unconfirmed": []
+        }
+      },
+      {
+        "id": 4,
+        "url": "https://boards.greenhouse.io/ledgerly/jobs/9000002",
+        "company": "Ledgerly",
+        "title": "Staff Backend Engineer",
+        "location": "New York, NY",
+        "region": "US",
+        "age_days": 8,
+        "score": 40,
+        "reasons": [
+          "+15 the title is an engineering role you look for",
+          "+12 staff level",
+          "+10 posted in the last two weeks (8 days ago)",
+          "+3 based in the United States",
+          "+0 0% of what the job asks is in your confirmed facts"
+        ],
+        "pending": [
+          "work rights: US role, visa yes"
+        ],
+        "seniority": "staff",
+        "visa": "yes",
+        "salary": {
+          "min": 210000.0,
+          "max": 260000.0,
+          "currency": "USD",
+          "period": "year",
+          "sek_year_min": 2226000.0,
+          "sek_year_max": 2756000.0,
+          "quote": "$210,000 - $260,000 per year",
+          "rates_as_of": "2026-10-01"
+        },
+        "match": {
+          "items": [
+            {
+              "text": "8+ years with Java",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "Java",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": 8,
+              "years_ok": false,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "Java",
+                "8+ years"
+              ]
+            },
+            {
+              "text": "Kafka and distributed systems",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "Kafka",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                },
+                {
+                  "skill": "Distributed systems",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "Kafka",
+                "Distributed systems"
+              ]
+            }
+          ],
+          "required_coverage": 0.0,
+          "nice_coverage": null,
+          "skill_match": 0.0,
+          "missing": [
+            "Java",
+            "8+ years",
+            "Kafka",
+            "Distributed systems"
+          ],
+          "unconfirmed": []
+        }
+      },
+      {
+        "id": 8,
+        "url": "https://jobs.ashbyhq.com/brightloop/aaaaaaaa-0000-4000-8000-000000000008",
+        "company": "Brightloop",
+        "title": "Software Engineer",
+        "location": "Amsterdam, Netherlands",
+        "region": "EU",
+        "age_days": null,
+        "score": 26,
+        "reasons": [
+          "+15 the title is an engineering role you look for",
+          "+5 based in Europe",
+          "+6 you may work there (EU/EEA)",
+          "+0 0% of what the job asks is in your confirmed facts"
+        ],
+        "pending": [
+          "posted date unknown"
+        ],
+        "seniority": "unknown",
+        "visa": "unknown",
+        "salary": {
+          "min": 60000.0,
+          "max": 75000.0,
+          "currency": "EUR",
+          "period": "year",
+          "sek_year_min": 678000.0,
+          "sek_year_max": 847500.0,
+          "quote": "€60,000 - €75,000",
+          "rates_as_of": "2026-10-01"
+        },
+        "match": {
+          "items": [
+            {
+              "text": "Ruby on Rails",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "Ruby",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "Ruby"
+              ]
+            },
+            {
+              "text": "SQL",
+              "class": "required",
+              "covers": [
+                {
+                  "skill": "SQL",
+                  "claim": null,
+                  "tier": "missing",
+                  "points": 0.0,
+                  "unverified": null,
+                  "state": "not_found",
+                  "alternative": false
+                }
+              ],
+              "years": null,
+              "years_ok": null,
+              "status": "missing",
+              "points": 0.0,
+              "missing": [
+                "SQL"
+              ]
+            }
+          ],
+          "required_coverage": 0.0,
+          "nice_coverage": null,
+          "skill_match": 0.0,
+          "missing": [
+            "Ruby",
+            "SQL"
+          ],
+          "unconfirmed": []
+        }
+      }
+    ]
+  }
+}
