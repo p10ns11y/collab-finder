@@ -341,6 +341,10 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
         : { ...aboutMe, languages: [...new Set([...aboutMe.languages, ...values])] };
     setAboutMe(next);
     saveAboutMeIfOptedIn(next);
+    if (stateKey !== 'ask' && (kind === 'place' || kind === 'workRights')) {
+      const nextBuilt = buildDirection({ description, pool, aboutMe: next, trackedMoves, keptIds, droppedIds, pastedMoves });
+      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+    }
   };
 
   const handleSaveAboutMe = (next: AboutMe) => {

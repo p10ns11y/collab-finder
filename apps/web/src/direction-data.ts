@@ -1,5 +1,7 @@
 import {
   match,
+  orderByPlace,
+  placePrefsFrom,
   STALE_DAYS,
   type HiddenRow,
   type MatchProfile,
@@ -511,9 +513,16 @@ export function buildDirection(params: {
       ...matchResult.groups.stretch,
     ];
     if (!emptyKinds.has('listing')) {
-      listingMoves = ranked
-        .map(r => toListingMove(r, rawById.get(r.id), now))
-        .sort((a, b) => Number(a.likelyStale) - Number(b.likelyStale));
+      const prefs = placePrefsFrom({
+        description: params.description,
+        cities: params.aboutMe.cities,
+        workAuthorizedIn: params.aboutMe.workAuthorizedIn,
+      });
+      listingMoves = orderByPlace(
+        ranked.map(r => toListingMove(r, rawById.get(r.id), now)),
+        prefs,
+        m => m.likelyStale,
+      );
       hiddenFlagged = matchResult.hidden.map(h => toFlaggedFromHidden(h, rawById.get(h.id), checkedFallback, now));
     }
   } else if (matchRes.error.kind === 'InputEmpty' || matchRes.error.kind === 'InputTooShort' || matchRes.error.kind === 'InputTooLong' || matchRes.error.kind === 'PiiDetected') {
