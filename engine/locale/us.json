@@ -6,17 +6,17 @@
       "kind": "job",
       "text": "Apply on the company's own careers page.",
       "source": [
-        { "id": "S8", "url": "https://www.careeronestop.org/Toolkit/Jobs/find-jobs-help.aspx" },
-        { "id": "S9", "url": "https://forwarddeployed.sh/locations/united-states" }
+        { "id": "S8", "url": "https://cdn.prod.website-files.com/6668a687e71e2722fccb8357/69c6a67c710b821d52b0d5d3_Greenhouse_Benchmark_Report_March2026_NorthAmerica.pdf" },
+        { "id": "S9", "url": "https://www.ashbyhq.com/talent-trends-report/reports/inbound" }
       ],
-      "as_of": "2027-01-01",
+      "as_of": "2026-03-01",
       "evidence": "measured"
     },
     {
       "kind": "people",
       "text": "Ask for a referral before you apply.",
       "source": [
-        { "id": "S10", "url": "https://www.bls.gov/careeroutlook/2017/article/new-career.htm" }
+        { "id": "S10", "url": "https://www.ashbyhq.com/talent-trends-report/reports/referrals" }
       ],
       "as_of": "2027-01-01",
       "evidence": "measured"
@@ -25,7 +25,7 @@
       "kind": "collaboration",
       "text": "Ask for a referral before you apply.",
       "source": [
-        { "id": "S10", "url": "https://www.bls.gov/careeroutlook/2017/article/new-career.htm" }
+        { "id": "S10", "url": "https://www.ashbyhq.com/talent-trends-report/reports/referrals" }
       ],
       "as_of": "2027-01-01",
       "evidence": "measured"
@@ -34,9 +34,9 @@
       "kind": "project",
       "text": "Post what you built and link it in your application.",
       "source": [
-        { "id": "S13", "url": "https://www.bls.gov/careeroutlook/2015/article/getting-back-to-work.htm" }
+        { "id": "S13", "url": "https://x.com/phprunner" }
       ],
-      "as_of": "2027-01-01",
+      "as_of": "2026-10-14",
       "evidence": "hypothesis"
     }
   ]

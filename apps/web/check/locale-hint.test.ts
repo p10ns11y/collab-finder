@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import sourcesFile from '../../../engine/locale/sources.json' with { type: 'json' };
 import { EMPTY_ABOUT_ME } from '../src/tracking-store.ts';
 import {
   COUNTRY_QUESTION,
@@ -25,6 +26,7 @@ test('A4: every rendered hint has a measured source and as_of, and hypothesis ro
   assert.equal(shownHint('SE', 'person')?.text, 'Ask someone you worked with for an introduction.');
   assert.equal(shownHint('US', 'person')?.text, 'Ask for a referral before you apply.');
   assert.equal(shownHint('US', 'project'), null);
+  assert.equal(shownHint('SE', 'study'), null);
   assert.equal(shownHint('US', 'study'), null);
   assert.equal(shownHint('US', 'skill'), null);
   const meetup = localeFiles()[0]?.hints.find(hint => hint.text === 'Go to a meetup in your field this month.');
@@ -50,11 +52,43 @@ test('A5: shown copy has no codes, rates, or trait lines', () => {
     shownHint('SE', 'listing')?.text ?? '',
     shownHint('US', 'listing')?.text ?? '',
     shownHint('SE', 'skill')?.text ?? '',
-    shownHint('SE', 'study')?.text ?? '',
+    shownHint('SE', 'project')?.text ?? '',
   ];
   for (const line of lines) {
     assert.doesNotMatch(line, /\b(?:SE|US|UK|EU)\b/);
     assert.doesNotMatch(line, /%|percent|in Sweden people|TODO|FIXME|lorem/i);
+  }
+});
+
+const STUDY_DATES: Readonly<Record<string, string>> = {
+  S1: '2024-05-01',
+  S2: '2026-03-03',
+  S6: '2025-01-22',
+  S8: '2026-03-01',
+  S9: '2025-06-01',
+  S13: '2026-10-14',
+};
+
+test('every hint source id and url is in sources.json, and dated sources keep the study date', () => {
+  const catalog = new Map(sourcesFile.sources.map(row => [row.id, row]));
+  assert.equal(catalog.size, 9);
+  for (const row of sourcesFile.sources) {
+    const date = STUDY_DATES[row.id];
+    if (date) assert.equal(row.as_of, date);
+    else assert.equal(row.as_of, undefined);
+  }
+  for (const file of localeFiles()) {
+    for (const hint of file.hints) {
+      const dated: string[] = [];
+      for (const item of hint.source) {
+        const row = catalog.get(item.id);
+        assert.ok(row);
+        assert.equal(row.url, item.url);
+        const date = STUDY_DATES[item.id];
+        if (date) dated.push(date);
+      }
+      if (dated.length > 0) assert.equal(hint.as_of, dated.reduce((latest, date) => (date > latest ? date : latest)));
+    }
   }
 });
 

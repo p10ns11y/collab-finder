@@ -106,7 +106,8 @@ test('A4: rendered hints stay measured and hypothesis lines never show', async (
   await expect(page.getByTestId('locale-hint-line')).toHaveText('Mention this skill in your personal letter.');
   await page.getByTestId('view-study').click();
   await openKind(page, 'study');
-  await expect(page.getByTestId('locale-hint-line')).toHaveText("Check Arbetsförmedlingen's guidance for this field.");
+  await expect(page.getByTestId('locale-hint')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText("Check Arbetsförmedlingen's guidance for this field.");
   await page.getByTestId('view-project').click();
   await openKind(page, 'project');
   await expect(page.getByTestId('locale-hint-line')).toHaveText('Show this work when you contact a team directly.');
