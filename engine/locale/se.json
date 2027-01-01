@@ -1,0 +1,64 @@
+{
+  "locale": "SE",
+  "as_of": "2027-01-01",
+  "hints": [
+    {
+      "kind": "job",
+      "text": "Contact the team directly if no ad fits.",
+      "source": [
+        { "id": "S1", "url": "https://www.svensktnaringsliv.se/sakomraden/utbildning/cv1bq8_rekryteringsvagar-2024_2pdf_1214770.html" },
+        { "id": "S2", "url": "https://www.svensktnaringsliv.se/sakomraden/foretagsjuridik/912q8e_rekryteringsenkat-2025_2026-webbpdf_1249216.html/Rekryteringsenkat+2025_2026+Webb.pdf" },
+        { "id": "S6", "url": "https://arbetsformedlingen.se/for-arbetssokande/tips-inspiration-och-nyheter/artiklar/2025-01-22-sa-hittar-du-de-dolda-jobben" }
+      ],
+      "as_of": "2026-03-03",
+      "evidence": "measured"
+    },
+    {
+      "kind": "people",
+      "text": "Ask someone you worked with for an introduction.",
+      "source": [
+        { "id": "S1", "url": "https://www.svensktnaringsliv.se/sakomraden/utbildning/cv1bq8_rekryteringsvagar-2024_2pdf_1214770.html" },
+        { "id": "S2", "url": "https://www.svensktnaringsliv.se/sakomraden/foretagsjuridik/912q8e_rekryteringsenkat-2025_2026-webbpdf_1249216.html/Rekryteringsenkat+2025_2026+Webb.pdf" }
+      ],
+      "as_of": "2026-03-03",
+      "evidence": "measured"
+    },
+    {
+      "kind": "collaboration",
+      "text": "Ask someone you worked with for an introduction.",
+      "source": [
+        { "id": "S1", "url": "https://www.svensktnaringsliv.se/sakomraden/utbildning/cv1bq8_rekryteringsvagar-2024_2pdf_1214770.html" },
+        { "id": "S2", "url": "https://www.svensktnaringsliv.se/sakomraden/foretagsjuridik/912q8e_rekryteringsenkat-2025_2026-webbpdf_1249216.html/Rekryteringsenkat+2025_2026+Webb.pdf" }
+      ],
+      "as_of": "2026-03-03",
+      "evidence": "measured"
+    },
+    {
+      "kind": "project",
+      "text": "Show this work when you contact a team directly.",
+      "source": [
+        { "id": "S6", "url": "https://arbetsformedlingen.se/for-arbetssokande/tips-inspiration-och-nyheter/artiklar/2025-01-22-sa-hittar-du-de-dolda-jobben" }
+      ],
+      "as_of": "2025-01-22",
+      "evidence": "measured"
+    },
+    {
+      "kind": "skill",
+      "text": "Mention this skill in your personal letter.",
+      "source": [
+        { "id": "S34", "url": "https://arbetsformedlingen.se/personligtbrev" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "people",
+      "text": "Go to a meetup in your field this month.",
+      "source": [
+        { "id": "S7", "url": "https://www.meetup.com/sthlm-tech-meetup/" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "hypothesis"
+    }
+  ]
+}
