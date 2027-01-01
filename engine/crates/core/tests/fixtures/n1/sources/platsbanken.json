@@ -1,0 +1,3 @@
+{"hits": [
+ {"webpage_url": "https://arbetsformedlingen.se/platsbanken/annonser/900001", "headline": "Systemutvecklare", "employer": {"name": "Exempel AB"}, "publication_date": "2026-10-14T00:00:00", "workplace_address": {"municipality": "Malmö"}},
+ {"webpage_url": "https://arbetsformedlingen.se/platsbanken/annonser/900002", "headline": "Testare", "employer": {"name": "Exempel AB"}, "publication_date": "2026-10-14T00:00:00", "workplace_address": {"municipality": "Malmö"}, "removed": true}]}

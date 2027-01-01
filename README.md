@@ -4,7 +4,7 @@ kanithanj.ai (formerly collab-finder): deterministic firm and warm-path facts fo
 
 Steering: [docs/STEERING.md](docs/STEERING.md)
 
-The desktop frontend is in `apps/desktop`. The public site is `apps/web`. Shared matching code is in `packages/core`. The Rust/Tauri crate stays in `src-tauri`.
+The desktop frontend is in `apps/desktop`. The public site is `apps/web`. Shared matching code is in `packages/core`. The Rust/Tauri crate stays in `src-tauri`. The hiring-study engine crates `kanithanj-core` and `kanithanj-s1` live in `engine/`.
 
 Every merge to `main` builds `apps/web` on Vercel and deploys the public site at https://kanithanj-ai.vercel.app with the public job pool. The deployment build and the checks that can fail it are described in [apps/web/README.md#deployment](apps/web/README.md#deployment).
 
@@ -64,5 +64,6 @@ See [docs/ci.md](docs/ci.md) for CI jobs.
 | [docs/tauri-commands.md](docs/tauri-commands.md) | IPC / invoke reference |
 | [docs/system-one-jev.md](docs/system-one-jev.md) | System One + Two hunt loop (Fit Reflex note) |
 | [docs/release.md](docs/release.md) | Tag → GitHub Release binary |
+| [engine/README.md](engine/README.md) | Engine crates `core` and `s1`: what they do, and how to build and test |
 
 Private tool for p10ns11y.

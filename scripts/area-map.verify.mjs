@@ -33,6 +33,7 @@ const AREA_IDS = [
   'ops',
   'kanithanj-v0',
   'docs',
+  'engine',
 ]
 
 function run(config, files) {

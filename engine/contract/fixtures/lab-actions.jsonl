@@ -1,0 +1,6 @@
+{"action": "approve", "target": "pick", "run_id": "run-0007", "step": "pick", "id": "j1"}
+{"action": "approve", "target": "answer", "run_id": "run-0007", "step": "pack", "answer_id": "incident"}
+{"action": "undo_fill", "run_id": "run-0007", "step": "apply", "field": "phone"}
+{"action": "show_field", "run_id": "run-0007", "step": "apply", "field": "start_date"}
+{"action": "confirm_submitted", "run_id": "run-0007", "step": "confirm"}
+{"action": "not_yet", "run_id": "run-0007", "step": "confirm"}

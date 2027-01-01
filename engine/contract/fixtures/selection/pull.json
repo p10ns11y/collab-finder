@@ -1,0 +1,365 @@
+{
+ "note": "Subset of a real public pull (Ashby/Greenhouse public job-board APIs, fetched 2026-10-19 22:34 UTC); last row is a synthetic URL-variant duplicate for the dedupe test.",
+ "fetched": "2026-10-19T22:34:57.116300+00:00",
+ "boards_ok": {
+  "anthropic": true,
+  "baseten": true,
+  "cohere": true,
+  "cursor": true,
+  "elevenlabs": true,
+  "lovable": true,
+  "mentimeter": true,
+  "modal": true,
+  "resend": true,
+  "spacex": true,
+  "stripe": true,
+  "truecaller": true,
+  "xai": true,
+  "klarna": false,
+  "mistral": false
+ },
+ "roles": [
+  {
+   "co": "elevenlabs",
+   "ats": "ashby",
+   "title": "Full-Stack Engineer (Backend Leaning)",
+   "loc": "United Kingdom",
+   "remote": true,
+   "age": 12,
+   "url": "https://jobs.ashbyhq.com/elevenlabs/c7d59014-b918-4c15-ae33-79f5c9f2cf9f"
+  },
+  {
+   "co": "elevenlabs",
+   "ats": "ashby",
+   "title": "Forward Deployed Engineer - Software Engineer - USA",
+   "loc": "San Francisco",
+   "remote": true,
+   "age": 5,
+   "url": "https://jobs.ashbyhq.com/elevenlabs/6c4c57c1-ec72-42ba-af3a-eb7aebbde2e6"
+  },
+  {
+   "co": "elevenlabs",
+   "ats": "ashby",
+   "title": "Full-Stack Engineer",
+   "loc": "United Kingdom",
+   "remote": true,
+   "age": 773,
+   "url": "https://jobs.ashbyhq.com/elevenlabs/6a530871-b6c6-4783-ac6b-69cc3b084192"
+  },
+  {
+   "co": "cursor",
+   "ats": "ashby",
+   "title": "Software Engineer, Growth ",
+   "loc": "San Francisco",
+   "remote": false,
+   "age": 354,
+   "url": "https://jobs.ashbyhq.com/cursor/0ec39ed7-a5dc-4551-bb26-b7f4f9fb4a74"
+  },
+  {
+   "co": "cursor",
+   "ats": "ashby",
+   "title": "Software Engineer, RL Data",
+   "loc": "San Francisco",
+   "remote": false,
+   "age": 7,
+   "url": "https://jobs.ashbyhq.com/cursor/aef8f0e7-37cd-4d6e-96c9-3af72f588bae"
+  },
+  {
+   "co": "cursor",
+   "ats": "ashby",
+   "title": "Software Engineer, Infrastructure",
+   "loc": "San Francisco",
+   "remote": false,
+   "age": 195,
+   "url": "https://jobs.ashbyhq.com/cursor/6d576a09-f30d-4e5e-bb58-5d7ef56cb511"
+  },
+  {
+   "co": "lovable",
+   "ats": "ashby",
+   "title": "Software Engineer, Platform (Developer Experience)",
+   "loc": "Stockholm",
+   "remote": false,
+   "age": 347,
+   "url": "https://jobs.ashbyhq.com/lovable/99f2854e-4937-4227-b96a-81269b5f871d"
+  },
+  {
+   "co": "lovable",
+   "ats": "ashby",
+   "title": "Software Engineer, Platform (Infrastructure)",
+   "loc": "Stockholm",
+   "remote": false,
+   "age": 347,
+   "url": "https://jobs.ashbyhq.com/lovable/920b4099-00bc-4d5e-9469-2c955ef3a662"
+  },
+  {
+   "co": "lovable",
+   "ats": "ashby",
+   "title": "Product Manager (Agents) ",
+   "loc": "Stockholm",
+   "remote": false,
+   "age": 67,
+   "url": "https://jobs.ashbyhq.com/lovable/1140665c-a426-49d5-bcdd-f78560efe50d"
+  },
+  {
+   "co": "resend",
+   "ats": "ashby",
+   "title": "Software Engineer, Developer Tools",
+   "loc": "Americas",
+   "remote": true,
+   "age": 18,
+   "url": "https://jobs.ashbyhq.com/resend/53d3710a-2d55-42ac-ba90-cdfd306bf560"
+  },
+  {
+   "co": "resend",
+   "ats": "ashby",
+   "title": "Software Engineer, Developer Tools",
+   "loc": "Europe",
+   "remote": true,
+   "age": 18,
+   "url": "https://jobs.ashbyhq.com/resend/2e3d92c5-79d9-4511-8faf-e2326e7a081e"
+  },
+  {
+   "co": "resend",
+   "ats": "ashby",
+   "title": "Software Engineer, Trust & Safety ",
+   "loc": "Europe",
+   "remote": true,
+   "age": 11,
+   "url": "https://jobs.ashbyhq.com/resend/73a37f4c-02d9-40e4-a116-70507ed413b9"
+  },
+  {
+   "co": "modal",
+   "ats": "ashby",
+   "title": "Forward Deployed Engineer - ML",
+   "loc": "New York",
+   "remote": null,
+   "age": 238,
+   "url": "https://jobs.ashbyhq.com/modal/9fadb51f-ce11-41b1-84d5-470e66cc8ee9"
+  },
+  {
+   "co": "modal",
+   "ats": "ashby",
+   "title": "Forward Deployed Engineer - Systems",
+   "loc": "New York",
+   "remote": false,
+   "age": 391,
+   "url": "https://jobs.ashbyhq.com/modal/cbbbee50-3d3b-4873-8ae8-ff4b885b8e54"
+  },
+  {
+   "co": "xai",
+   "ats": "greenhouse",
+   "title": "Exceptional Software Engineer",
+   "loc": " Palo Alto, CA",
+   "remote": null,
+   "age": 361,
+   "url": "https://job-boards.greenhouse.io/xai/jobs/4956028007"
+  },
+  {
+   "co": "xai",
+   "ats": "greenhouse",
+   "title": "Software Engineer, Ads Product ",
+   "loc": " Palo Alto, CA",
+   "remote": null,
+   "age": 139,
+   "url": "https://job-boards.greenhouse.io/xai/jobs/5152408007"
+  },
+  {
+   "co": "xai",
+   "ats": "greenhouse",
+   "title": "Software Engineer - Consumer Subscriptions",
+   "loc": " Palo Alto, CA",
+   "remote": null,
+   "age": 186,
+   "url": "https://job-boards.greenhouse.io/xai/jobs/5109691007"
+  },
+  {
+   "co": "spacex",
+   "ats": "greenhouse",
+   "title": "AI Security Software Engineer (Starshield)",
+   "loc": "Washington, DC",
+   "remote": null,
+   "age": 10,
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880570002?gh_jid=8880570002"
+  },
+  {
+   "co": "spacex",
+   "ats": "greenhouse",
+   "title": "AI Security Software Engineer (Starshield)",
+   "loc": "Hawthorne, CA",
+   "remote": null,
+   "age": 10,
+   "url": "https://boards.greenhouse.io/spacex/jobs/8880556002?gh_jid=8880556002"
+  },
+  {
+   "co": "spacex",
+   "ats": "greenhouse",
+   "title": "Application Software Engineer",
+   "loc": "Starbase, TX",
+   "remote": null,
+   "age": 114,
+   "url": "https://boards.greenhouse.io/spacex/jobs/8611118002?gh_jid=8611118002"
+  },
+  {
+   "co": "mentimeter",
+   "ats": "greenhouse",
+   "title": "Product Engineer",
+   "loc": "Stockholm",
+   "remote": null,
+   "age": 14,
+   "url": "https://job-boards.eu.greenhouse.io/mentimeter/jobs/4997702101"
+  },
+  {
+   "co": "anthropic",
+   "ats": "greenhouse",
+   "title": "Applied AI Architect",
+   "loc": "Bangalore, India",
+   "remote": null,
+   "age": 11,
+   "url": "https://job-boards.greenhouse.io/anthropic/jobs/5443882008"
+  },
+  {
+   "co": "anthropic",
+   "ats": "greenhouse",
+   "title": "Applied AI Architect",
+   "loc": "Mumbai, India",
+   "remote": null,
+   "age": 28,
+   "url": "https://job-boards.greenhouse.io/anthropic/jobs/5424310008"
+  },
+  {
+   "co": "anthropic",
+   "ats": "greenhouse",
+   "title": "Applied AI Architect",
+   "loc": "Tokyo, Japan",
+   "remote": null,
+   "age": 269,
+   "url": "https://job-boards.greenhouse.io/anthropic/jobs/5076109008"
+  },
+  {
+   "co": "cohere",
+   "ats": "ashby",
+   "title": "Senior Full-Stack Engineer, Internal Applications ",
+   "loc": "Toronto",
+   "remote": true,
+   "age": 34,
+   "url": "https://jobs.ashbyhq.com/cohere/7133d205-5421-4336-a8e2-6037b5f55073"
+  },
+  {
+   "co": "cohere",
+   "ats": "ashby",
+   "title": "Forward Deployed Engineer, Infrastructure Specialist (Middle East)",
+   "loc": "Middle East",
+   "remote": true,
+   "age": 39,
+   "url": "https://jobs.ashbyhq.com/cohere/291e5dee-dcda-49e6-a1b6-dae0d48f80af"
+  },
+  {
+   "co": "cohere",
+   "ats": "ashby",
+   "title": "Forward Deployed Engineer, Agentic Platform (Europe)",
+   "loc": "Europe",
+   "remote": true,
+   "age": 160,
+   "url": "https://jobs.ashbyhq.com/cohere/2d256112-b336-4539-8133-a0bf7f6698f0"
+  },
+  {
+   "co": "baseten",
+   "ats": "ashby",
+   "title": "Software Engineer - Dedicated Inference",
+   "loc": "San Francisco",
+   "remote": true,
+   "age": 832,
+   "url": "https://jobs.ashbyhq.com/baseten/fc6e5f2e-eb2d-4a6c-8a51-8422e8662bde"
+  },
+  {
+   "co": "baseten",
+   "ats": "ashby",
+   "title": "Forward Deployed Engineer",
+   "loc": "San Francisco",
+   "remote": true,
+   "age": 935,
+   "url": "https://jobs.ashbyhq.com/baseten/84c1801c-1a65-49fb-aaaa-beeafd530e7e"
+  },
+  {
+   "co": "baseten",
+   "ats": "ashby",
+   "title": "Software Engineer - Infrastructure",
+   "loc": "San Francisco",
+   "remote": true,
+   "age": 588,
+   "url": "https://jobs.ashbyhq.com/baseten/ae64d1d4-7b0a-4be4-8d77-7f5ce63849a7"
+  },
+  {
+   "co": "truecaller",
+   "ats": "greenhouse",
+   "title": "Senior Customer Support Agent - Social Media",
+   "loc": "Bangalore",
+   "remote": null,
+   "age": 75,
+   "url": "https://job-boards.greenhouse.io/truecaller/jobs/8108146"
+  },
+  {
+   "co": "truecaller",
+   "ats": "greenhouse",
+   "title": "Senior Software Engineer, Android",
+   "loc": "Stockholm, Sweden",
+   "remote": null,
+   "age": 124,
+   "url": "https://job-boards.greenhouse.io/truecaller/jobs/8012372"
+  },
+  {
+   "co": "truecaller",
+   "ats": "greenhouse",
+   "title": "Senior Software Engineer Backend ",
+   "loc": "Sweden",
+   "remote": null,
+   "age": 119,
+   "url": "https://job-boards.greenhouse.io/truecaller/jobs/8020192"
+  },
+  {
+   "co": "stripe",
+   "ats": "greenhouse",
+   "title": "Full Stack Engineer, Enterprise Engineering",
+   "loc": "N/A",
+   "remote": null,
+   "age": 20,
+   "url": "https://stripe.com/jobs/search?gh_jid=8214618"
+  },
+  {
+   "co": "stripe",
+   "ats": "greenhouse",
+   "title": "Full Stack Engineer, Enterprise Engineering",
+   "loc": "N/A",
+   "remote": null,
+   "age": 20,
+   "url": "https://stripe.com/jobs/search?gh_jid=8214616"
+  },
+  {
+   "co": "stripe",
+   "ats": "greenhouse",
+   "title": "Software Engineer",
+   "loc": "Seattle, WA",
+   "remote": null,
+   "age": 17,
+   "url": "https://stripe.com/jobs/search?gh_jid=8249901"
+  },
+  {
+   "co": "stripe",
+   "ats": "greenhouse",
+   "title": "Software Engineer",
+   "loc": "Seattle, WA",
+   "remote": null,
+   "age": 10,
+   "url": "https://stripe.com/jobs/search?gh_jid=8267736"
+  },
+  {
+   "co": "elevenlabs",
+   "ats": "ashby",
+   "title": "Full-Stack Engineer (Backend Leaning)",
+   "loc": "United Kingdom",
+   "remote": true,
+   "age": 12,
+   "url": "https://jobs.ashbyhq.com/elevenlabs/c7d59014-b918-4c15-ae33-79f5c9f2cf9f/?utm_source=x"
+  }
+ ]
+}

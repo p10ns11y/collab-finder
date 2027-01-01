@@ -1,0 +1,142 @@
+{
+ "note": "Bundled lexicon for prepare text_fit. title_families, family_skills and skill_vocab match the select scorer; extra keys describe component caps, skill tiers and penalties.",
+ "title_families": {
+  "fullstack": "full.?stack",
+  "frontend": "front.?end|frontend|web",
+  "product": "product engineer",
+  "agentic": "agent|applied|forward deployed|\\bllm\\b|\\bai engineer\\b|\\bai/ml engineer\\b",
+  "general": "software engineer|member of technical staff"
+ },
+ "family_skills": {
+  "fullstack": [
+   "skill:typescript",
+   "skill:react"
+  ],
+  "frontend": [
+   "skill:typescript",
+   "skill:react"
+  ],
+  "product": [
+   "skill:typescript",
+   "skill:react"
+  ],
+  "agentic": [
+   "niche:agentic-hitl",
+   "skill:mcp"
+  ],
+  "general": [
+   "skill:typescript"
+  ]
+ },
+ "skill_vocab": {
+  "vocab:go": [
+   "golang",
+   "go,",
+   "go/",
+   "(go)"
+  ],
+  "vocab:java": [
+   "java"
+  ],
+  "vocab:kotlin": [
+   "kotlin"
+  ],
+  "vocab:scala": [
+   "scala"
+  ],
+  "vocab:ruby": [
+   "ruby",
+   "rails"
+  ],
+  "vocab:cpp": [
+   "c++"
+  ],
+  "vocab:csharp": [
+   "c#",
+   ".net"
+  ],
+  "vocab:swift": [
+   "swift"
+  ],
+  "vocab:php": [
+   "php"
+  ],
+  "vocab:node": [
+   "node",
+   "node.js",
+   "nodejs"
+  ],
+  "vocab:kubernetes": [
+   "kubernetes",
+   "k8s"
+  ],
+  "vocab:postgres": [
+   "postgres",
+   "postgresql"
+  ],
+  "vocab:graphql": [
+   "graphql"
+  ],
+  "vocab:aws": [
+   "aws"
+  ],
+  "vocab:gcp": [
+   "gcp"
+  ],
+  "vocab:terraform": [
+   "terraform"
+  ],
+  "vocab:c": [
+   "embedded c",
+   "plain c",
+   "c/c++"
+  ],
+  "vocab:rtos": [
+   "rtos"
+  ],
+  "vocab:firmware": [
+   "firmware",
+   "microcontroller"
+  ],
+  "vocab:pytorch": [
+   "pytorch"
+  ],
+  "vocab:pandas": [
+   "pandas"
+  ],
+  "vocab:tensorflow": [
+   "tensorflow"
+  ]
+ },
+ "component_max": {
+  "skills": 50,
+  "seniority": 25,
+  "domain": 25
+ },
+ "title_family_skill_scale": 0.7,
+ "title_only_total_cap": 50,
+ "skill_weights": {
+  "required_core": 3.0,
+  "required_peripheral": 1.0,
+  "nice_core": 1.0,
+  "nice_peripheral": 0.5
+ },
+ "core_skills": [
+  "skill:typescript",
+  "skill:react",
+  "skill:javascript",
+  "skill:python",
+  "skill:rust",
+  "skill:node"
+ ],
+ "penalties": {
+  "required_core": 8,
+  "required_peripheral": 4,
+  "language": 12,
+  "location": 10,
+  "clearance": 15,
+  "degree": 8,
+  "years": 10,
+  "seniority_gap": 15
+ }
+}

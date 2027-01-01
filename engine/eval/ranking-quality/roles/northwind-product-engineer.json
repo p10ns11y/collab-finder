@@ -1,0 +1,16 @@
+{
+  "posting_id": "northwind-product-engineer",
+  "url": "https://example.test/jobs/northwind-product-engineer",
+  "firm": "Northwind Labs",
+  "title": "Senior Product Engineer",
+  "source": "file",
+  "fetched_at": "2026-11-13T12:00:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-11-01T00:00:00+00:00",
+  "location": "Example City",
+  "country": "XX",
+  "remote": true,
+  "work_permit": "yes",
+  "description": "Requirements: TypeScript, React and Python. You will build product features end to end with the design group.\nNice to have: Kubernetes.\nThis is a product engineering seat on a developer-facing product."
+}

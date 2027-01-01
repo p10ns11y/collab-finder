@@ -1,0 +1,16 @@
+{
+  "posting_id": "brightline-staff-pe",
+  "url": "https://example.test/jobs/brightline-staff-pe",
+  "firm": "Brightline Robotics",
+  "title": "Staff Product Engineer",
+  "source": "file",
+  "fetched_at": "2026-11-13T12:00:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-11-01T00:00:00+00:00",
+  "location": "Example City",
+  "country": "XX",
+  "remote": true,
+  "work_permit": "yes",
+  "description": "What we're looking for: TypeScript, React, Node, Postgres and GraphQL. You will lead product engineering on a multi-sided product.\nNice to have: a public writing habit."
+}

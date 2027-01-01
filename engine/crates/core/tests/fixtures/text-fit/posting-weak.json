@@ -1,0 +1,16 @@
+{
+  "posting_id": "acme-embedded",
+  "url": "https://example.test/jobs/acme-embedded",
+  "firm": "Acme",
+  "title": "Embedded Firmware Engineer",
+  "source": "file",
+  "fetched_at": "2026-10-17T19:47:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-10-16T00:00:00+00:00",
+  "location": "Example City",
+  "country": "XX",
+  "remote": true,
+  "work_permit": "yes",
+  "description": "Requirements: Embedded C, RTOS and firmware. You will write microcontroller firmware."
+}

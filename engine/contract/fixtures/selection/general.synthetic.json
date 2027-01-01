@@ -1,0 +1,43 @@
+{
+ "note": "Synthetic general-layer facts for tests. Values 0..1 with a basis; missing = unknown.",
+ "postings": {
+  "elevenlabs": {
+   "skill_match": {
+    "must_have_overlap": {
+     "value": 0.8,
+     "basis": "synthetic"
+    }
+   },
+   "process_cost": {
+    "rounds": {
+     "value": 0.6,
+     "basis": "synthetic"
+    },
+    "time_to_offer": {
+     "value": 0.9,
+     "basis": "synthetic"
+    }
+   },
+   "culture": {
+    "culture_signals": {
+     "value": 0.7,
+     "basis": "synthetic"
+    }
+   }
+  },
+  "cursor": {
+   "skill_match": {
+    "must_have_overlap": {
+     "value": 0.7,
+     "basis": "synthetic"
+    }
+   },
+   "red_flags": [
+    {
+     "hard": true,
+     "reason": "synthetic hard flag"
+    }
+   ]
+  }
+ }
+}

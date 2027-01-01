@@ -1,0 +1,21 @@
+[package]
+name = "kanithanj-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+sha2.workspace = true
+chrono.workspace = true
+url.workspace = true
+kanithanj-s1 = { path = "../s1" }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints.rust]
+dead_code = "deny"
+unused = "deny"

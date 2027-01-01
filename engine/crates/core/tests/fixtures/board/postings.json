@@ -1,0 +1,5 @@
+[
+ {"url": "https://jobs.example.com/acme/1111?utm_source=board", "title": "Full-Stack Engineer (TypeScript)", "company": "Acme Synthetic", "location": "Remote (Europe)", "description": "Synthetic posting text for tests.", "posted": "2026-10-20"},
+ {"url": "https://jobs.example.com/borealis/2222", "title": "Frontend Engineer", "firm": "Borealis Synthetic", "location": "Stockholm, on-site", "posted": "2026-10-22T09:00:00+00:00"},
+ {"url": "https://jobs.example.com/cobalt/3333", "title": "Platform Engineer", "company": "Cobalt Synthetic"}
+]

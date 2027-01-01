@@ -1,0 +1,41 @@
+co,hq_country,us_founded,hq_source,hq_confidence
+anthropic,US,yes,"public company info (company site, Wikipedia); San Francisco",0.95
+attio,GB,no,"public company info (company site); London",0.85
+baseten,US,yes,"public company info (company site); San Francisco",0.9
+browserbase,US,yes,"public company info (company site); San Francisco",0.85
+cloudflare,US,yes,"SEC filings (NYSE: NET); San Francisco",0.95
+cohere,CA,no,"public company info (company site, Wikipedia); Toronto",0.9
+cursor,US,yes,"public company info (Anysphere Inc.); San Francisco",0.9
+datadog,US,yes,"SEC filings (NASDAQ: DDOG); New York",0.95
+decagon,US,yes,"public company info (company site); San Francisco",0.85
+e2b,US,no,"public company info (FoundryLabs Inc.); San Francisco, founded in Czechia",0.6
+elevenlabs,US,no,"public company info (Wikipedia); New York HQ, London office, founded by Polish founders",0.6
+figma,US,yes,"SEC filings (NYSE: FIG); San Francisco",0.95
+gitlab,US,no,"SEC filings (NASDAQ: GTLB); San Francisco, all-remote, founded in Ukraine/Netherlands",0.9
+incident,GB,no,"public company info (incident.io); London",0.85
+langchain,US,yes,"public company info (company site); San Francisco",0.85
+linear,US,yes,"public company info (company site); San Francisco",0.85
+lovable,SE,no,"public company info (company site); Stockholm",0.95
+mentimeter,SE,no,"public company info (company site); Stockholm",0.95
+modal,US,yes,"public company info (company site); New York",0.85
+n8n,DE,no,"public company info (company site); Berlin",0.9
+perplexity,US,yes,"public company info (company site); San Francisco",0.9
+posthog,US,yes,"public company info (PostHog Inc., Y Combinator); San Francisco, all-remote, team largely UK",0.6
+replit,US,yes,"public company info (company site); San Francisco",0.9
+resend,US,yes,"public company info (company site, Y Combinator); San Francisco",0.8
+sierra,US,yes,"public company info (company site); San Francisco",0.9
+spacex,US,yes,"public company info (company site); Starbase, Texas",0.95
+stripe,US,no,"public company info (Wikipedia); dual HQ San Francisco and Dublin, founded in Palo Alto by Irish founders",0.8
+supabase,US,no,"public company info (Supabase Inc.); San Francisco, all-remote, founded in Singapore",0.6
+synthesia,GB,no,"public company info (company site); London",0.9
+truecaller,SE,no,"Nasdaq Stockholm listing (TRUE B); Stockholm",0.95
+vapi,US,yes,"public company info (company site); San Francisco",0.8
+vercel,US,yes,"public company info (company site); San Francisco",0.9
+xai,US,yes,"public company info (xAI Corp.); Palo Alto",0.95
+legora,SE,no,"public company info (company site); Stockholm",0.9
+ashby,US,yes,"public company info (company site, Y Combinator); San Francisco",0.85
+qred,SE,no,"public company info (company site); Malmö",0.9
+proposales,SE,no,"public company info (company site); Stockholm",0.85
+epidemic sound,SE,no,"public company info (company site); Stockholm",0.95
+neko health,SE,no,"public company info (company site); Stockholm",0.9
+instabee,SE,no,"public company info (company site); Stockholm",0.85

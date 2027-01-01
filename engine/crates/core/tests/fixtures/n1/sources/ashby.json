@@ -1,0 +1,3 @@
+{"jobs": [
+ {"jobUrl": "https://jobs.ashbyhq.com/contoso/x1", "title": "SI Engineer", "publishedAt": "2026-10-17T08:00:00Z", "location": "Remote - EU", "isListed": true, "isRemote": true},
+ {"jobUrl": "https://jobs.ashbyhq.com/contoso/x2", "title": "Staff SI Engineer", "publishedAt": "2026-10-18T08:00:00Z", "location": "London", "isListed": true}]}

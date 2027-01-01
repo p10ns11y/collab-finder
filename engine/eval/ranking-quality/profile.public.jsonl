@@ -1,0 +1,19 @@
+{"id":"skill:typescript","type":"Skill","visibility":"public","label":"TypeScript","aliases":["typescript","ts"]}
+{"id":"skill:react","type":"Skill","visibility":"public","label":"React","aliases":["react","reactjs"]}
+{"id":"skill:python","type":"Skill","visibility":"public","label":"Python","aliases":["python"]}
+{"id":"skill:rust","type":"Skill","visibility":"public","label":"Rust","aliases":["rust"]}
+{"id":"skill:javascript","type":"Skill","visibility":"public","label":"JavaScript","aliases":["javascript","js"]}
+{"id":"skill:next-js","type":"Skill","visibility":"public","label":"Next.js","aliases":["nextjs","next.js"]}
+{"id":"skill:mcp","type":"Skill","visibility":"public","label":"MCP","aliases":["mcp"]}
+{"id":"skill:sqlite","type":"Skill","visibility":"public","label":"SQLite","aliases":["sqlite"]}
+{"id":"skill:tailwind-css","type":"Skill","visibility":"public","label":"Tailwind CSS","aliases":["tailwind","tailwindcss"]}
+{"id":"skill:shell","type":"Skill","visibility":"public","label":"Shell","aliases":["shell","bash"]}
+{"id":"niche:agentic-hitl","type":"Niche","visibility":"public","label":"Agentic tooling where a person approves before anything ships"}
+{"id":"domain:product","type":"Domain","visibility":"public","label":"product"}
+{"id":"domain:fullstack","type":"Domain","visibility":"public","label":"fullstack"}
+{"id":"domain:frontend","type":"Domain","visibility":"public","label":"frontend"}
+{"id":"domain:agentic","type":"Domain","visibility":"public","label":"agentic"}
+{"id":"domain:devtools","type":"Domain","visibility":"public","label":"devtools"}
+{"id":"seniority:senior","type":"Seniority","visibility":"public","label":"senior","years":8}
+{"id":"lang:english","type":"Language","visibility":"public","label":"english"}
+{"id":"loc:example-city","type":"Location","visibility":"public","label":"Example City"}

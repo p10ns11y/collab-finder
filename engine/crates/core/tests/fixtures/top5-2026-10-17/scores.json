@@ -1,0 +1,33 @@
+{
+ "note": "Scores are hand rubric estimates from 16 Oct (collab-finder dual-fit rules), not app output; null = never scored.",
+ "scores": {
+  "resend": {
+   "score": 82,
+   "kind": "rubric_estimate"
+  },
+  "legora": {
+   "score": null,
+   "kind": "unknown"
+  },
+  "elevenlabs": {
+   "score": 74,
+   "kind": "rubric_estimate"
+  },
+  "pleo": {
+   "score": 79,
+   "kind": "rubric_estimate"
+  },
+  "lovable": {
+   "score": null,
+   "kind": "unknown"
+  },
+  "modal": {
+   "score": 64,
+   "kind": "rubric_estimate"
+  },
+  "enode": {
+   "score": null,
+   "kind": "unknown"
+  }
+ }
+}

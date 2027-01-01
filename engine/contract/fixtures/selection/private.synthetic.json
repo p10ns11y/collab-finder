@@ -1,0 +1,50 @@
+{
+ "note": "SYNTHETIC test fixture. The real file (work rights, applications, outcomes) lives on the box and is passed at runtime with --private.",
+ "work_rights": {
+  "SE": "yes",
+  "EU": "yes",
+  "UK": "sponsor",
+  "US": "sponsor",
+  "AM": "sponsor",
+  "AS": "sponsor",
+  "ME": "sponsor",
+  "OC": "sponsor",
+  "AF": "sponsor"
+ },
+ "remote_region": "SE",
+ "home_city": "Stockholm",
+ "reject_window_days": 90,
+ "history": [
+  {
+   "company": "fabrikam",
+   "role": "Product Engineer",
+   "outcome": "rejected",
+   "at": "2026-10-01"
+  },
+  {
+   "company": "contoso",
+   "role": "Frontend Engineer",
+   "outcome": "waiting",
+   "at": "2026-10-10"
+  }
+ ],
+ "countries": {
+  "japan": {
+   "region": "AS",
+   "work_rights": "sponsor"
+  },
+  "germany": {
+   "region": "EU"
+  },
+  "france": {
+   "region": "EU"
+  },
+  "korea": {
+   "region": "AS",
+   "work_rights": "sponsor"
+  },
+  "canada": {
+   "region": "AM"
+  }
+ }
+}

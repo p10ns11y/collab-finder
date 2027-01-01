@@ -1,0 +1,11 @@
+{
+  "seniority": "senior",
+  "years": 8,
+  "domains": ["product", "fullstack", "frontend", "agentic", "devtools"],
+  "languages": ["english"],
+  "location": "Example City",
+  "country": "XX",
+  "onsite_ok": ["example city", "remote"],
+  "clearance": false,
+  "degrees": ["msc", "bsc"]
+}

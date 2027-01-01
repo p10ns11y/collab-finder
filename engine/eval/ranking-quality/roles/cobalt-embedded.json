@@ -1,0 +1,16 @@
+{
+  "posting_id": "cobalt-embedded",
+  "url": "https://example.test/jobs/cobalt-embedded",
+  "firm": "Cobalt Harbor",
+  "title": "Senior Embedded Firmware Engineer",
+  "source": "file",
+  "fetched_at": "2026-11-13T12:00:00+00:00",
+  "content_hash": "",
+  "open": true,
+  "published_at": "2026-11-01T00:00:00+00:00",
+  "location": "Example City",
+  "country": "XX",
+  "remote": true,
+  "work_permit": "yes",
+  "description": "Requirements: Embedded C, RTOS and firmware. You will write microcontroller firmware and board bring-up for our devices."
+}

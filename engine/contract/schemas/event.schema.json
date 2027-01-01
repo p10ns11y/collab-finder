@@ -1,0 +1,500 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kanithanj.local/contract/event.schema.json",
+  "title": "kanithanj step event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "step",
+    "status",
+    "system",
+    "si_used",
+    "confidence",
+    "model",
+    "escalated_from",
+    "cache",
+    "data"
+  ],
+  "properties": {
+    "t": {
+      "type": "number",
+      "minimum": 0,
+      "description": "replay-only seconds"
+    },
+    "ts": {
+      "type": "string",
+      "description": "ISO 8601, optional core timestamp"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^run-[0-9a-z-]+$"
+    },
+    "step": {
+      "enum": [
+        "find",
+        "pick",
+        "why",
+        "pack",
+        "apply",
+        "confirm",
+        "followup",
+        "steer"
+      ]
+    },
+    "status": {
+      "enum": [
+        "running",
+        "done",
+        "failed",
+        "needs_user",
+        "focus_field.done",
+        "focus_field.failed"
+      ]
+    },
+    "system": {
+      "enum": [
+        "det",
+        "s1",
+        "s2",
+        "human"
+      ]
+    },
+    "si_used": {
+      "type": "boolean"
+    },
+    "confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9_.:-]*@[A-Za-z0-9_.-]+$",
+      "description": "id@version e.g. own:fit-ranker@3, jev:eligibility@1, si:why@2, det:rules@1"
+    },
+    "escalated_from": {
+      "enum": [
+        "s1",
+        "s2",
+        null
+      ]
+    },
+    "cache": {
+      "enum": [
+        "hit",
+        "miss",
+        null
+      ]
+    },
+    "listener": {
+      "enum": [
+        "idle",
+        "working",
+        "listening",
+        "thinking",
+        "needs_user",
+        "done"
+      ],
+      "description": "view hint, optional"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "system": {
+            "const": "s2"
+          }
+        },
+        "required": [
+          "system"
+        ]
+      },
+      "then": {
+        "properties": {
+          "si_used": {
+            "const": true
+          },
+          "model": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "system": {
+            "enum": [
+              "det",
+              "s1",
+              "human"
+            ]
+          }
+        },
+        "required": [
+          "system"
+        ]
+      },
+      "then": {
+        "properties": {
+          "si_used": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "system": {
+            "const": "s1"
+          }
+        },
+        "required": [
+          "system"
+        ]
+      },
+      "then": {
+        "properties": {
+          "confidence": {
+            "type": "number"
+          },
+          "model": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "confidence": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "escalated_from": {
+            "const": "s1"
+          }
+        },
+        "required": [
+          "escalated_from"
+        ]
+      },
+      "then": {
+        "properties": {
+          "system": {
+            "enum": [
+              "s2",
+              "human"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "needs_user"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "needs_user.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "focus_field.done",
+              "focus_field.failed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "step": {
+            "const": "apply"
+          },
+          "data": {
+            "$ref": "focus_field.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "steer"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "note",
+              "target"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "confirm"
+          },
+          "status": {
+            "const": "done"
+          }
+        },
+        "required": [
+          "step",
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "system": {
+            "const": "human"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "pick"
+          },
+          "status": {
+            "const": "done"
+          }
+        },
+        "required": [
+          "step",
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "system": {
+            "const": "human"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "find"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "pick"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "needs_user",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "why"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "pack"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "needs_user",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "apply"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "needs_user",
+              "focus_field.done",
+              "focus_field.failed",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "confirm"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "needs_user",
+              "done"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "followup"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed",
+              "needs_user"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "step": {
+            "const": "steer"
+          }
+        },
+        "required": [
+          "step"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "done",
+              "failed"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

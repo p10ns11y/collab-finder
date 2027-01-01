@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kanithanj.local/contract/focus_field.schema.json",
+  "title": "focus_field result",
+  "type": "object",
+  "required": [
+    "field"
+  ],
+  "properties": {
+    "field": {
+      "type": "string"
+    },
+    "host": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}
