@@ -686,7 +686,7 @@ export function contextualPromptFor(
     if (name !== 'Unknown' && (moves.length === 0 || rankingWouldChange(description, aboutMe, moves, next))) {
       return {
         kind: 'workRights',
-        prompt: `Can you work in ${name}?`,
+        prompt: 'Where are you allowed to work?',
         valueHint: 'e.g. Sweden, European Union',
       };
     }

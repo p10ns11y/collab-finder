@@ -198,7 +198,7 @@ export function MoveRowCard({
             )}
             {outside && placeLabel && (
               <p className="umber-rule mt-2 px-3 py-2 text-sm" data-testid="outside-place-note">
-                Outside {placeLabel}
+                Outside {placeLabel}.
               </p>
             )}
             {prompt && <ContextualPromptRow prompt={prompt} onSave={onContextAnswer} />}

@@ -1,0 +1,99 @@
+import type { DestinationKind, MoveRecord } from './direction-machine.ts';
+import { EMPTY_ABOUT_ME, type AboutMe } from './tracking-store.ts';
+
+export type SavedPack = {
+  kind: DestinationKind;
+  approved: boolean;
+  unchecked: ReadonlyArray<string>;
+  record: MoveRecord | null;
+};
+
+export type Journey = {
+  description: string;
+  aboutMe: AboutMe;
+  openId: string | null;
+  packs: Record<string, SavedPack>;
+};
+
+const KEY = 'kanithanj.journey';
+
+const storage = (): Storage | null => {
+  try {
+    return typeof sessionStorage !== 'undefined' ? sessionStorage : null;
+  } catch {
+    return null;
+  }
+};
+
+const parseJourney = (raw: string | null): Journey | null => {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<Journey>;
+    if (typeof parsed.description !== 'string' || !parsed.aboutMe || typeof parsed.packs !== 'object' || parsed.packs === null) return null;
+    return {
+      description: parsed.description,
+      aboutMe: parsed.aboutMe,
+      openId: typeof parsed.openId === 'string' ? parsed.openId : null,
+      packs: parsed.packs,
+    };
+  } catch {
+    return null;
+  }
+};
+
+export const isReloadNavigation = () => {
+  try {
+    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return entry?.type === 'reload';
+  } catch {
+    return false;
+  }
+};
+
+export const readJourney = (): Journey | null => {
+  const store = storage();
+  if (!store) return null;
+  const journey = parseJourney(store.getItem(KEY));
+  if (!journey) return null;
+  if (isReloadNavigation()) return journey;
+  try {
+    store.removeItem(KEY);
+  } catch {
+    return null;
+  }
+  return null;
+};
+
+export const writeJourney = (journey: Journey) => {
+  const store = storage();
+  if (!store) return;
+  try {
+    const kept = parseJourney(store.getItem(KEY));
+    const next = { ...journey, description: journey.description || kept?.description || '' };
+    const aboutSaved = next.aboutMe.cities.length > 0
+      || next.aboutMe.workAuthorizedIn.length > 0
+      || next.aboutMe.languages.length > 0
+      || next.aboutMe.workRightsAnswered
+      || next.aboutMe.needsSponsorship;
+    if (!next.description.trim() && !next.openId && Object.keys(next.packs).length === 0 && !aboutSaved) {
+      store.removeItem(KEY);
+      return;
+    }
+    store.setItem(KEY, JSON.stringify(next));
+  } catch {
+    return;
+  }
+};
+
+export const rememberWordsForReload = (words: string) => {
+  const store = storage();
+  if (!store) return;
+  const kept = parseJourney(store.getItem(KEY));
+  if (!kept && !words.trim()) return;
+  writeJourney({
+    description: words,
+    aboutMe: kept?.aboutMe ?? EMPTY_ABOUT_ME,
+    openId: kept?.openId ?? null,
+    packs: kept?.packs ?? {},
+  });
+};
