@@ -173,18 +173,18 @@ export function postedDateUnknown(postedAt: string | null): boolean {
   return !Number.isFinite(Date.parse(postedAt)) || formatDateShort(postedAt) === 'Unknown';
 }
 
+const nbsp = (text: string): string => text.replaceAll(' ', '\u00a0');
+
 export function postedLine(
   title: string,
   postedAt: string | null,
   now: Date = new Date(),
 ): { text: string; umber: boolean } {
   if (postedDateUnknown(postedAt)) return { text: 'Posted: Unknown.', umber: true };
-  if (fdeDemoted(title, postedAt, now)) {
-    const age = ageDaysBetween(postedAt, now) ?? 0;
-    const ageText = age === 1 ? '1 day ago' : `${age} days ago`;
-    return { text: `Posted ${formatDateShort(postedAt)} · ${ageText}`, umber: true };
-  }
-  return { text: postedLabel(postedAt), umber: false };
+  const age = ageDaysBetween(postedAt, now) ?? 0;
+  const ageText = age === 1 ? '1 day ago.' : `${age} days ago.`;
+  const umber = fdeDemoted(title, postedAt, now) || age >= MONTHS_STALE_DAYS;
+  return { text: `Posted:\u00a0${nbsp(formatDateShort(postedAt))}, ${nbsp(ageText)}`, umber };
 }
 
 export function checkedLabel(checkedAt: string): string {

@@ -258,7 +258,7 @@ test('KD-10 & KD-25: active moves show kind 1st, posted date 2nd, checked date b
     expect(order.kindIdx).toBe(0);
     expect(order.postedIdx).toBeGreaterThan(order.kindIdx);
     expect(order.checkedIdx).toBeGreaterThan(order.postedIdx);
-    expect(order.postedText).toMatch(/^Posted: /);
+    expect(order.postedText).toMatch(/^Posted:\s/);
     expect(order.checkedText).toMatch(/^checked /);
     expect(order.reasonText.length).toBeGreaterThan(5);
   }

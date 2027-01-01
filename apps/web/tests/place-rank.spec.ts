@@ -50,7 +50,7 @@ test('S1: Stockholm engineer with EU work rights sees reachable moves first and 
   expect(cards[0]?.text ?? '').not.toMatch(/Remote, US|Austin|New York/);
   expect(cards[0]?.id.startsWith('us-')).toBe(false);
   for (const card of cards) {
-    expect(card.posted).toMatch(/^Posted: /);
+    expect(card.posted).toMatch(/^Posted:\s/);
     expect(card.checked).toMatch(/^checked /);
   }
   await expect(page.getByTestId('best-roles')).not.toContainText(/score|points|Scoring/i);
@@ -467,7 +467,7 @@ test('umber class appears only on demoted rows and rows with unknown dates', asy
   await expect(posted('fde-12')).toHaveClass(/umber-rule/);
   await expect(posted('unknown-date')).toHaveClass(/umber-rule/);
   await expect(posted('fresh-row')).not.toHaveClass(/umber-rule/);
-  await expect(posted('old-90')).not.toHaveClass(/umber-rule/);
+  await expect(posted('old-90')).toHaveClass(/umber-rule/);
   await expect(posted('unknown-date')).toHaveText('Posted: Unknown.');
   await expect(page.locator('[data-move-id="unknown-date"] [data-testid="likely-stale"]')).toHaveCount(0);
   const unknownColors = await posted('unknown-date').evaluate(node => getComputedStyle(node).backgroundColor);
@@ -498,10 +498,69 @@ test('the posted line text matches the demoted date and age format', async ({ pa
   if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
   const postedAt = FOLD_POOL.rows[1]!.posted_at!;
   const age = Math.max(0, Math.floor((Date.now() - Date.parse(postedAt)) / 86_400_000));
+  const ageText = age === 1 ? '1 day ago.' : `${age} days ago.`;
   await expect(page.locator('[data-move-id="fde-12"] [data-testid="move-posted"]')).toHaveText(
-    `Posted ${postedTextOf(postedAt)} · ${age} days ago`,
+    `Posted: ${postedTextOf(postedAt)}, ${ageText}`,
   );
+  const freshAt = FOLD_POOL.rows[0]!.posted_at!;
+  const freshAge = Math.max(0, Math.floor((Date.now() - Date.parse(freshAt)) / 86_400_000));
+  const freshAgeText = freshAge === 1 ? '1 day ago.' : `${freshAge} days ago.`;
   await expect(page.locator('[data-move-id="fresh-row"] [data-testid="move-posted"]')).toHaveText(
-    `Posted: ${postedTextOf(FOLD_POOL.rows[0]!.posted_at!)}`,
+    `Posted: ${postedTextOf(freshAt)}, ${freshAgeText}`,
   );
+  await expect(page.locator('[data-move-id="fresh-row"] [data-testid="move-posted"]')).not.toHaveClass(/umber-rule/);
+});
+
+test('a 90-day or older row gets the umber class', async ({ page }) => {
+  await servePool(page, FOLD_POOL);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  await expect(page.locator('[data-move-id="old-90"] [data-testid="move-posted"]')).toHaveClass(/umber-rule/);
+});
+
+const postedLineBoxes = async (page: Page, id: string) =>
+  page.locator(`[data-move-id="${id}"] [data-testid="move-posted"]`).evaluate(node => {
+    const text = node.textContent ?? '';
+    const textNode = node.firstChild;
+    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return { text, lines: [text] };
+    const range = document.createRange();
+    const lines: string[] = [];
+    let current = '';
+    let lastTop: number | null = null;
+    for (let i = 0; i < text.length; i += 1) {
+      range.setStart(textNode, i);
+      range.setEnd(textNode, i + 1);
+      const top = range.getBoundingClientRect().top;
+      if (lastTop !== null && Math.abs(top - lastTop) > 2) {
+        lines.push(current);
+        current = '';
+      }
+      current += text[i] ?? '';
+      lastTop = top;
+    }
+    if (current) lines.push(current);
+    return { text, lines };
+  });
+
+test('at 280 px and 320 px the posted line breaks only after the comma', async ({ page }) => {
+  await servePool(page, FOLD_POOL);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  for (const width of [280, 320]) {
+    await page.setViewportSize({ width, height: 720 });
+    const box = await postedLineBoxes(page, 'fde-12');
+    expect(box.text).toContain('\u00a0');
+    expect(box.lines.some(line => line.trim() === 'ago' || line.trim() === 'ago.')).toBe(false);
+    expect(box.lines.length).toBe(2);
+    expect(box.lines[0]?.trimEnd().endsWith(',')).toBe(true);
+    expect(box.lines[1]?.replaceAll('\u00a0', ' ').trim()).toMatch(/^\d+ days? ago\.$/);
+    const date = box.text.split(', ')[0] ?? '';
+    expect(date.includes(' ')).toBe(false);
+  }
 });

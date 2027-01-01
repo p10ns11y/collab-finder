@@ -144,13 +144,22 @@ test('KD-12: directionMachine refuses product auto-moves, requires person or con
   actor.stop();
 });
 
-test('the posted line reads Posted 20 Dec 2026 · 12 days ago', () => {
+const postedNbsp = (text: string): string => text.replaceAll(' ', '\u00a0');
+
+test('the posted line exact text for 1 day, 12 days and 102 days', () => {
   const now = new Date('2027-01-01T00:00:00Z');
   assert.deepEqual(
-    postedLine('Forward Deployed Engineer', '2026-12-20', now),
-    { text: 'Posted 20 Dec 2026 · 12 days ago', umber: true },
+    postedLine('Senior Software Engineer', '2026-12-31', now),
+    { text: `Posted:\u00a0${postedNbsp('31 Dec 2026')}, ${postedNbsp('1 day ago.')}`, umber: false },
   );
-  assert.deepEqual(postedLine('Senior Software Engineer', '2026-12-20', now), { text: 'Posted: 20 Dec 2026', umber: false });
+  assert.deepEqual(
+    postedLine('Forward Deployed Engineer', '2026-12-20', now),
+    { text: `Posted:\u00a0${postedNbsp('20 Dec 2026')}, ${postedNbsp('12 days ago.')}`, umber: true },
+  );
+  assert.deepEqual(
+    postedLine('Senior Software Engineer', '2026-09-21', now),
+    { text: `Posted:\u00a0${postedNbsp('21 Sep 2026')}, ${postedNbsp('102 days ago.')}`, umber: true },
+  );
   assert.deepEqual(postedLine('Senior Software Engineer', null, now), { text: 'Posted: Unknown.', umber: true });
 });
 

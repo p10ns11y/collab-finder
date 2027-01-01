@@ -152,7 +152,7 @@ export function MoveRowCard({
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-text-muted" data-testid="move-meta">
             <span data-testid="move-kind">{move.kindLabel}</span>
             <span aria-hidden="true">·</span>
-            <span data-testid="move-posted" className={posted.umber ? 'umber-rule tabular-nums' : undefined}>{posted.text}</span>
+            <span data-testid="move-posted" className={`max-w-full min-w-0 tabular-nums${posted.umber ? ' umber-rule' : ''}`}>{posted.text}</span>
             <span aria-hidden="true">·</span>
             <span data-testid="move-checked">{checkedLabel(move.checkedAt)}</span>
             {move.organisationName && (
