@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "kanithanj.ai current architecture",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/p10ns11y/kanithanj.ai",
+      "revision": "ae7591e3803f2fd831118270afdb6cc3e6306b53"
+    }
+  },
+  "layout": { "mode": "grid" },
+  "components": [
+    { "id": "visitor", "type": "external", "label": "Visitor", "sublabel": "Browser", "icon": "person", "row": 0, "col": 0, "sources": [{ "path": "apps/web/index.html", "line": 14, "end_line": 16 }] },
+    { "id": "web", "type": "frontend", "label": "Public site", "sublabel": "apps/web direction screen", "icon": "frontend", "row": 0, "col": 1, "sources": [{ "path": "apps/web/src/main.tsx", "line": 1, "end_line": 11 }, { "path": "apps/web/src/App.tsx", "line": 32, "end_line": 52 }] },
+    { "id": "sw", "type": "frontend", "label": "Service worker", "sublabel": "sw.template.js", "icon": "sync", "row": 0, "col": 2, "sources": [{ "path": "apps/web/sw.template.js", "line": 20, "end_line": 28 }, { "path": "apps/web/src/main.tsx", "line": 9, "end_line": 11 }] },
+    { "id": "pool", "type": "database", "label": "Public pool", "sublabel": "pool.json shards", "icon": "database", "row": 0, "col": 3, "sources": [{ "path": "apps/web/src/App.tsx", "line": 14, "end_line": 28 }] },
+    { "id": "acp", "type": "backend", "label": "ACP bridge", "sublabel": "tools/acp-bridge", "icon": "lock", "row": 1, "col": 0, "sources": [{ "path": "tools/acp-bridge/README.md", "line": 1, "end_line": 8 }, { "path": "tools/acp-bridge/policy.ts", "line": 1, "end_line": 7 }] },
+    { "id": "engine", "type": "backend", "label": "Engine", "sublabel": "engine/ Cargo workspace", "icon": "terminal", "row": 1, "col": 1, "sources": [{ "path": "engine/README.md", "line": 1, "end_line": 11 }] },
+    { "id": "core", "type": "backend", "label": "Shared core", "sublabel": "packages/core match", "icon": "server", "row": 1, "col": 2, "sources": [{ "path": "packages/core/src/index.ts", "line": 1, "end_line": 16 }, { "path": "apps/web/src/direction-data.ts", "line": 1, "end_line": 12 }] },
+    { "id": "ci", "type": "cloud", "label": "CI workflows", "sublabel": "ci, v0-verify, engine", "icon": "cloud", "row": 1, "col": 3, "sources": [{ "path": ".github/workflows/ci.yml", "line": 1, "end_line": 10 }, { "path": ".github/workflows/v0-verify.yml", "line": 1, "end_line": 11 }, { "path": ".github/workflows/engine.yml", "line": 1, "end_line": 8 }] },
+    { "id": "desktop", "type": "frontend", "label": "Desktop shell", "sublabel": "apps/desktop + src-tauri", "icon": "globe", "row": 2, "col": 0, "sources": [{ "path": "README.md", "line": 7, "end_line": 8 }] },
+    { "id": "sqlite", "type": "database", "label": "Desktop store", "sublabel": "SQLite on operator disk", "icon": "doc", "row": 2, "col": 1, "sources": [{ "path": "AGENTS.md", "line": 16, "end_line": 17 }] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Public browser", "wraps": ["web", "sw"] },
+    { "kind": "region", "label": "Local engine and bridge", "wraps": ["acp", "engine"] },
+    { "kind": "security-group", "label": "Frozen desktop", "wraps": ["desktop", "sqlite"] }
+  ],
+  "connections": [
+    { "id": "visit", "from": "visitor", "to": "web", "label": "HTTPS /", "variant": "emphasis", "citations": [{ "path": "apps/web/index.html", "line": 16, "end_line": 16 }] },
+    { "id": "watch-sw", "from": "web", "to": "sw", "label": "register worker", "variant": "dashed", "citations": [{ "path": "apps/web/src/main.tsx", "line": 9, "end_line": 11 }] },
+    { "id": "match", "from": "web", "to": "core", "label": "match in tab", "variant": "emphasis", "citations": [{ "path": "apps/web/src/direction-data.ts", "line": 1, "end_line": 12 }] },
+    { "id": "load-pool", "from": "web", "to": "pool", "label": "GET pool.json", "citations": [{ "path": "apps/web/src/App.tsx", "line": 18, "end_line": 24 }] },
+    { "id": "sw-pool", "from": "sw", "to": "pool", "label": "network first", "variant": "dashed", "citations": [{ "path": "apps/web/sw.template.js", "line": 11, "end_line": 12 }] },
+    { "id": "bridge-engine", "from": "acp", "to": "engine", "label": "kanithanj-acp", "variant": "emphasis", "citations": [{ "path": "tools/acp-bridge/README.md", "line": 28, "end_line": 29 }] },
+    { "id": "bridge-origin", "from": "web", "to": "acp", "label": "loopback pair", "variant": "security", "citations": [{ "path": "tools/acp-bridge/README.md", "line": 35, "end_line": 41 }] },
+    { "id": "desktop-store", "from": "desktop", "to": "sqlite", "label": "local DB", "citations": [{ "path": "AGENTS.md", "line": 16, "end_line": 17 }] },
+    { "id": "ci-web", "from": "ci", "to": "web", "label": "v0-verify", "variant": "dashed", "citations": [{ "path": ".github/workflows/v0-verify.yml", "line": 67, "end_line": 87 }] },
+    { "id": "ci-engine", "from": "ci", "to": "engine", "label": "engine.yml", "variant": "dashed", "citations": [{ "path": ".github/workflows/engine.yml", "line": 36, "end_line": 46 }] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Live public path", "items": ["The home page is the direction screen.", "Matching stays in the browser against the public pool.", "The service worker caches the shell and fetches pool files from the network first."] },
+    { "dot": "amber", "title": "Trust split", "items": ["Typed text stays in the tab.", "The ACP bridge binds loopback and checks origin plus a one-time token.", "Desktop and src-tauri stay frozen in this cleanup."] }
+  ]
+}

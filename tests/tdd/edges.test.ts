@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { fillResult, nextEntry } from '../../packages/core/src/ledger.ts';
 import { match } from '../../packages/core/src/index.ts';
 import { parsePool } from '../../packages/core/src/pool.ts';
-import { next, START } from '../../apps/web/src/flow.ts';
 import { NOW, PROFILE, poolOf } from '../helpers/pool.ts';
 
 test('empty description returns InputEmpty', () => {
@@ -40,10 +39,6 @@ test('nextEntry refuses submitting without approval', () => {
   ], 'p1', 'submitting', '2026-11-19T20:00:03Z');
   assert.equal(awaiting.isErr(), true);
   if (awaiting.isErr()) assert.equal(awaiting.error.kind, 'NotInApprovedBatch');
-});
-
-test('flow next returns null for CONFIRM while loading', () => {
-  assert.equal(next(START, { type: 'CONFIRM' }), null);
 });
 
 test('in-scope profile against an open backend row returns a result or a typed miss', () => {

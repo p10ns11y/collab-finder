@@ -47,12 +47,58 @@ PR #169 restore SHAs were reused where the rows match.
 | `docs/si-workflow.md` | partial: dropped `docs/liturgy/results-intent.json` from the Liturgy read list. | `1f453248f290258d63efd189115bc644f62ce56a` |
 | `scripts/liturgy-snapshot.sh` | partial: dropped the results snapshot write. | `1f453248f290258d63efd189115bc644f62ce56a` |
 
-## Part 2 (waits for the place-ranking port)
+## Part 2
 
-Unremoved in part 1:
+Removed the leftover matcher that sat behind `/?all`. Restore a file with `git checkout <sha> -- <path>`. The restore SHA is the last main commit that still has the pre-removal version. Most rows use `ae7591e`. Files that #185 changed on main use `604ebb4`. Browser page tools stay on the direction screen at `/`.
 
-- `/?all`, `/#all`, `/?ui-sdk=1&all`, and the “Show all options” link
-- `apps/web/src/flow.ts`, `stage.tsx`, `source-gaps.tsx`, `person-confirm.tsx`, `cards.tsx`, `breadth.ts`, `sdk-path.tsx`, `ui-sdk-flag.ts`
-- the `showAll` branch in `apps/web/src/App.tsx` and the `ProofProvider` wrapper in `apps/web/src/main.tsx`
-- `apps/web/check/flow.test.ts`, `check/app-confirm.test.ts`, the `/?all` cases in `tests/web.spec.ts` and `tests/flow.spec.ts`, `tests/flow-model.ts`
-- `docs/liturgy/flow-graph.snapshot.json`, `docs/liturgy/flow-intent.json`
+| path | what it was | reason | restore SHA |
+|---|---|---|---|
+| `apps/web/src/flow.ts` | Older matcher state machine | Live page uses the direction machine | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/stage.tsx` | Older matcher results panel | Only the `/?all` form used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/source-gaps.tsx` | Older matcher source-gap panel | Only the `/?all` form used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/person-confirm.tsx` | Older matcher confirm pane | Only the `/?all` form used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/cards.tsx` | Older matcher cards and ProofProvider | Only the `/?all` form used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/breadth.ts` | Older matcher localStorage writer | Only the `/?all` form used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/sdk-path.tsx` | UI SDK path for the older form | Only the older UI SDK flag used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/ui-sdk-flag.ts` | Flag for the older UI SDK path | Only the `/?all` form used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/regions.ts` | Region list for the older form | Only the older form used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/person-confirm-retries.d.ts` | Types for the older confirm pane | Types for deleted `person-confirm.tsx` | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/components/ui/card.tsx` | Web Card primitive | Unused after the matcher cards left | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/flow.test.ts` | Older matcher unit check | Tested the deleted machine | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/app-confirm.test.ts` | Older matcher confirm check | Tested the deleted confirm pane | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/tests/flow.spec.ts` | Older matcher browser tests | Tested `/?all` and the page tools | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/tests/flow-model.ts` | Older matcher transition oracle | Only `flow.spec.ts` used it | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `docs/liturgy/flow-graph.snapshot.json` | Older matcher liturgy snapshot | Liturgy now checks the direction machine only | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `docs/liturgy/flow-intent.json` | Older matcher liturgy intent | Liturgy now checks the direction machine only | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/App.tsx` | Public page shell | Removed the `/?all` branch and older form | `604ebb46e0f51a462addab3f8685f2738b4b3ae0` |
+| `apps/web/src/main.tsx` | Page entry | Removed the ProofProvider wrapper | `604ebb46e0f51a462addab3f8685f2738b4b3ae0` |
+| `apps/web/src/results-screen.tsx` | Direction screen | Removed the Show all options link | `604ebb46e0f51a462addab3f8685f2738b4b3ae0` |
+| `apps/web/src/ui/index.ts` | Web UI exports | Removed Card, Label, FilterBar, and Inline | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/ui/layout.tsx` | Stack layout helper | Removed unused FilterBar and Inline | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/components/ui/field.tsx` | Form field primitives | Removed unused Label | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/src/index.css` | Page styles | Removed matcher-only reveal styles | `604ebb46e0f51a462addab3f8685f2738b4b3ae0` |
+| `apps/web/package.json` | Web package list | Removed unused UI SDK packages | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `pnpm-lock.yaml` | Workspace lockfile | Dropped the unused UI SDK packages | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/vite.config.ts` | Web build config | Removed the UI SDK flag path | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/harness/si-session.ts` | SI harness session | Removed the older flow machine path | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/tests/web.spec.ts` | Public page browser tests | Removed `/?all` cases | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/contract.test.ts` | Built-page contract check | Removed older form view checks | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/scripts/liturgy-export-graph.ts` | Liturgy graph export | Removed the older flow machine export | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/scripts/liturgy-check.ts` | Liturgy check | Removed the older flow machine case | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `scripts/liturgy-snapshot.sh` | Liturgy snapshot writer | Removed the older flow snapshot write | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `scripts/liturgy-drift.mjs` | Liturgy drift check | Removed the older flow machine | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `docs/invariants.md` | Liturgy invariant list | Removed TR-013 through TR-015 for the older machine | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `tests/mbt/direction.test.ts` | Direction model tests | Removed TR-013 through TR-015 | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `tests/tdd/edges.test.ts` | Edge tests | Removed the older flow confirm case | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/README.md` | Web README | Removed the page-tools section | `604ebb46e0f51a462addab3f8685f2738b4b3ae0` |
+| `apps/web/check/chunks.test.ts` | Chunk checks | Removed UI SDK, WebMCP, and flow chunk cases | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/liturgy.test.ts` | Liturgy checks | Removed the older flow graph case | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/llms.test.ts` | llms.txt checks | Removed page-tool catalog cases | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/precache.test.ts` | Precache checks | Removed UI SDK, WebMCP, and flow chunk cases | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/check/si-mcp.test.ts` | Harness checks | Removed the older flow walk and page-tool cases | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/public/llms.txt` | Short public llms text | Removed the page-tool instructions | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/public/llms-full.txt` | Full public llms text | Removed the page-tool instructions | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/scripts/llms-text.ts` | llms.txt generator | Removed the page-tool catalog text | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/tests/copy-part1.spec.ts` | Part 1 copy tests | `/?all` now stays on the direction screen | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |
+| `apps/web/tests/results.spec.ts` | Direction screen tests | Removed the Show all options assertion | `604ebb46e0f51a462addab3f8685f2738b4b3ae0` |
+| `docs/si-workflow.md` | SI workflow notes | Removed the older flow intent and page-tool steps | `ae7591e3803f2fd831118270afdb6cc3e6306b53` |

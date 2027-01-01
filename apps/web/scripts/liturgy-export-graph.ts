@@ -11,7 +11,6 @@ import {
   type DirectionEventType,
   type Move,
 } from '../src/direction-machine.ts';
-import { flowMachine, type EventType, type FlowEvent } from '../src/flow.ts';
 
 export type GraphEdge = { from: string; event: string; to: string };
 export type GraphExport = {
@@ -23,19 +22,6 @@ export type GraphExport = {
   reachable: string[];
   terminal: string[];
   transitions: GraphEdge[];
-};
-
-const FLOW_EVENTS: ReadonlyArray<EventType> = ['POOL_LOADED', 'POOL_FAILED', 'RETRY', 'EDIT', 'MATCHED', 'MATCH_FAILED', 'TAILOR', 'PACK', 'REQUEST_CONFIRM', 'CONFIRM', 'CANCEL', 'CONFIRM_FAILED'];
-
-const flowProbe = (type: EventType): FlowEvent => {
-  switch (type) {
-    case 'MATCHED': return { type, view: { kind: 'results', result: {} as never, ms: 0 } };
-    case 'MATCH_FAILED': return { type, view: { kind: 'outOfScope', reason: 'probe' } };
-    case 'TAILOR': return { type, outline: {} as never };
-    case 'PACK': return { type, pack: {} as never };
-    case 'REQUEST_CONFIRM': return { type, ask: { id: 0, title: '', body: '', pack: {} as never } };
-    default: return { type } as FlowEvent;
-  }
 };
 
 const moveOf = (kind: DestinationKind): Move => {
@@ -191,9 +177,6 @@ export function buildGraphExport(id: string, machine: AnyStateMachine, probes: R
   };
 }
 
-export const buildFlowGraphExport = (): GraphExport =>
-  buildGraphExport('flowMachine', flowMachine, FLOW_EVENTS.map(flowProbe));
-
 export const buildDirectionGraphExport = (): GraphExport =>
   buildGraphExport('directionMachine', directionMachine, DIRECTION_PROBES);
 
@@ -202,14 +185,13 @@ export const serializeGraphExport = (graph: GraphExport): string => `${JSON.stri
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const args = process.argv.slice(2);
-  const which = args[0] === 'direction' ? args[0] : 'flow';
-  const graph = which === 'direction' ? buildDirectionGraphExport() : buildFlowGraphExport();
+  const graph = buildDirectionGraphExport();
   const body = serializeGraphExport(graph);
   const outIdx = args.indexOf('--out');
   if (outIdx !== -1) {
     const target = args[outIdx + 1];
     if (!target) {
-      console.error('usage: liturgy-export-graph.ts [flow|direction] --out <path>');
+      console.error('usage: liturgy-export-graph.ts --out <path>');
       process.exit(2);
     }
     writeFileSync(resolve(target), body, 'utf8');

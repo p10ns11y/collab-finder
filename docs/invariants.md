@@ -43,9 +43,6 @@ Sources: `spec/tla/WebTraps.tla`, `spec/tla/ApplyLedger.tla`, `spec/tla/RefreshS
 | TR-010 | awaitingApproval | HE_APPROVES | none | approved |
 | TR-011 | approved | HE_MOVED | canRecordMove | moved |
 | TR-012 | results | EDIT | none | ask |
-| TR-013 | loading | POOL_LOADED | none | find |
-| TR-014 | find | MATCHED | hasResults | matched |
-| TR-015 | confirming | CONFIRM | none | postingOpened |
 | TR-016 | none | drafted | none | drafted |
 | TR-017 | awaiting-submit | submitting | owner approval | submitting |
 | TR-018 | submitting | needs-check | none | needs-check |
@@ -58,14 +55,6 @@ alternatives, approved, ask, awaitingApproval, captured, declined, destinationOp
 ## Declared direction events
 
 BACK, CONFIRMATION_SEEN, DECLINE_SEEN, DESCRIBE, DRAFTED, EDIT, FEEDBACK_RECORDED, HE_APPROVES, HE_CHANGES, HE_CONFIRMS, HE_DROPS, HE_EDITS, HE_KEEPS, HE_MOVED, HE_REVIEWS, HE_SKIPS, NEXT_STAGE_SEEN, NO_CONFIRMATION, NO_REPLY, PICK, POINTED, PREPARE, RESEARCHED, SCREEN_FLAG, SCREEN_HIDE, SCREEN_PASS, SHOW_TYPE
-
-## Declared flow states
-
-loading, failed, find, matched, tailored, pack, confirming, postingOpened
-
-## Declared flow events
-
-POOL_LOADED, POOL_FAILED, RETRY, EDIT, MATCHED, MATCH_FAILED, TAILOR, PACK, REQUEST_CONFIRM, CONFIRM, CANCEL, CONFIRM_FAILED
 
 ## Declared ledger states
 

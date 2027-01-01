@@ -5,7 +5,6 @@ import { nextEntry, type LedgerEntry, type OwnerApproval } from '../../packages/
 import { refreshOnce, type SwapStore } from '../../packages/core/src/refresh.ts';
 import { SOURCE_VARIANTS, type Source } from '../../packages/core/src/errors.ts';
 import type { PublicPool, PublicRow } from '../../packages/core/src/schema.ts';
-import { next, START, type Snap } from '../../apps/web/src/flow.ts';
 import {
   directionMachine,
   stateKeyOf,
@@ -13,9 +12,7 @@ import {
   type DirectionEvent,
   type Move,
 } from '../../apps/web/src/direction-machine.ts';
-import { parsePool } from '../../packages/core/src/pool.ts';
-import { match } from '../../packages/core/src/index.ts';
-import { NOW, PROFILE, poolOf, row } from '../helpers/pool.ts';
+import { row } from '../helpers/pool.ts';
 
 const moveOf = (kind: DestinationKind, id = `${kind}-1`): Move => {
   const base = {
@@ -203,51 +200,6 @@ test('TR-012 results EDIT ask', () => {
   const actor = toResults();
   send(actor, { type: 'EDIT' });
   assert.equal(keyOf(actor), 'ask');
-});
-
-test('TR-013 loading POOL_LOADED find', () => {
-  const snap = next(START, { type: 'POOL_LOADED' });
-  assert.ok(snap);
-  assert.equal(snap.step, 'find');
-});
-
-test('TR-014 find MATCHED matched', () => {
-  const found = next(START, { type: 'POOL_LOADED' });
-  assert.ok(found);
-  const pool = parsePool(poolOf())._unsafeUnwrap();
-  const result = match(PROFILE, pool, { now: NOW });
-  assert.equal(result.isOk(), true);
-  if (!result.isOk()) return;
-  const matched = next(found, { type: 'MATCHED', view: { kind: 'results', result: result.value, ms: 1 } });
-  assert.ok(matched);
-  assert.equal(matched.step, 'matched');
-});
-
-test('TR-015 confirming CONFIRM postingOpened', () => {
-  const found = next(START, { type: 'POOL_LOADED' }) as Snap;
-  const pool = parsePool(poolOf())._unsafeUnwrap();
-  const result = match(PROFILE, pool, { now: NOW })._unsafeUnwrap();
-  const matched = next(found, { type: 'MATCHED', view: { kind: 'results', result, ms: 1 } }) as Snap;
-  const pack = {
-    roleId: 'ashby:1',
-    title: 'Senior Backend Engineer',
-    company: 'Northwind',
-    url: 'https://jobs.example.com/1',
-    location: null,
-    remote: 'remote',
-    status: 'open',
-    reasons: [],
-    checklist: [],
-    notice: 'confirm',
-  };
-  const confirming = next(matched, {
-    type: 'REQUEST_CONFIRM',
-    ask: { id: 1, title: 'Person confirm needed', body: 'apply', pack },
-  });
-  assert.ok(confirming);
-  const opened = next(confirming, { type: 'CONFIRM' });
-  assert.ok(opened);
-  assert.equal(opened.step, 'postingOpened');
 });
 
 test('TR-016 none drafted', () => {

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,11 +51,7 @@ const build166 = () => {
   const tree = mkdtempSync(join(tmpdir(), 'sw-166-'));
   execFileSync('git', ['worktree', 'add', '--detach', tree, MERGE_166], { cwd: repoRoot, stdio: 'inherit' });
   try {
-    for (const rel of ['node_modules', 'apps/web/node_modules', 'packages/core/node_modules']) {
-      const from = join(repoRoot, rel);
-      const to = join(tree, rel);
-      if (existsSync(from) && !existsSync(to)) symlinkSync(from, to);
-    }
+    execFileSync('pnpm', ['install', '--frozen-lockfile'], { cwd: tree, stdio: 'inherit' });
     execFileSync('pnpm', ['--filter', '@kanithanj/web', 'build'], { cwd: tree, stdio: 'inherit' });
     cpSync(join(tree, 'apps/web/dist'), join(work, '166'), { recursive: true });
   } finally {
@@ -293,7 +289,6 @@ test('the header notice fits beside the logo at the review sizes', async ({ page
       await page.setViewportSize({ width, height });
       const links = page.locator('[data-column="header"] [data-sw-links]');
       await expect(links).toBeVisible();
-      await expect(links.getByRole('link', { name: 'Show all options' })).toBeVisible();
       await expect(links.getByRole('link', { name: 'Privacy and terms' })).toBeVisible();
       await expect(page.locator('#sw-refresh')).toHaveCount(0);
       const logoBox = await page.getByRole('heading', { name: 'kanithanj.ai' }).boundingBox();

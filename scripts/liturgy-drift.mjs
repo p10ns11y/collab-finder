@@ -3,7 +3,6 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createActor } from 'xstate';
 import { directionMachine, stateKeyOf } from '../apps/web/src/direction-machine.ts';
-import { flowMachine } from '../apps/web/src/flow.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const invariants = readFileSync(resolve(root, 'docs/invariants.md'), 'utf8');
@@ -94,16 +93,8 @@ for (const [stateName, node] of Object.entries(machineStates)) {
   }
 }
 
-const flowStates = Object.keys(flowMachine.config.states ?? {});
-const flowEvents = new Set();
-for (const node of Object.values(flowMachine.config.states ?? {})) {
-  if (node && typeof node === 'object' && 'on' in node && node.on) {
-    for (const eventName of Object.keys(node.on)) flowEvents.add(eventName);
-  }
-}
-
-const missingStates = [...directionStates, ...flowStates].filter(name => !new RegExp(`\\b${name.replace('.', '\\.')}\\b`).test(invariants));
-const missingEvents = [...directionEvents, ...flowEvents].filter(name => !new RegExp(`\\b${name}\\b`).test(invariants));
+const missingStates = [...directionStates].filter(name => !new RegExp(`\\b${name.replace('.', '\\.')}\\b`).test(invariants));
+const missingEvents = [...directionEvents].filter(name => !new RegExp(`\\b${name}\\b`).test(invariants));
 
 const errors = [];
 if (missingIds.length > 0) errors.push(`drift: missing passing test names for IDs: ${missingIds.join(', ')}`);

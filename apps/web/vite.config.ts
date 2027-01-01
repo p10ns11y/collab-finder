@@ -26,8 +26,6 @@ const cleanUrl = (file: string): string => {
 
 const isRefreshable = (url: string): boolean => url === '/pool.json' || /^\/pool-\d+\.json$/.test(url);
 
-const flagOnly = (spec: string): boolean => /\/(sdk-path|sheet-presentation)-[^/]*\.js$/.test(spec);
-
 const pageAssets = (dist: string): Set<string> => {
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
   const seen = new Set<string>();
@@ -42,7 +40,7 @@ const pageAssets = (dist: string): Set<string> => {
     const source = readFileSync(file, 'utf8');
     for (const match of source.matchAll(/\bfrom\s*["'](\.[^"']+)["']|\bimport\s*\(?\s*["'](\.[^"']+)["']/g)) {
       const spec = match[1] ?? match[2];
-      if (spec !== undefined && !flagOnly(spec)) queue.push(resolveUrl(url, spec));
+      if (spec !== undefined) queue.push(resolveUrl(url, spec));
     }
   }
   return seen;
@@ -75,7 +73,7 @@ const retryCopy = (): Plugin => ({
   enforce: 'pre',
   async resolveId(source, importer, options) {
     if (!importer || !(source === 'xstate' || importer.includes('/node_modules/xstate/'))) return null;
-    const tag = importer.endsWith('?r=1') ? '?r=1' : (importer.includes('results-screen') || importer.includes('direction-machine') || importer.endsWith('?results') || importer.includes('?results')) ? '?results' : '';
+    const tag = (importer.includes('results-screen') || importer.includes('direction-machine') || importer.endsWith('?results') || importer.includes('?results')) ? '?results' : '';
     if (!tag) return null;
     const bareImporter = importer.endsWith(tag) ? importer.slice(0, -tag.length) : importer.replace(tag, '');
     const bareSource = source.endsWith(tag) ? source.slice(0, -tag.length) : source;

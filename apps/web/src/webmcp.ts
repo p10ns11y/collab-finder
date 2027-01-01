@@ -1,7 +1,5 @@
 import type {} from 'webmcp-types';
-import type { MatchProfile, MatchResult, PublicPool } from '../../../packages/core/src/index.ts';
-import { gapGuidance } from '../../../packages/core/src/source-gaps.ts';
-import type { Snap } from './flow.ts';
+import type { MatchRow } from '../../../packages/core/src/index.ts';
 import {
   buildApplyPack,
   buildCvOutline,
@@ -13,7 +11,6 @@ import {
   panelUnavailable,
   parseFindRoles,
   parseRolePick,
-  summarizeRoles,
   type ApplyPack,
   type CvOutline,
   type FindRolesChange,
@@ -21,13 +18,14 @@ import {
 import { pageTool } from './tool-catalog.ts';
 
 export type AgentSearch = FindRolesChange;
-export type HostAnswer = { stateVersion: number; result: MatchResult | null; verdict: string; error: string | null; note?: string };
+export type DirectionToolMove = { id: string; title: string; company: string; kind: string };
+export type HostAnswer = { stateVersion: number; moves: ReadonlyArray<DirectionToolMove>; error: string | null; note?: string };
 export type WebMcpHost = {
-  snap(): Snap | null;
+  version(): number;
   search(change: AgentSearch): HostAnswer;
-  showAllOptions(): void;
-  lastAsk(): { ask: MatchProfile; pool: PublicPool } | null;
   description(): string;
+  rowOf(id: string): MatchRow | null;
+  pending(): boolean;
   confirmApplyOrSend(ask: { title: string; body: string; pack: ApplyPack }): Promise<ConfirmOutcome>;
   showCvOutline(outline: CvOutline): Promise<boolean>;
   showApplyPack(pack: ApplyPack): Promise<boolean>;
@@ -94,29 +92,20 @@ export async function ensureWebMcp(signal: AbortSignal): Promise<AnyContext | nu
 export async function registerWebMcp(app: WebMcpHost, signal: AbortSignal): Promise<void> {
   const mc = await ensureWebMcp(signal);
   if (!mc || signal.aborted) return;
-  const host = {
-    ...app,
-    version: () => app.snap()?.version ?? 0,
-    pending: () => app.snap()?.step === 'confirming',
-    rowOf: (id: string) => {
-      const v = app.snap()?.view;
-      return v?.kind === 'results' ? (Object.values(v.result.groups).flat().find(r => r.id === id) ?? null) : null;
-    },
-  };
   const opts = { signal };
   const afterConfirm = async (id: string) => {
-    const row = host.rowOf(id);
-    if (!row) return { stateVersion: host.version(), error: 'not a role shown on the page' };
+    const row = app.rowOf(id);
+    if (!row) return { stateVersion: app.version(), error: 'not a role shown on the page' };
     const pack = buildApplyPack(row);
-    const outcome = await host.confirmApplyOrSend({
+    const outcome = await app.confirmApplyOrSend({
       title: `Open the posting for ${row.title}?`,
       body: `${row.title} at ${row.company}${row.location ? `, ${row.location}` : ''}. You apply on the employer's page.`,
       pack,
     });
-    if (outcome === 'cancelled') return declinedConfirm(host.version());
-    if (outcome === 'unshown') return { ...panelUnavailable(host.version(), 'apply pack'), applied: false, sent: false };
-    if (outcome !== 'confirmed') return confirmUnavailable(host.version());
-    return { ...confirmedButNotSent(host.version(), row.url), pack };
+    if (outcome === 'cancelled') return declinedConfirm(app.version());
+    if (outcome === 'unshown') return { ...panelUnavailable(app.version(), 'apply pack'), applied: false, sent: false };
+    if (outcome !== 'confirmed') return confirmUnavailable(app.version());
+    return { ...confirmedButNotSent(app.version(), row.url), pack };
   };
   const ignoreAbort = (err: unknown) => {
     if (signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) return;
@@ -128,43 +117,39 @@ export async function registerWebMcp(app: WebMcpHost, signal: AbortSignal): Prom
         ...pageTool('find_roles'),
         execute: (input: Record<string, unknown>) => {
           const parsed = parseFindRoles(input);
-          if (!parsed.ok) return { error: parsed.error, stateVersion: host.version() };
-          if (host.pending()) return summarizeRoles({ ...confirmPending(host.version()), result: null, verdict: 'refused' });
+          if (!parsed.ok) return { error: parsed.error, stateVersion: app.version(), moves: [] };
+          if (app.pending()) return { ...confirmPending(app.version()), moves: [] };
           const base = parsed.value.baseVersion;
-          const v = host.version();
-          if (base !== v) return summarizeRoles({ stateVersion: v, result: null, verdict: 'refused', error: `StaleWrite: base ${base}, current ${v}` });
-          host.showAllOptions();
-          const answer = host.search(parsed.value.change);
-          const last = host.lastAsk();
-          const gap = last && (answer.result || answer.verdict === 'ZeroResults') ? gapGuidance(last.ask, last.pool, answer.verdict === 'ZeroResults' ? null : answer.result) : null;
-          return { ...summarizeRoles(answer), gap };
+          const v = app.version();
+          if (base !== v) return { stateVersion: v, moves: [], error: `StaleWrite: base ${base}, current ${v}` };
+          return app.search(parsed.value.change);
         },
       }, opts),
       mc.registerTool({
         ...pageTool('tailor_cv'),
         execute: async (input: Record<string, unknown>) => {
           const parsed = parseRolePick(input);
-          if (!parsed.ok) return { error: parsed.error, stateVersion: host.version() };
-          if (host.pending()) return confirmPending(host.version());
-          const row = host.rowOf(parsed.value.id);
-          if (!row) return { error: 'not a role shown on the page', stateVersion: host.version() };
-          const outline = buildCvOutline(host.description(), row);
-          if (!await host.showCvOutline(outline)) return panelUnavailable(host.version(), 'CV outline');
-          return { stateVersion: host.version(), ...outline };
+          if (!parsed.ok) return { error: parsed.error, stateVersion: app.version() };
+          if (app.pending()) return confirmPending(app.version());
+          const row = app.rowOf(parsed.value.id);
+          if (!row) return { error: 'not a role shown on the page', stateVersion: app.version() };
+          const outline = buildCvOutline(app.description(), row);
+          if (!await app.showCvOutline(outline)) return panelUnavailable(app.version(), 'CV outline');
+          return { stateVersion: app.version(), ...outline };
         },
       }, opts),
       mc.registerTool({
         ...pageTool('show_apply_pack'),
         execute: async (input: Record<string, unknown>) => {
           const parsed = parseRolePick(input);
-          if (!parsed.ok) return { error: parsed.error, stateVersion: host.version() };
+          if (!parsed.ok) return { error: parsed.error, stateVersion: app.version() };
           if (needsPersonConfirm(parsed.value)) return afterConfirm(parsed.value.id);
-          if (host.pending()) return confirmPending(host.version());
-          const row = host.rowOf(parsed.value.id);
-          if (!row) return { error: 'not a role shown on the page', stateVersion: host.version() };
+          if (app.pending()) return confirmPending(app.version());
+          const row = app.rowOf(parsed.value.id);
+          if (!row) return { error: 'not a role shown on the page', stateVersion: app.version() };
           const pack = buildApplyPack(row);
-          if (!await host.showApplyPack(pack)) return panelUnavailable(host.version(), 'apply pack');
-          return { stateVersion: host.version(), ...pack };
+          if (!await app.showApplyPack(pack)) return panelUnavailable(app.version(), 'apply pack');
+          return { stateVersion: app.version(), ...pack };
         },
       }, opts),
     ].map(task => Promise.resolve(task).catch(ignoreAbort)));

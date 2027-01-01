@@ -1,13 +1,13 @@
-import { isLocationPart, type MatchResult, type MatchRow, type RemotePref } from '../../../packages/core/src/index.ts';
-import { PLACES, type Place } from './regions.ts';
+import { isLocationPart, WORLD_REGIONS, type MatchRow, type RemotePref, type WorldRegion } from '../../../packages/core/src/index.ts';
 
 export const REMOTES: ReadonlyArray<RemotePref> = ['any', 'remote', 'hybrid', 'onsite'];
 export const TOOL_NAMES = ['find_roles', 'show_apply_pack', 'tailor_cv'] as const;
+export const PLACES: ReadonlyArray<WorldRegion> = WORLD_REGIONS;
 
 export type FindRolesChange = {
   description?: string;
   goal?: string;
-  regions?: ReadonlyArray<Place>;
+  regions?: ReadonlyArray<WorldRegion>;
   remote?: RemotePref;
   productOnly?: boolean;
 };
@@ -139,33 +139,6 @@ export function buildApplyPack(row: MatchRow): ApplyPack {
       'Apply on the employer\'s page.',
     ],
     notice: APPLY_SEND_NOTICE,
-  };
-}
-
-export type RoleSummary = {
-  stateVersion: number;
-  verdict: string;
-  error: string | null;
-  note?: string;
-  readAs: string | null;
-  groups: Record<string, Array<{ id: string; title: string; company: string; reasons: ReadonlyArray<string>; score: number; trace: MatchRow['trace'] }>> | null;
-  hidden: MatchResult['hidden'] | null;
-};
-
-const readAs = (u: MatchResult['understood']) =>
-  `${[...u.roles, ...u.skills].join(', ') || 'general software engineering'}${u.seniority ? `, ${u.seniority} level` : ''}${u.goal.length ? `; goal: ${u.goal.join(', ')}` : ''}`;
-
-export function summarizeRoles(answer: { stateVersion: number; result: MatchResult | null; verdict: string; error: string | null; note?: string }): RoleSummary {
-  return {
-    stateVersion: answer.stateVersion,
-    verdict: answer.verdict,
-    error: answer.error,
-    ...(answer.note ? { note: answer.note } : {}),
-    readAs: answer.result ? readAs(answer.result.understood) : null,
-    groups: answer.result
-      ? Object.fromEntries(Object.entries(answer.result.groups).map(([k, rows]) => [k, rows.slice(0, 10).map(r => ({ id: r.id, title: r.title, company: r.company, reasons: r.reasons, score: r.score, trace: r.trace }))]))
-      : null,
-    hidden: answer.result ? answer.result.hidden : null,
   };
 }
 

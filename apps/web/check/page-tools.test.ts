@@ -3,18 +3,12 @@ import assert from 'node:assert/strict';
 import type { MatchRow } from '../../../packages/core/src/index.ts';
 import {
   APPLY_SEND_NOTICE,
-  TOOL_NAMES,
   buildApplyPack,
   buildCvOutline,
   FACT,
-  confirmedButNotSent,
-  confirmUnavailable,
-  declinedConfirm,
   needsPersonConfirm,
-  panelUnavailable,
   parseFindRoles,
   parseRolePick,
-  summarizeRoles,
 } from '../src/page-tools.ts';
 
 const row = (over: Partial<MatchRow> = {}): MatchRow => ({
@@ -78,44 +72,4 @@ test('buildApplyPack is public facts plus a checklist and never claims to apply 
   assert.ok(pack.checklist.some(item => /employer's page/.test(item)));
   assert.equal(pack.notice, APPLY_SEND_NOTICE);
   assert.match(APPLY_SEND_NOTICE, /never applies or sends/);
-});
-
-test('a cancelled confirm does not apply or send, and a confirm still does not send', () => {
-  const cancelled = declinedConfirm(3);
-  assert.equal(cancelled.applied, false);
-  assert.equal(cancelled.sent, false);
-  assert.match(cancelled.error, /cancelled/);
-  assert.equal('confirmed' in cancelled, false);
-  const hidden = confirmUnavailable(5);
-  assert.equal(hidden.applied, false);
-  assert.equal(hidden.sent, false);
-  assert.match(hidden.error, /could not be shown/);
-  assert.equal('confirmed' in hidden, false);
-  assert.match(panelUnavailable(6, 'CV outline').error, /CV outline could not be shown/);
-  const done = confirmedButNotSent(4, 'https://jobs.example.com/ashby/1');
-  assert.equal(done.confirmed, true);
-  assert.equal(done.applied, false);
-  assert.equal(done.sent, false);
-  assert.equal(done.notice, APPLY_SEND_NOTICE);
-});
-
-test('summarizeRoles lists the first ten rows in each group and keeps the state version', () => {
-  const many = Array.from({ length: 12 }, (_, i) => row({ id: `ashby:${i + 1}` }));
-  const out = summarizeRoles({
-    stateVersion: 2,
-    verdict: 'results',
-    error: null,
-    result: {
-      coreVersion: '1', poolVersion: '1',
-      groups: { fitsNow: many, stepTowardGoal: [], stretch: [] },
-      totals: { fitsNow: 12, stepTowardGoal: 0, stretch: 0 },
-      warnings: [], understood: { roles: ['backend'], skills: ['go'], goal: [], seniority: 'senior', places: [], entry: false, nordic: false, learned: [] },
-      likesMiss: false,
-      hidden: [],
-    },
-  });
-  assert.equal(out.stateVersion, 2);
-  assert.equal(out.groups?.fitsNow.length, 10);
-  assert.equal(out.readAs, 'backend, go, senior level');
-  assert.equal(TOOL_NAMES.join(','), 'find_roles,show_apply_pack,tailor_cv');
 });

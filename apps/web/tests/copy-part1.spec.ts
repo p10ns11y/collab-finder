@@ -36,7 +36,8 @@ test('/compare no longer renders the compare page', async ({ page }) => {
   await expect(page.getByText('Compare with career-ops')).toHaveCount(0);
 });
 
-test('/?all still opens the older form', async ({ page }) => {
+test('/?all no longer opens the older form', async ({ page }) => {
   await page.goto('/?all');
-  await expect(page.getByRole('button', { name: 'Find roles' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What work have you been doing?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Find roles' })).toHaveCount(0);
 });

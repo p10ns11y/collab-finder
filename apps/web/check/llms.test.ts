@@ -1,9 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { TOOL_NAMES } from '../src/page-tools.ts';
-import { PAGE_TOOLS } from '../src/tool-catalog.ts';
-import { REGIONS } from '../src/regions.ts';
 import { llmsFullTxt, llmsTxt } from '../scripts/llms-text.ts';
 
 const here = (p: string) => new URL(p, import.meta.url);
@@ -26,28 +23,16 @@ const vercelSourceMatches = (source: string, path: string): boolean => {
   return new RegExp(`^${escaped}$`).test(path);
 };
 
-test('public llms files match the tool catalog and name every tool and region', () => {
-  assert.deepEqual(PAGE_TOOLS.map(tool => tool.name), [...TOOL_NAMES]);
+test('public llms files match the generated page text', () => {
   const brief = llmsTxt();
   const full = llmsFullTxt();
   assert.equal(publicFile('llms.txt'), brief);
   assert.equal(publicFile('llms-full.txt'), full);
   for (const text of [brief, full]) {
-    for (const tool of PAGE_TOOLS) {
-      assert.match(text, new RegExp(`\\b${tool.name}\\b`));
-      assert.match(text, new RegExp(tool.title));
-    }
-    for (const [code, label] of REGIONS) {
-      assert.match(text, new RegExp(`\\b${code}\\b`));
-      assert.match(text, new RegExp(label.replace(/[()]/g, '\\$&')));
-    }
     assert.doesNotMatch(text, /p10ns11y\/notes|life-os/i);
     assert.doesNotMatch(text, /@gmail\.com|@hotmail\.com|@outlook\.com/);
     assert.doesNotMatch(text, /\bAI\b/);
-  }
-  for (const tool of PAGE_TOOLS) {
-    assert.match(full, new RegExp(`"required"`));
-    assert.ok(full.includes(JSON.stringify(tool.inputSchema, null, 2)));
+    assert.doesNotMatch(text, /\bfind_roles\b|\btailor_cv\b|\bshow_apply_pack\b/);
   }
 });
 

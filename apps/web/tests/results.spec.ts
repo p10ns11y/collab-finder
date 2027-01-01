@@ -90,7 +90,6 @@ for (const [name, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]
     await expect(question).toBeVisible();
     await expect(question).toBeInViewport({ ratio: 1 });
     await expect(find).toBeInViewport({ ratio: 1 });
-    await expect(page.getByTestId('find-roles').locator('..').getByRole('link', { name: 'Show all options' })).toBeVisible();
     await noOverflow(page);
     await noOverlap(page);
     await sharedColumnEdges(page);
