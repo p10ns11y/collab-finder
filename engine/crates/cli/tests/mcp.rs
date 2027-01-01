@@ -135,7 +135,7 @@ fn mcp_resources_and_stdio_loop() {
     assert_eq!(uris, ["kanithanj://runs/run-m/events", "kanithanj://runs/run-m/candidates"]);
     let c = rpc(h, &[], "resources/read", json!({"uri": "kanithanj://runs/run-m/candidates"}));
     let cands: Value = serde_json::from_str(c["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
-    assert_eq!(cands.as_array().unwrap().len(), 3);
+    assert_eq!(cands.as_array().unwrap().len(), 4);
     let e = rpc(h, &[], "resources/read", json!({"uri": "kanithanj://runs/run-m/events"}));
     assert!(e["result"]["contents"][0]["text"].as_str().unwrap().contains("\"step\":\"pick\""));
     for bad in [

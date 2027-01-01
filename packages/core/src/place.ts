@@ -85,15 +85,17 @@ export function orderByPlace<T extends PlaceRow>(
   rows: ReadonlyArray<T>,
   prefs: ReadonlyArray<PlaceRegionPref>,
   staleOf: (row: T) => boolean,
+  demoteOf: (row: T) => boolean = () => false,
 ): T[] {
   if (prefs.length === 0) {
-    return [...rows].sort((a, b) => Number(staleOf(a)) - Number(staleOf(b)));
+    return [...rows].sort((a, b) => Number(demoteOf(a)) - Number(demoteOf(b)) || Number(staleOf(a)) - Number(staleOf(b)));
   }
   return rows
     .map((row, index) => ({ row, index }))
     .filter(({ row }) => keepByPlace(row, prefs))
     .sort((a, b) =>
       placeTier(a.row, prefs) - placeTier(b.row, prefs)
+      || Number(demoteOf(a.row)) - Number(demoteOf(b.row))
       || Number(staleOf(a.row)) - Number(staleOf(b.row))
       || a.index - b.index)
     .map(({ row }) => row);

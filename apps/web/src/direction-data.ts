@@ -1,4 +1,5 @@
 import {
+  fdeDemoted,
   match,
   orderByPlace,
   placePrefsFrom,
@@ -522,6 +523,7 @@ export function buildDirection(params: {
         ranked.map(r => toListingMove(r, rawById.get(r.id), now)),
         prefs,
         m => m.likelyStale,
+        m => fdeDemoted(m.title, m.postedAt, now),
       );
       hiddenFlagged = matchResult.hidden.map(h => toFlaggedFromHidden(h, rawById.get(h.id), checkedFallback, now));
     }

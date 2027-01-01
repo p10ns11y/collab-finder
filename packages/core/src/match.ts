@@ -4,7 +4,7 @@ import type { PiiKind, VisitorError, Warning } from './errors.ts';
 import type { PublicPool, PublicRow } from './schema.ts';
 import { corpusStats, isSkillList, queryTokens, relevance, titleFocus, tokensOf, type CorpusStats, type TitleFocus } from './relevance.ts';
 import { INDUSTRIES, industryOfLike, type Industry } from './industry.ts';
-import { hasSwedish, inEnglish, isLeadershipRow, isLearner, isLocationPart, leadsEngineering, regionOf, LOCATION_PARTS, swedishOnlyTitle, COVERS, ENGINEERING_TITLE, LEVELS, MANAGER_TITLE, MOBILE_TITLE, MTS, NARROWING_ROLES, NON_ENGINEERING_TITLE, PLACES, OUTSIDE_POOL, TAG_TERMS, currentLevel, isAgencyRow, kindOf, label, levelOf, levelOfPool, termsIn, type Level, type WorldRegion } from './vocab.ts';
+import { hasSwedish, inEnglish, isLeadershipRow, isLearner, isLocationPart, leadsEngineering, regionOf, LOCATION_PARTS, swedishOnlyTitle, COVERS, ENGINEERING_TITLE, LEVELS, MANAGER_TITLE, MOBILE_TITLE, MTS, NARROWING_ROLES, NON_ENGINEERING_TITLE, PLACES, OUTSIDE_POOL, ROLE_FIT_TITLE, TAG_TERMS, currentLevel, isAgencyRow, kindOf, label, levelOf, levelOfPool, termsIn, type Level, type WorldRegion } from './vocab.ts';
 import { regionOk, swedenFar } from './place.ts';
 
 export const CORE_VERSION = '0.1.0';
@@ -141,13 +141,31 @@ const rowTerms = (row: PublicRow): { title: Set<string>; tags: Set<string> } => 
 };
 const dayMs = 864e5;
 const ageOf = (iso: string, now: Date): number => { const t = Date.parse(iso); return Number.isFinite(t) ? Math.max(0, Math.floor((now.getTime() - t) / dayMs)) : 9999; };
+export const FDE_FRESH_DAYS = 7;
+const FDE_TITLE = /forward[\s-]?deployed|\bfde\b/i;
+const PAIR_PYTHON = /\bpython\b/i;
+const PAIR_LLM = /\bllms?\b/i;
+const PAIR_SQL = /\bsql\b|\bpostgres(?:ql)?\b/i;
+const PAIR_TS = /\btypescript\b|\bts\b/i;
+export const hasSkillPairing = (text: string): boolean =>
+  PAIR_PYTHON.test(text) && PAIR_LLM.test(text) && PAIR_SQL.test(text) && PAIR_TS.test(text);
+export const postingPairingText = (row: PublicRow): string =>
+  `${row.title} ${row.summary ?? ''} ${row.role_tags.join(' ')}`;
+export const isFdeTitle = (title: string): boolean => FDE_TITLE.test(title);
+export const fdeDemoted = (title: string, postedAt: string | null, now: Date): boolean => {
+  if (!isFdeTitle(title)) return false;
+  if (!postedAt) return true;
+  const t = Date.parse(postedAt);
+  if (!Number.isFinite(t)) return true;
+  return Math.max(0, Math.floor((now.getTime() - t) / dayMs)) > FDE_FRESH_DAYS;
+};
 
 export const inScope = (row: PublicRow): boolean =>
-  row.seniority !== 'executive' && (ENGINEERING_TITLE.test(inEnglish(row.title)) || row.role_tags.some(t => t in TAG_TERMS)) && !NON_ENGINEERING_TITLE.test(inEnglish(row.title)) && !MANAGER_TITLE.test(inEnglish(row.title));
+  row.seniority !== 'executive' && (ENGINEERING_TITLE.test(inEnglish(row.title)) || ROLE_FIT_TITLE.test(inEnglish(row.title)) || row.role_tags.some(t => t in TAG_TERMS)) && !NON_ENGINEERING_TITLE.test(inEnglish(row.title)) && !MANAGER_TITLE.test(inEnglish(row.title));
 export const inLeadershipTrack = (u: Pick<Understood, 'roles'>, row: PublicRow): boolean => u.roles.includes('leadership') && isLeadershipRow(row);
 
 type Scored = { group: GroupKey; row: MatchRow; mobile: 'none' | 'covered' | 'bottom' };
-type Prefs = { regions: ReadonlyArray<Exclude<RegionPref, 'any'>>; remote: RemotePref; mobile: boolean; productOnly: boolean; liked: Liked; industries: ReadonlySet<Industry>; weights: Weights; query: ReadonlySet<string>; stats: CorpusStats; cities: ReadonlyArray<string>; needsSponsorship: boolean | undefined; workAuthorizedIn: ReadonlyArray<string> };
+type Prefs = { regions: ReadonlyArray<Exclude<RegionPref, 'any'>>; remote: RemotePref; mobile: boolean; productOnly: boolean; liked: Liked; industries: ReadonlySet<Industry>; weights: Weights; query: ReadonlySet<string>; stats: CorpusStats; cities: ReadonlyArray<string>; needsSponsorship: boolean | undefined; workAuthorizedIn: ReadonlyArray<string>; pairing: boolean };
 const cityOf = (location: string | null): string | null => {
   if (!location) return null;
   const first = location.split(/[,|/]/)[0]?.trim() ?? '';
@@ -299,12 +317,12 @@ export const unlistedLanguage = (query: ReadonlySet<string>, title: string, skil
   const langs = tokensOf(title).filter(t => TITLE_LANG.has(t));
   return langs.length > 0 && langs.every(t => !have.has(t));
 };
-const byRank = (focusOf: ReadonlyMap<string, TitleFocus>, crowdOf: ReadonlyMap<string, Crowd>, english: boolean, leadership: boolean) => (a: MatchRow, b: MatchRow): number => {
+const byRank = (focusOf: ReadonlyMap<string, TitleFocus>, crowdOf: ReadonlyMap<string, Crowd>, pairOf: ReadonlyMap<string, boolean>, english: boolean, leadership: boolean) => (a: MatchRow, b: MatchRow): number => {
   const fa = focusOf.get(a.id) ?? NO_FOCUS;
   const fb = focusOf.get(b.id) ?? NO_FOCUS;
   const ca = crowdOf.get(a.id) ?? NO_CROWD;
   const cb = crowdOf.get(b.id) ?? NO_CROWD;
-  return a.tier - b.tier || (leadership ? Number(cb.lead) - Number(ca.lead) : 0) || b.score - a.score || Number(ca.lang) - Number(cb.lang) || Number(ca.far) - Number(cb.far) || (english ? Number(ca.sv) - Number(cb.sv) : 0) || Number(ca.agency) - Number(cb.agency) || Number(fb.skill) - Number(fa.skill) || fb.roles - fa.roles || b.relevance - a.relevance || (a.lastChecked < b.lastChecked ? 1 : a.lastChecked > b.lastChecked ? -1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  return a.tier - b.tier || (leadership ? Number(cb.lead) - Number(ca.lead) : 0) || b.score - a.score || Number(pairOf.get(b.id) === true) - Number(pairOf.get(a.id) === true) || Number(ca.lang) - Number(cb.lang) || Number(ca.far) - Number(cb.far) || (english ? Number(ca.sv) - Number(cb.sv) : 0) || Number(ca.agency) - Number(cb.agency) || Number(fb.skill) - Number(fa.skill) || fb.roles - fa.roles || b.relevance - a.relevance || (a.lastChecked < b.lastChecked ? 1 : a.lastChecked > b.lastChecked ? -1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 };
 
 export const normalizedTitle = (t: string): string => {
@@ -317,8 +335,8 @@ export const normalizedTitle = (t: string): string => {
   head = parts.slice(0, end).join('');
   return head.toLowerCase().replace(/[^a-z0-9+#åäö]+/g, ' ').trim();
 };
-const stretchRank = (mobileOf: ReadonlyMap<string, Scored['mobile']>, focusOf: ReadonlyMap<string, TitleFocus>, crowdOf: ReadonlyMap<string, Crowd>, english: boolean, leadership: boolean) => (a: MatchRow, b: MatchRow): number =>
-  Number(mobileOf.get(a.id) === 'bottom') - Number(mobileOf.get(b.id) === 'bottom') || byRank(focusOf, crowdOf, english, leadership)(a, b);
+const stretchRank = (mobileOf: ReadonlyMap<string, Scored['mobile']>, focusOf: ReadonlyMap<string, TitleFocus>, crowdOf: ReadonlyMap<string, Crowd>, pairOf: ReadonlyMap<string, boolean>, english: boolean, leadership: boolean) => (a: MatchRow, b: MatchRow): number =>
+  Number(mobileOf.get(a.id) === 'bottom') - Number(mobileOf.get(b.id) === 'bottom') || byRank(focusOf, crowdOf, pairOf, english, leadership)(a, b);
 const PROGRAMME_LEVEL = /\b(?:junior|jr|senior|sr|staff|principal|lead|intern(?:ship)?|trainee|graduate|associate|entry|level|i{1,3}|iv|vi{0,3}|\d+)\b/g;
 const EARLY_TITLE = /\b(?:junior|jr|intern(?:ship)?|trainee|graduate|new grad|praktik(?:ant)?)\b/i;
 const programmeOf = (title: string): string => normalizedTitle(title).replace(PROGRAMME_LEVEL, ' ').replace(/\s+/g, ' ').trim();
@@ -410,11 +428,12 @@ export function matchUnder(stats: CorpusStats, profile: MatchProfile, pool: Publ
   return validateProfile(profile).andThen(p => understand(p).andThen(u => {
     const prefs: Prefs = { regions: regionsOf(p.region), remote: p.remote ?? 'any', mobile: MOBILE_TITLE.test(`${p.description}\n${p.goal ?? ''}`), productOnly: p.productOnly === true,
       liked: likedEntries(p.likes), industries: new Set(likedEntries(p.likes).map(industryOfLike).filter((i): i is Industry => i !== undefined)), weights: opts.weights ?? WEIGHTS, query: new Set([...queryTokens(p.description, p.goal ?? ''), ...queryTokens(p.likes?.slice(0, MAX_CHARS) ?? '')]), stats,
-      cities: [...new Set((p.cities ?? []).map(c => c.trim()).filter(Boolean))], needsSponsorship: p.needsSponsorship, workAuthorizedIn: [...new Set((p.workAuthorizedIn ?? []).map(c => c.trim()).filter(Boolean))] };
+      cities: [...new Set((p.cities ?? []).map(c => c.trim()).filter(Boolean))], needsSponsorship: p.needsSponsorship, workAuthorizedIn: [...new Set((p.workAuthorizedIn ?? []).map(c => c.trim()).filter(Boolean))], pairing: hasSkillPairing(`${p.description}\n${p.goal ?? ''}`) };
     const all: Record<GroupKey, MatchRow[]> = { fitsNow: [], stepTowardGoal: [], stretch: [] };
     const mobileOf = new Map<string, Scored['mobile']>();
     const focusOf = new Map<string, TitleFocus>();
     const crowdOf = new Map<string, Crowd>();
+    const pairOf = new Map<string, boolean>();
     const english = !hasSwedish(p.description) && !hasSwedish(p.goal ?? '');
     const leadership = u.roles.includes('leadership');
     const excluded = new Set(opts.excludeIds ?? []);
@@ -436,12 +455,12 @@ export function matchUnder(stats: CorpusStats, profile: MatchProfile, pool: Publ
       const dupKey = url ? `${url}|${row.company.toLowerCase().trim()}|${normalizedTitle(row.title)}` : '';
       if (dupKey && seenUrl.has(dupKey)) { hidden.push({ id: row.id, title: row.title, company: row.company, url: row.url, reason: 'duplicate', detail: 'Same posting already listed' }); continue; }
       if (dupKey) seenUrl.add(dupKey);
-      all[s.group].push(s.row); mobileOf.set(s.row.id, s.mobile); focusOf.set(s.row.id, titleFocus(prefs.query, row.title)); crowdOf.set(s.row.id, { sv: swedishOnlyTitle(row.title), agency: isAgencyRow(row), lead: isLeadershipRow(row), lang: unlistedLanguage(prefs.query, row.title, u.skills), far: swedenFar(prefs.regions, s.row.region) });
+      all[s.group].push(s.row); mobileOf.set(s.row.id, s.mobile); focusOf.set(s.row.id, titleFocus(prefs.query, row.title)); crowdOf.set(s.row.id, { sv: swedishOnlyTitle(row.title), agency: isAgencyRow(row), lead: isLeadershipRow(row), lang: unlistedLanguage(prefs.query, row.title, u.skills), far: swedenFar(prefs.regions, s.row.region) }); pairOf.set(s.row.id, prefs.pairing && hasSkillPairing(postingPairingText(row)));
     }
     const x = acrossGroups(all);
-    const rank = byRank(focusOf, crowdOf, english, leadership);
+    const rank = byRank(focusOf, crowdOf, pairOf, english, leadership);
     const fitsNow = capByEmployer(collapse(all.fitsNow.sort(rank), x.keep('fitsNow'), x.carried));
-    const stretchRows = collapse(all.stretch.sort(stretchRank(mobileOf, focusOf, crowdOf, english, leadership)), x.keep('stretch'), x.carried);
+    const stretchRows = collapse(all.stretch.sort(stretchRank(mobileOf, focusOf, crowdOf, pairOf, english, leadership)), x.keep('stretch'), x.carried);
     const stretchNon = stretchRows.filter(r => mobileOf.get(r.id) === 'none').sort(rank);
     const ranked = {
       fitsNow,

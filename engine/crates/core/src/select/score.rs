@@ -205,6 +205,40 @@ enum Mode {
     Eval,
 }
 
+pub const FDE_FRESH_DAYS: i64 = 7;
+
+pub fn is_fde_title(title: &str) -> bool {
+    static R: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?i)forward[\s-]?deployed|\bfde\b").expect("static regex"));
+    R.is_match(title)
+}
+
+pub fn has_skill_pairing(text: &str) -> bool {
+    static PY: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\bpython\b").expect("static regex"));
+    static LLM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\bllms?\b").expect("static regex"));
+    static SQL: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?i)\bsql\b|\bpostgres(?:ql)?\b").expect("static regex"));
+    static TS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\btypescript\b|\bts\b").expect("static regex"));
+    PY.is_match(text) && LLM.is_match(text) && SQL.is_match(text) && TS.is_match(text)
+}
+
+fn posting_pairing_text(p: &Posting) -> String {
+    format!("{} {}", p.title, p.description.as_deref().unwrap_or(""))
+}
+
+fn fde_demoted(p: &Posting, now: &str) -> bool {
+    if !is_fde_title(&p.title) {
+        return false;
+    }
+    let Some(published) = p.published_at.as_deref() else {
+        return true;
+    };
+    match (parse_ts(now), parse_ts(published)) {
+        (Ok(n), Ok(t)) => (n - t).num_days() > FDE_FRESH_DAYS,
+        _ => true,
+    }
+}
+
 /// CET time-window wording that means a remote role can be done from Stockholm.
 /// `explicit_only` (description text) needs a window of at most 3 hours, "CET hours" or "CET overlap";
 /// in the location a bare "CET" also counts. A wider window ("CET ±5h") never counts.
@@ -357,7 +391,8 @@ impl Scorer {
             |name: &str, pass: bool, detail: String| gates.push(json!({"name": name, "pass": pass, "detail": detail}));
         if mode == Mode::Live {
             gate("open", p.open, "listed on a reachable board at last pull".into());
-            gate("fresh", age.is_some_and(|a| a <= max_age), format!("age {age:?} days, max {max_age}"));
+            let fde = is_fde_title(&p.title);
+            gate("fresh", fde || age.is_some_and(|a| a <= max_age), format!("age {age:?} days, max {max_age}"));
         }
         gate("title_family", family.is_some(), format!("family {family:?}"));
         let rights_detail = if loc_status == "unknown" {
@@ -573,15 +608,38 @@ impl Scorer {
         Ok((true, "no matching history".into()))
     }
 
+    fn profile_pairing(&self) -> bool {
+        let mut text = String::new();
+        for (id, aliases, mine) in &self.cfg.skills {
+            if *mine {
+                text.push_str(id);
+                text.push(' ');
+                for a in aliases {
+                    text.push_str(a);
+                    text.push(' ');
+                }
+            }
+        }
+        has_skill_pairing(&text)
+    }
+
     /// Passing postings first, then criteria %, then combined score (= preference when no general facts), then id.
     pub fn rank(&self, posts: &[Posting], now: &str) -> Result<Vec<Value>, String> {
         let mut v: Vec<Value> = posts.iter().map(|p| self.score(p, now)).collect::<Result<_, _>>()?;
+        let by_id: BTreeMap<&str, &Posting> = posts.iter().map(|p| (p.posting_id.as_str(), p)).collect();
+        let profile_pair = self.profile_pairing();
         let f = |t: &Value, k: &str| t[k].as_f64().unwrap_or(0.0);
+        let post_of = |t: &Value| t["posting_id"].as_str().and_then(|id| by_id.get(id).copied());
         v.sort_by(|a, b| {
+            let demote = |t: &Value| post_of(t).is_some_and(|p| fde_demoted(p, now));
+            let pair =
+                |t: &Value| profile_pair && post_of(t).is_some_and(|p| has_skill_pairing(&posting_pairing_text(p)));
             (a["gates_passed"] != true)
                 .cmp(&(b["gates_passed"] != true))
+                .then(demote(a).cmp(&demote(b)))
                 .then(f(b, "meets_criteria_pct").total_cmp(&f(a, "meets_criteria_pct")))
                 .then(f(b, "combined_score").total_cmp(&f(a, "combined_score")))
+                .then(pair(b).cmp(&pair(a)))
                 .then(a["posting_id"].as_str().cmp(&b["posting_id"].as_str()))
         });
         Ok(v)

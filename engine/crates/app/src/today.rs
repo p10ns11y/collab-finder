@@ -59,7 +59,9 @@ pub fn family(title: &str) -> Option<&'static str> {
     }
     if has("full stack|full-stack|fullstack|product engineer|frontend|front-end|front end|ui engineer|web engineer|design engineer") {
         Some("product")
-    } else if has("forward deployed|agent|applied ai|applied si|llm") && has("engineer|developer") {
+    } else if has("ai implementation specialist|ai solutions engineer|agentic consumer")
+        || (has("forward deployed|agent|applied ai|applied si|llm") && has("engineer|developer"))
+    {
         Some("agentic")
     } else if has("software engineer|developer|utvecklare|member of technical staff|founding engineer|platform engineer|backend engineer|back-end engineer|infrastructure engineer") {
         Some("general")
@@ -122,6 +124,10 @@ pub struct Row {
     pub salary: Value,
     #[serde(rename = "match")]
     pub matched: Match,
+    #[serde(skip)]
+    pub pairing: bool,
+    #[serde(skip)]
+    pub fde_demoted: bool,
 }
 
 pub struct Input<'a> {
@@ -190,8 +196,9 @@ pub fn score(i: &Input, p: &Profile, f: &Filters) -> Option<Row> {
             None => pending.push("salary not stated".into()),
         }
     }
+    let fde = is_fde_title(i.title);
     match (f.max_age_days, i.age_days) {
-        (Some(m), Some(a)) if a > m => return None,
+        (Some(m), Some(a)) if a > m && !fde => return None,
         (Some(_), None) => pending.push("posted date unknown".into()),
         _ => {}
     }
@@ -274,13 +281,42 @@ pub fn score(i: &Input, p: &Profile, f: &Filters) -> Option<Row> {
         visa: i.parsed.visa.into(),
         salary: serde_json::to_value(&i.parsed.salary).unwrap_or(Value::Null),
         matched: m,
+        pairing: profile_pairing(p) && has_skill_pairing(&format!("{} {}", i.title, i.description)),
+        fde_demoted: fde && i.age_days.is_none_or(|a| a > 7),
     })
+}
+
+fn is_fde_title(title: &str) -> bool {
+    static R: OnceLock<Regex> = OnceLock::new();
+    rx(&R, r"(?i)forward[\s-]?deployed|\bfde\b").is_match(title)
+}
+
+fn has_skill_pairing(text: &str) -> bool {
+    static PY: OnceLock<Regex> = OnceLock::new();
+    static LLM: OnceLock<Regex> = OnceLock::new();
+    static SQL: OnceLock<Regex> = OnceLock::new();
+    static TS: OnceLock<Regex> = OnceLock::new();
+    rx(&PY, r"(?i)\bpython\b").is_match(text)
+        && rx(&LLM, r"(?i)\bllms?\b").is_match(text)
+        && rx(&SQL, r"(?i)\bsql\b|\bpostgres(?:ql)?\b").is_match(text)
+        && rx(&TS, r"(?i)\btypescript\b|\bts\b").is_match(text)
+}
+
+fn profile_pairing(p: &Profile) -> bool {
+    let text = p.facts.iter().map(|f| f.skill.as_str()).collect::<Vec<_>>().join(" ");
+    has_skill_pairing(&text)
 }
 
 /// The shortlist: SE 40 / EU 20 / US 40 of `n` slots; a region that runs short gives its slots to the next best.
 /// Postings outside those regions only fill leftover slots. Never pads with weak postings: only rows given.
 pub fn quota(mut rows: Vec<Row>, n: usize) -> Vec<Row> {
-    rows.sort_by(|a, b| b.score.cmp(&a.score).then(a.id.cmp(&b.id)));
+    rows.sort_by(|a, b| {
+        a.fde_demoted
+            .cmp(&b.fde_demoted)
+            .then(b.score.cmp(&a.score))
+            .then(b.pairing.cmp(&a.pairing))
+            .then(a.id.cmp(&b.id))
+    });
     let mut picked: BTreeSet<i64> = BTreeSet::new();
     for (r, share) in QUOTA {
         let slots = (n as f64 * share).round() as usize;

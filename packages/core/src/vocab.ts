@@ -11,7 +11,7 @@ export const TERMS: ReadonlyArray<Term> = [
   t('infra', 'infrastructure', 'role', 'infra(?:structure)?|cloud|kubernetes|k8s|devops|sre|site reliability|reliability|observability'),
   t('data', 'data engineering', 'role', 'data (?:engineer(?:ing)?|platform|infrastructure|pipelines?)|analytics engineer(?:ing)?|etl|spark|data warehouse'),
   t('ml', 'machine learning', 'role', 'machine learning|ml|mlops|deep learning|computer vision|applied scientist|research engineer(?:ing)?|model training'),
-  t('ai', 'AI / LLM', 'role', 'ai|ia|a\\.i\\.|artificial intelligence|llms?|gen ?ai|generative|ai agents?|agents? (?:engineer(?:ing)?|platform|systems?|infrastructure|sdk)|agentic|nlp|inference|rag'),
+  t('ai', 'AI / LLM', 'role', 'ai|ia|a\\.i\\.|artificial intelligence|llms?|gen ?ai|generative|ai agents?|agents? (?:engineer(?:ing)?|platform|systems?|infrastructure|sdk)|agentic|nlp|inference|rag|ai implementation specialist|ai solutions engineer|agentic consumer(?: experience)?'),
   t('security', 'security', 'role', 'security|appsec|infosec|application security'),
   t('product', 'product engineering', 'role', 'product engineer(?:ing)?'),
   t('fde', 'forward-deployed', 'role', 'forward[- ]deployed|fde|solutions? engineer(?:ing)?|customer engineer(?:ing)?|deployment engineer'),
@@ -111,6 +111,7 @@ export const termsIn = (text: string): Set<string> => {
 export const label = (key: string): string => TERMS.find(x => x.key === key)?.label ?? key;
 export const kindOf = (key: string): TermKind => TERMS.find(x => x.key === key)?.kind ?? 'skill';
 export const ENGINEERING_TITLE = /(?:^|[^a-z])(?:engineer(?:ing)?|developer|scientist|architect|programmer|sre|devops|swe|utvecklare|ingenj[öo]r|member of technical staff|mts)(?=$|[^a-z])/i;
+export const ROLE_FIT_TITLE = /(?:^|[^a-z0-9])(?:ai implementation specialist|ai solutions engineer|agentic consumer(?: experience)?)(?=$|[^a-z0-9])/i;
 export const NON_ENGINEERING_TITLE = /(?:^|[^a-z])(?:sales|account executive|account manager|marketing|recruit(?:er|ing)|talent|customer success|customer service|support|workplace|it (?:engineer|support)|help ?desk|field service|facilities|mechanical|electrical|civil|manufacturing|technician|quality assurance technician)(?=$|[^a-z])/i;
 export const MANAGER_TITLE = /(?:^|[^a-z])(?:manager|director|head of|vp|vice president|chief)(?=$|[^a-z])/i;
 const LEADERSHIP_VETO = /(?:^|[^a-z0-9])(?:business development|executive assistant|assistant to|assistant|chief of staff|office of the|to the|sox|materials management|startups?|account director|partner(?:ship)?s?|accounting|sales|design|operations|counsel)(?=$|[^a-z0-9])/i;
