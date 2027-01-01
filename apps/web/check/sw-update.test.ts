@@ -9,6 +9,7 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
   const winListeners = new Map<string, Handler[]>();
   const nodes: Array<Record<string, unknown>> = [];
   let reloads = 0;
+  const skips: unknown[] = [];
   const add = (map: Map<string, Handler[]>, type: string, fn: Handler) => {
     map.set(type, [...(map.get(type) ?? []), fn]);
   };
@@ -25,9 +26,10 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
     };
     return el;
   };
+  const waiting = opts.waiting ? { ...opts.waiting, postMessage: (data: unknown) => { skips.push(data); } } : null;
   const registration = {
-    waiting: opts.waiting ?? null,
-    installing: null as { state: string; addEventListener: (type: string, fn: Handler) => void } | null,
+    waiting,
+    installing: null as { state: string; addEventListener: (type: string, fn: Handler) => void; postMessage?: (data: unknown) => void } | null,
     addEventListener: (type: string, fn: Handler) => add(listeners, `reg:${type}`, fn),
   };
   const host = {
@@ -58,6 +60,7 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
   return {
     host: host as unknown as UpdateHost, nodes, registration,
     reloads: () => reloads,
+    skips: () => skips,
     fireSw: (type: string, extra?: { data?: unknown; ports?: MessagePort[] }) => fire(listeners, type, extra),
     fireWin: (type: string) => fire(winListeners, type),
     notice: () => nodes.find(n => n['id'] === 'sw-refresh'),
@@ -95,9 +98,12 @@ test('no auto-reload after interaction; the notice waits for Refresh', async () 
   assert.equal(env.reloads(), 1);
 });
 
-test('a waiting worker reloads once when the visitor has not interacted', async () => {
+test('a waiting worker is asked to take over and reloads once after it takes control', async () => {
   const env = fakeHost({ controller: {}, waiting: {} });
   await watchUpdates(env.host);
+  assert.deepEqual(env.skips(), [{ type: 'sw-skip' }]);
+  assert.equal(env.reloads(), 0);
+  env.fireSw('controllerchange');
   assert.equal(env.reloads(), 1);
   assert.equal(env.notice(), undefined);
 });

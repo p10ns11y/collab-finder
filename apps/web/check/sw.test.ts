@@ -98,6 +98,7 @@ const loadWorker = (source: string, fetchImpl: typeof fetch, windows: FakeClient
     await pending;
   };
   const settleRefresh = async (ms = 800) => { await new Promise(resolve => setTimeout(resolve, ms)); };
+  const message = (data: unknown) => { listeners.get('message')?.({ data }); };
   const navigate = async (path: string) => {
     let responded: Promise<Response> | undefined;
     listeners.get('fetch')?.({
@@ -116,7 +117,7 @@ const loadWorker = (source: string, fetchImpl: typeof fetch, windows: FakeClient
     assert.ok(responded);
     return responded;
   };
-  return { caches, state, wait, settleRefresh, navigate, get };
+  return { caches, state, wait, settleRefresh, navigate, get, message };
 };
 
 const swSource = () => readFileSync(here('../dist/sw.js'), 'utf8');
@@ -145,7 +146,7 @@ const pathOf = (input: RequestInfo | URL) => {
 };
 const settleStore = () => new Promise(resolve => setTimeout(resolve, 20));
 
-test('install skipWaiting, activate claims, and every cache except the current one is removed', async () => {
+test('install waits, a skip message takes over, activate claims, and every cache except the current one is removed', async () => {
   const sw = swSource();
   const current = cacheName(sw);
   const fetchImpl: typeof fetch = async (input) => basic(`fresh:${pathOf(input)}`);
@@ -153,6 +154,8 @@ test('install skipWaiting, activate claims, and every cache except the current o
   await worker.caches.open('kanithanj-v2-old');
   await worker.caches.open('other-cache');
   await worker.wait('install');
+  assert.equal(worker.state.skipped, false);
+  worker.message({ type: 'sw-skip' });
   assert.equal(worker.state.skipped, true);
   await worker.wait('activate');
   await worker.settleRefresh(20);

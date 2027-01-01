@@ -24,8 +24,11 @@ self.addEventListener('install', event => {
         if (!storable(res)) throw new TypeError(`precache ${path}: ${res.status}`);
         await cache.put(path, await settled(res));
       }))))
-      .then(() => self.skipWaiting()),
   );
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'sw-skip') self.skipWaiting();
 });
 
 const HELLO_MS = 500;

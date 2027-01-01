@@ -52,6 +52,10 @@ export const watchUpdates = async (host: UpdateHost) => {
     host.doc.body.append(bar);
   };
 
+  const askSkip = (worker: ServiceWorker | null | undefined) => {
+    worker?.postMessage({ type: 'sw-skip' });
+  };
+
   const onUpdate = () => {
     if (!hadController || refreshing) return;
     const worker = host.sw.controller;
@@ -78,11 +82,11 @@ export const watchUpdates = async (host: UpdateHost) => {
   });
 
   const reg = await host.sw.register('/sw.js');
-  if (reg.waiting && host.sw.controller) onUpdate();
+  if (reg.waiting && host.sw.controller) askSkip(reg.waiting);
   reg.addEventListener('updatefound', () => {
     const worker = reg.installing;
     worker?.addEventListener('statechange', () => {
-      if ((worker.state === 'installed' || reg.waiting) && host.sw.controller) onUpdate();
+      if ((worker.state === 'installed' || reg.waiting) && host.sw.controller) askSkip(worker);
     });
   });
   return reg;
