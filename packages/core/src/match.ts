@@ -5,6 +5,7 @@ import type { PublicPool, PublicRow } from './schema.ts';
 import { corpusStats, isSkillList, queryTokens, relevance, titleFocus, tokensOf, type CorpusStats, type TitleFocus } from './relevance.ts';
 import { INDUSTRIES, industryOfLike, type Industry } from './industry.ts';
 import { hasSwedish, inEnglish, isLeadershipRow, isLearner, isLocationPart, leadsEngineering, regionOf, LOCATION_PARTS, swedishOnlyTitle, COVERS, ENGINEERING_TITLE, LEVELS, MANAGER_TITLE, MOBILE_TITLE, MTS, NARROWING_ROLES, NON_ENGINEERING_TITLE, PLACES, OUTSIDE_POOL, TAG_TERMS, currentLevel, isAgencyRow, kindOf, label, levelOf, levelOfPool, termsIn, type Level, type WorldRegion } from './vocab.ts';
+import { regionOk, swedenFar } from './place.ts';
 
 export const CORE_VERSION = '0.1.0';
 export const MIN_CHARS = 20;
@@ -127,13 +128,6 @@ export function understand(p: MatchProfile): Result<Understood, VisitorError> {
 const NORDIC_LOC = /(?:^|[^a-z])(?:sweden|sverige|stockholm|gothenburg|goteborg|malmo|malmö|uppsala|oslo|bergen|norway|norge|copenhagen|københavn|denmark|danmark|helsinki|espoo|finland|reykjavik|iceland|nordics?)(?=$|[^a-z])/i;
 
 const FAR: ReadonlyArray<string> = ['CA', 'LATAM', 'APAC', 'MEA'];
-const regionOk = (prefs: ReadonlyArray<Exclude<RegionPref, 'any'>>, r: string | null): 'yes' | 'no' | 'unknown' => {
-  if (r === 'remote-anywhere') return 'yes';
-  if (r === null || r === '') return 'unknown';
-  if (prefs.length === 0) return 'yes';
-  if (r === 'other') return 'unknown';
-  return prefs.some(pref => (pref === 'EU' ? r === 'EU' || r === 'SE' : r === pref)) ? 'yes' : 'no';
-};
 const remoteOk = (pref: RemotePref, r: PublicRow['remote']): 'yes' | 'no' | 'unknown' => {
   if (pref === 'any' || pref === 'onsite') return r === 'unknown' ? (pref === 'any' ? 'yes' : 'unknown') : 'yes';
   if (r === 'unknown') return 'unknown';
@@ -442,7 +436,7 @@ export function matchUnder(stats: CorpusStats, profile: MatchProfile, pool: Publ
       const dupKey = url ? `${url}|${row.company.toLowerCase().trim()}|${normalizedTitle(row.title)}` : '';
       if (dupKey && seenUrl.has(dupKey)) { hidden.push({ id: row.id, title: row.title, company: row.company, url: row.url, reason: 'duplicate', detail: 'Same posting already listed' }); continue; }
       if (dupKey) seenUrl.add(dupKey);
-      all[s.group].push(s.row); mobileOf.set(s.row.id, s.mobile); focusOf.set(s.row.id, titleFocus(prefs.query, row.title)); crowdOf.set(s.row.id, { sv: swedishOnlyTitle(row.title), agency: isAgencyRow(row), lead: isLeadershipRow(row), lang: unlistedLanguage(prefs.query, row.title, u.skills), far: prefs.regions.includes('SE') && s.row.region === 'remote-anywhere' });
+      all[s.group].push(s.row); mobileOf.set(s.row.id, s.mobile); focusOf.set(s.row.id, titleFocus(prefs.query, row.title)); crowdOf.set(s.row.id, { sv: swedishOnlyTitle(row.title), agency: isAgencyRow(row), lead: isLeadershipRow(row), lang: unlistedLanguage(prefs.query, row.title, u.skills), far: swedenFar(prefs.regions, s.row.region) });
     }
     const x = acrossGroups(all);
     const rank = byRank(focusOf, crowdOf, english, leadership);
