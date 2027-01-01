@@ -1,0 +1,106 @@
+import { PLACES, regionOf, WORLD_REGIONS, type WorldRegion } from './vocab.ts';
+
+export type PlaceRegionPref = WorldRegion;
+
+export type PlaceInput = {
+  description: string;
+  cities?: ReadonlyArray<string>;
+  workAuthorizedIn?: ReadonlyArray<string>;
+};
+
+export type PlaceRow = {
+  id: string;
+  region: string | null;
+  remote: 'remote' | 'hybrid' | 'onsite' | 'unknown';
+  location: string | null;
+};
+
+const WORLD: ReadonlySet<string> = new Set(WORLD_REGIONS);
+
+export const regionOk = (prefs: ReadonlyArray<PlaceRegionPref>, r: string | null): 'yes' | 'no' | 'unknown' => {
+  if (r === 'remote-anywhere') return 'yes';
+  if (r === null || r === '') return 'unknown';
+  if (prefs.length === 0) return 'yes';
+  if (r === 'other') return 'unknown';
+  return prefs.some(pref => (pref === 'EU' ? r === 'EU' || r === 'SE' : r === pref)) ? 'yes' : 'no';
+};
+
+export const swedenFar = (prefs: ReadonlyArray<string>, region: string | null): boolean =>
+  prefs.includes('SE') && region === 'remote-anywhere';
+
+const addRegion = (out: Set<PlaceRegionPref>, value: string | null): void => {
+  if (!value) return;
+  const upper = value.trim().toUpperCase();
+  if (WORLD.has(upper)) out.add(upper as PlaceRegionPref);
+  const fromText = regionOf(value);
+  if (fromText && WORLD.has(fromText)) out.add(fromText as PlaceRegionPref);
+  for (const [region, re] of PLACES) {
+    if (re.test(value) && WORLD.has(region)) out.add(region as PlaceRegionPref);
+  }
+};
+
+export function placePrefsFrom(input: PlaceInput): ReadonlyArray<PlaceRegionPref> {
+  const out = new Set<PlaceRegionPref>();
+  for (const [region, re] of PLACES) {
+    if (re.test(input.description) && WORLD.has(region)) out.add(region as PlaceRegionPref);
+  }
+  for (const city of input.cities ?? []) addRegion(out, city);
+  for (const right of input.workAuthorizedIn ?? []) addRegion(out, right);
+  return [...out].sort();
+}
+
+export function remoteReachable(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): boolean {
+  if (row.remote !== 'remote') return false;
+  if (prefs.length === 0) return true;
+  if (row.region === 'remote-anywhere' || row.region === null || row.region === '' || row.region === 'other') return true;
+  if (row.region === 'SE') return prefs.includes('SE') || prefs.includes('EU');
+  return regionOk(prefs, row.region) === 'yes';
+}
+
+export function keepByPlace(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): boolean {
+  if (prefs.length === 0) return true;
+  if (row.remote === 'remote') return true;
+  return regionOk(prefs, row.region) !== 'no';
+}
+
+export function placeTier(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): number {
+  if (prefs.length === 0) return 0;
+  const remote = row.remote === 'remote';
+  if (remote) {
+    if (row.region === 'SE' && (prefs.includes('SE') || prefs.includes('EU'))) return 2;
+    if (swedenFar(prefs, row.region)) return 4;
+    if (remoteReachable(row, prefs)) return 3;
+    return 7;
+  }
+  const ok = regionOk(prefs, row.region);
+  if (ok === 'yes') {
+    if (row.region === 'SE' && (prefs.includes('SE') || prefs.includes('EU'))) return 0;
+    return 1;
+  }
+  if (ok === 'unknown') return 5;
+  return 6;
+}
+
+export function orderByPlace<T extends PlaceRow>(
+  rows: ReadonlyArray<T>,
+  prefs: ReadonlyArray<PlaceRegionPref>,
+  staleOf: (row: T) => boolean,
+): T[] {
+  if (prefs.length === 0) {
+    return [...rows].sort((a, b) => Number(staleOf(a)) - Number(staleOf(b)));
+  }
+  return rows
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => keepByPlace(row, prefs))
+    .sort((a, b) =>
+      placeTier(a.row, prefs) - placeTier(b.row, prefs)
+      || Number(staleOf(a.row)) - Number(staleOf(b.row))
+      || a.index - b.index)
+    .map(({ row }) => row);
+}
+
+export function reachableMove(row: PlaceRow, prefs: ReadonlyArray<PlaceRegionPref>): boolean {
+  if (prefs.length === 0) return true;
+  if (row.remote === 'remote') return remoteReachable(row, prefs);
+  return regionOk(prefs, row.region) === 'yes';
+}
