@@ -24,7 +24,7 @@ export const watchUpdates = async (host: UpdateHost) => {
     button.textContent = 'Reload';
     button.addEventListener('click', () => { void apply(); });
     bar.append(text, button);
-    host.doc.body.append(bar);
+    host.doc.body.prepend(bar);
   };
 
   const apply = async () => {

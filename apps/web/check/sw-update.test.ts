@@ -43,7 +43,10 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
       },
     },
     doc: {
-      body: { append: (node: unknown) => { nodes.push(node as Record<string, unknown>); } },
+      body: {
+        append: (node: unknown) => { nodes.push(node as Record<string, unknown>); },
+        prepend: (node: unknown) => { nodes.unshift(node as Record<string, unknown>); },
+      },
       getElementById: (id: string) => nodes.find(n => n['id'] === id) ?? null,
       createElement: (tag: string) => makeEl(tag),
       querySelector: () => ({ getAttribute: () => 'kanithanj-v2-now' }),

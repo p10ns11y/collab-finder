@@ -58,11 +58,6 @@
   }
   form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }
   .sw-refresh {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 40;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -70,8 +65,7 @@
     padding: 8px 16px;
     background: var(--color-surface);
     color: var(--color-text);
-    border-top: 1px solid var(--color-border);
-    animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    border-bottom: 1px solid var(--color-border);
   }
   .sw-refresh p { margin: 0; font-size: var(--text-sm); }
   .sw-refresh button {

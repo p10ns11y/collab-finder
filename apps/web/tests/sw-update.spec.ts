@@ -172,6 +172,60 @@ test('a visit with no typed input stays on the current build until Reload', asyn
   }
 });
 
+const overlaps = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+  a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+
+test('the update notice stays quiet, clear of the opened move and inputs, and off focus', async ({ page }) => {
+  const site = await serve();
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(site.origin);
+    await readyWorker(page);
+    const field = page.getByTestId('free-text');
+    await field.click();
+    await expect(field).toBeFocused();
+    site.useB();
+    await triggerUpdate(page);
+    const notice = page.locator('#sw-refresh');
+    await expect(notice).toHaveCount(1, { timeout: 8000 });
+    await expect(notice).not.toHaveAttribute('aria-modal', 'true');
+    await expect(notice).not.toHaveAttribute('role', 'dialog');
+    await expect(field).toBeFocused();
+    const reload = page.getByRole('button', { name: 'Reload' });
+    const target = await reload.boundingBox();
+    expect(target?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(target?.width ?? 0).toBeGreaterThanOrEqual(44);
+    await field.fill('Senior software engineer, TypeScript and Rust, nine years building product systems.');
+    await page.getByTestId('find-roles').click();
+    await expect(page.getByTestId('direction-sentence')).toBeVisible();
+    await page.getByTestId('role-open').first().click();
+    const opened = page.locator('article').filter({ has: page.getByTestId('role-detail') }).first();
+    await expect(opened).toBeVisible();
+    await opened.scrollIntoViewIfNeeded();
+    const noticeBox = await notice.boundingBox();
+    const openedBox = await opened.boundingBox();
+    expect(noticeBox).toBeTruthy();
+    expect(openedBox).toBeTruthy();
+    expect(overlaps(noticeBox!, openedBox!)).toBe(false);
+    const inputs = page.locator('input, textarea');
+    const count = await inputs.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i += 1) {
+      const box = await inputs.nth(i).boundingBox();
+      if (!box) continue;
+      expect(overlaps(noticeBox!, box)).toBe(false);
+    }
+    await page.locator('body').click({ position: { x: 1, y: 1 } });
+    for (let hop = 0; hop < 30; hop += 1) {
+      if (await reload.evaluate(node => node === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+    await expect(reload).toBeFocused();
+  } finally {
+    await site.close();
+  }
+});
+
 test('typing before load finishes stays put across a worker update', async ({ page }) => {
   const site = await serve();
   try {

@@ -291,7 +291,15 @@ test('place and work-rights prompts fit one line at 390px and use plain country 
   await onsite.getByTestId('role-open').click();
   const hybrid = page.locator('[data-move-id="uk-london"]');
   await hybrid.getByTestId('role-open').click();
-  await expect(page.getByTestId('context-prompt-text-workRights')).toHaveText('Where are you allowed to work?');
+  const workRights = page.getByTestId('context-prompt-text-workRights');
+  await expect(workRights).toHaveText('Where are you allowed to work?');
+  const workBox = await workRights.evaluate(node => {
+    const style = getComputedStyle(node);
+    const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2;
+    return { height: node.getBoundingClientRect().height, line, width: node.scrollWidth, client: node.clientWidth };
+  });
+  expect(workBox.height).toBeLessThanOrEqual(workBox.line + 2);
+  expect(workBox.width).toBeLessThanOrEqual(workBox.client + 1);
   await expect(page.getByTestId('context-prompt-workRights')).not.toContainText(CODE_RE);
   await page.getByTestId('about-me-trigger').click();
   await expect(page.getByTestId('about-work-rights')).toHaveAttribute('placeholder', 'e.g. Sweden, Germany');
