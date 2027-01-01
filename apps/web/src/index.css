@@ -14,8 +14,14 @@
   .reveal-late { animation-delay: 120ms; }
   .pop { display: inline-block; animation: pop 360ms ease-out both; }
   .role-detail { overflow: hidden; max-height: 0; transition: max-height 180ms ease-out; }
+  .rank-shift { transition: transform 180ms ease-out, opacity 180ms ease-out; }
   .role-detail[data-open='true'] { max-height: 160rem; }
   .handoff-ring { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent); }
+  .umber-rule {
+    border-left: 6px solid var(--color-warn-stroke);
+    background: var(--color-warn-fill);
+    color: var(--color-warn-text);
+  }
   .chip-rail {
     display: flex;
     flex-wrap: nowrap;
@@ -47,7 +53,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .reveal, .pop { animation: none; }
-    .role-detail { transition: none; }
+    .role-detail, .rank-shift { transition: none; }
     ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   }
   form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }

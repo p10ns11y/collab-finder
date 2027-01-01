@@ -1,12 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { S1_DESCRIPTION, S1_DESCRIPTION_NO_PLACE, S1_POOL } from './fixtures/s1-place.fixture.ts';
+import { S1_DESCRIPTION, S1_DESCRIPTION_NO_PLACE, S1_POOL, STOCKHOLM_ONLY_POOL } from './fixtures/s1-place.fixture.ts';
 
-const servePool = async (page: Page) => {
+const servePool = async (page: Page, pool: typeof S1_POOL | typeof STOCKHOLM_ONLY_POOL = S1_POOL) => {
   await page.route(/\/pool\.json/, route => route.fulfill({
     contentType: 'application/json',
-    body: JSON.stringify(S1_POOL),
+    body: JSON.stringify(pool),
   }));
 };
+
+const CODE_RE = /\b(?:SE|EU|UK|US|CA|LATAM|APAC|MEA)\b/;
 
 const answer = async (page: Page, text: string) => {
   await page.getByTestId('free-text').fill(text);
@@ -83,4 +85,109 @@ test('remote-from-Sweden stays reachable and is not region-filtered away', async
   expect(listingIds.indexOf('remote-se')).toBeGreaterThanOrEqual(0);
   const usRemote = listingIds.indexOf('us-remote');
   if (usRemote >= 0) expect(listingIds.indexOf('remote-se')).toBeLessThan(usRemote);
+});
+
+test('place re-rank keeps focus on the changed control and announces once', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await expect(page.getByTestId('about-me-trigger')).toBeFocused();
+  await expect(page.getByTestId('rank-status')).toHaveText('Moves updated for Stockholm.');
+  await expect(page.locator('[data-testid="rank-status"]')).toHaveCount(1);
+});
+
+test('opened move and approved pack survive a place re-rank', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  const first = page.getByTestId('best-roles').locator('article[data-move-kind="listing"]').first();
+  const moveId = await first.getAttribute('data-move-id');
+  expect(moveId).toBeTruthy();
+  await first.getByTestId('role-open').click();
+  await expect(page.locator(`[data-move-id="${moveId}"]`).getByTestId('role-detail')).toBeVisible();
+  await page.getByTestId('prepare-pack').click();
+  await expect(page.getByTestId('direction-pack')).toBeVisible();
+  await page.getByTestId('review-pack').click();
+  await page.getByTestId('approve-confirm').click();
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+  await saveAbout(page, 'New York', 'United States');
+  await expect(page.locator(`[data-move-id="${moveId}"]`).getByTestId('role-detail')).toBeVisible();
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+});
+
+test('outside-place count toggles hidden jobs and stays absent at zero', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  const toggle = page.getByTestId('outside-place-toggle');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveText(/\d+ more outside Stockholm/);
+  await expect(page.locator('[data-move-id="us-austin"]')).toHaveCount(0);
+  await toggle.click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  await expect(page.locator('[data-move-id="us-austin"]')).toBeVisible();
+  await expect(page.locator('[data-move-id="us-austin"]')).toHaveAttribute('data-outside-place', 'true');
+  await expect(page.locator('[data-move-id="us-austin"]')).toHaveClass(/umber-rule/);
+});
+
+test('outside-place count stays absent when every job is in the chosen place', async ({ page }) => {
+  await servePool(page, STOCKHOLM_ONLY_POOL);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await saveAbout(page, 'Stockholm', 'Sweden');
+  await expect(page.getByTestId('outside-place-toggle')).toHaveCount(0);
+});
+
+test('place and work-rights prompts fit one line at 390px and use plain country names', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const onsite = page.locator('[data-move-id="uk-onsite"]');
+  await expect(onsite).toBeVisible();
+  await onsite.getByTestId('role-open').click();
+  const prompt = page.getByTestId('context-prompt-text-place');
+  await expect(prompt).toBeVisible();
+  const box = await prompt.evaluate(node => {
+    const style = getComputedStyle(node);
+    const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2;
+    return { height: node.getBoundingClientRect().height, line, width: node.scrollWidth, client: node.clientWidth };
+  });
+  expect(box.height).toBeLessThanOrEqual(box.line + 2);
+  expect(box.width).toBeLessThanOrEqual(box.client + 1);
+  await expect(page.getByTestId('context-prompt-place')).not.toContainText(CODE_RE);
+  await page.getByTestId('about-me-trigger').click();
+  await expect(page.getByTestId('about-work-rights')).toHaveAttribute('placeholder', 'e.g. Sweden, Germany');
+  const visible = await page.locator('body').innerText();
+  expect(visible).not.toMatch(CODE_RE);
+});
+
+test('remote job with unknown region stays listed and shows the unknown line', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const unknown = page.locator('[data-move-id="remote-unknown"]');
+  await expect(unknown).toBeVisible();
+  const listingIds = await page.getByTestId('best-roles').locator('article[data-move-kind="listing"]').evaluateAll(cards =>
+    cards.map(card => card.getAttribute('data-move-id')),
+  );
+  expect(listingIds.indexOf('remote-se')).toBeGreaterThanOrEqual(0);
+  expect(listingIds.indexOf('remote-unknown')).toBeGreaterThan(listingIds.indexOf('remote-se'));
+  await unknown.getByTestId('role-open').click();
+  const line = unknown.getByTestId('remote-region-unknown');
+  await expect(line).toHaveText('Where you can work from: Unknown.');
+  await expect(line).toHaveClass(/umber-rule/);
+  const colors = await line.evaluate(node => {
+    const style = getComputedStyle(node);
+    return { bg: style.backgroundColor, border: style.borderLeftColor };
+  });
+  expect(colors.bg).not.toMatch(/255,\s*255,\s*0|255,\s*2[0-4]\d,\s*0/);
 });

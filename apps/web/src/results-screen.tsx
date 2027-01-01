@@ -16,6 +16,7 @@ import {
   DESTINATION_KINDS,
   stateKeyOf,
   type DestinationKind,
+  type DirectionContext,
   type MoveRecord,
 } from './direction-machine.ts';
 import { MoveRowCard } from './direction-move-card.tsx';
@@ -99,6 +100,17 @@ const machineRegistry = (): ConnectorRegistry =>
 
 const makeActor = () => createActor(createDirectionMachine(machineRegistry()));
 
+const snapshotWithMoves = (
+  snapshot: ReturnType<ReturnType<typeof makeActor>['getPersistedSnapshot']>,
+  moves: ReadonlyArray<DirectionMove>,
+) => {
+  const current = snapshot as unknown as { context: DirectionContext };
+  return {
+    ...current,
+    context: { ...current.context, moves },
+  } as unknown as typeof snapshot;
+};
+
 const splitCsv = (s: string): string[] => s.split(',').map(v => v.trim()).filter(Boolean);
 
 const scrollTopInstant = () => {
@@ -115,6 +127,25 @@ const machineMoveList = (
   const byId = new Map<string, DirectionMove>();
   for (const m of [...base, ...flagged]) byId.set(m.id, m);
   return [...byId.values()];
+};
+
+const pinMovesBelow = (
+  previous: ReadonlyArray<DirectionMove>,
+  next: ReadonlyArray<DirectionMove>,
+  anchorId: string | null,
+): DirectionMove[] => {
+  if (!anchorId) return [...next];
+  const index = previous.findIndex(move => move.id === anchorId);
+  if (index < 0) return [...next];
+  const nextById = new Map(next.map(move => [move.id, move]));
+  const frozen = previous.slice(0, index).flatMap(move => {
+    const found = nextById.get(move.id);
+    return found ? [found] : [];
+  });
+  const frozenIds = new Set(frozen.map(move => move.id));
+  const anchor = nextById.get(anchorId);
+  const rest = next.filter(move => !frozenIds.has(move.id) && move.id !== anchorId);
+  return [...frozen, ...(anchor ? [anchor] : []), ...rest];
 };
 
 const CONNECTOR_BACKED_KINDS: ReadonlySet<DestinationKind> = new Set(['project', 'collaboration', 'person']);
@@ -141,6 +172,7 @@ const alternativesUncheckedLines = (
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const actorRef = useRef(makeActor().start());
+  const actorUnsub = useRef<(() => void) | null>(null);
   const [snap, setSnap] = useState(() => actorRef.current.getSnapshot());
   const [description, setDescription] = useState('');
   const [pasteText, setPasteText] = useState('');
@@ -156,20 +188,28 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const [more, setMore] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [dwellText, setDwellText] = useState('');
+  const [rankNote, setRankNote] = useState('');
+  const [showOutside, setShowOutside] = useState(false);
   const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const focusRestore = useRef<string | null>(null);
+  const rankAnchor = useRef<string | null>(null);
+  const prevDisplayed = useRef<ReadonlyArray<DirectionMove>>([]);
 
   const bindActor = useCallback((nextActor: ReturnType<typeof makeActor>) => {
+    actorUnsub.current?.();
     actorRef.current.stop();
     actorRef.current = nextActor;
     nextActor.start();
     setSnap(nextActor.getSnapshot());
-    return nextActor.subscribe(s => setSnap(s));
+    const sub = nextActor.subscribe(s => setSnap(s));
+    actorUnsub.current = () => sub.unsubscribe();
   }, []);
 
   useEffect(() => {
     const sub = actorRef.current.subscribe(s => setSnap(s));
+    actorUnsub.current = () => sub.unsubscribe();
     return () => {
-      sub.unsubscribe();
+      actorUnsub.current?.();
       actorRef.current.stop();
       if (dwellTimer.current) clearTimeout(dwellTimer.current);
     };
@@ -211,6 +251,31 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     if (viewKind !== 'all') fresh.send({ type: 'SHOW_TYPE', kind: viewKind });
     setOpenId(null);
   }, [bindActor, description]);
+
+  const rerankInPlace = useCallback((
+    moves: ReadonlyArray<DirectionMove>,
+    alternatives: ReadonlyArray<DirectionMove>,
+    flaggedMoves: ReadonlyArray<DirectionMove>,
+    marketUsable: boolean,
+    viewKind: DestinationKind | 'all' = 'all',
+  ) => {
+    const a = actorRef.current;
+    const cur = stateKeyOf(a.getSnapshot().value);
+    if (cur === 'ask' || cur === 'pointing') {
+      resetToResults(moves, alternatives, flaggedMoves, marketUsable, viewKind);
+      return;
+    }
+    const restored = createActor(createDirectionMachine(machineRegistry()), {
+      snapshot: snapshotWithMoves(
+        a.getPersistedSnapshot(),
+        machineMoveList(moves, alternatives, flaggedMoves, marketUsable),
+      ),
+    });
+    bindActor(restored);
+    if (viewKind !== 'all' && restored.getSnapshot().context.shown !== viewKind) {
+      restored.send({ type: 'SHOW_TYPE', kind: viewKind });
+    }
+  }, [bindActor, resetToResults]);
 
   const run = (overrideAbout?: AboutMe) => {
     if (description.trim().length < MIN_CHARS) {
@@ -332,6 +397,16 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     actorRef.current.send({ type: 'HE_DROPS' });
   };
 
+  const announceRank = (nextBuilt: NonNullable<typeof built>, previousKey: string) => {
+    const nextKey = nextBuilt.activeMoves.map(m => m.id).join('|');
+    if (nextKey === previousKey) {
+      setRankNote('');
+      return;
+    }
+    const label = nextBuilt.placeLabel;
+    setRankNote(label ? `Moves updated for ${label}.` : 'Moves updated.');
+  };
+
   const handleContextAnswer = (kind: ContextualPrompt['kind'], value: string) => {
     const values = splitCsv(value);
     const next: AboutMe = kind === 'place'
@@ -339,20 +414,33 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
       : kind === 'workRights'
         ? { ...aboutMe, workAuthorizedIn: [...new Set([...aboutMe.workAuthorizedIn, ...values])], workRightsAnswered: true }
         : { ...aboutMe, languages: [...new Set([...aboutMe.languages, ...values])] };
+    focusRestore.current = `context-save-${kind}`;
+    rankAnchor.current = openId;
+    const previousKey = built?.activeMoves.map(m => m.id).join('|') ?? '';
     setAboutMe(next);
     saveAboutMeIfOptedIn(next);
     if (stateKey !== 'ask' && (kind === 'place' || kind === 'workRights')) {
       const nextBuilt = buildDirection({ description, pool, aboutMe: next, trackedMoves, keptIds, droppedIds, pastedMoves });
-      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+      if (!nextBuilt.error) {
+        rerankInPlace(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+        announceRank(nextBuilt, previousKey);
+      }
     }
   };
 
   const handleSaveAboutMe = (next: AboutMe) => {
+    focusRestore.current = 'about-me-trigger';
+    rankAnchor.current = null;
+    prevDisplayed.current = [];
+    const previousKey = built?.activeMoves.map(m => m.id).join('|') ?? '';
     setAboutMe(next);
     saveAboutMeIfOptedIn(next);
     if (stateKey !== 'ask') {
       const nextBuilt = buildDirection({ description, pool, aboutMe: next, trackedMoves, keptIds, droppedIds, pastedMoves });
-      if (!nextBuilt.error) resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+      if (!nextBuilt.error) {
+        rerankInPlace(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+        announceRank(nextBuilt, previousKey);
+      }
     }
   };
 
@@ -428,10 +516,37 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const displayedMoves = stateKey === 'alternatives'
     ? (altFromMachine.length > 0 ? altFromMachine : (built?.alternatives ?? []))
     : filteredMoves;
-  const fallbackMoves = displayedMoves.length > 0 ? displayedMoves : (built?.alternatives ?? []);
+  const outsideIdSet = useMemo(() => new Set(built?.outsidePlaceIds ?? []), [built]);
+  const anchoredMoves = pinMovesBelow(prevDisplayed.current, displayedMoves, rankAnchor.current);
+  const inPlaceMoves = anchoredMoves.filter(move => showOutside || !outsideIdSet.has(move.id) || move.id === openId);
+  const fallbackMoves = inPlaceMoves.length > 0 ? inPlaceMoves : (built?.alternatives ?? []);
   const initialCount = 6;
-  const visibleMoves = more ? fallbackMoves : fallbackMoves.slice(0, initialCount);
+  const slicedMoves = more ? fallbackMoves : fallbackMoves.slice(0, initialCount);
+  const openedHidden = openId ? fallbackMoves.find(move => move.id === openId) : undefined;
+  const visibleMoves = openId && openedHidden && !slicedMoves.some(move => move.id === openId)
+    ? [...slicedMoves, openedHidden]
+    : slicedMoves;
   const openedMove = visibleMoves.find(m => m.id === openId) ?? machineMoves.find(m => m.id === openId) ?? (openId ? moveById.get(openId) ?? null : null);
+
+  useEffect(() => {
+    const testId = focusRestore.current;
+    if (!testId) return;
+    const node = document.querySelector(`[data-testid="${testId}"]`);
+    if (node instanceof HTMLElement) node.focus({ preventScroll: true });
+    else {
+      const openToggle = document.querySelector('[data-testid="role-open"][aria-expanded="true"]');
+      if (openToggle instanceof HTMLElement) openToggle.focus({ preventScroll: true });
+      else {
+        const trigger = document.querySelector('[data-testid="about-me-trigger"]');
+        if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+      }
+    }
+    focusRestore.current = null;
+  }, [aboutMe, openId, built]);
+
+  useEffect(() => {
+    prevDisplayed.current = displayedMoves;
+  }, [displayedMoves]);
 
   return (
     <section
@@ -573,6 +688,9 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           <p className="min-h-4 text-xs text-text-muted" aria-live="polite" data-testid="dwell-status">
             {dwellText}
           </p>
+          <output className="sr-only" role="status" aria-live="polite" data-testid="rank-status">
+            {rankNote}
+          </output>
 
           {stateKey === 'alternatives' && (
             <Alert tone="info" data-testid="alternatives-panel" className="grid gap-2">
@@ -595,7 +713,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                   ? 'Directions that move you there'
                   : KIND_PLURAL[shown]}
             </h3>
-            <ul className="grid gap-3" data-testid="best-roles">
+            <ul className="rank-shift grid gap-3" data-testid="best-roles">
               {visibleMoves.map(move => (
                 <li key={move.id} className="min-w-0">
                   <MoveRowCard
@@ -603,6 +721,8 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                     open={openId === move.id}
                     description={description}
                     aboutMe={aboutMe}
+                    moves={built.activeMoves}
+                    outside={outsideIdSet.has(move.id)}
                     stateKey={stateKey}
                     approvedVersion={snap.context.approvedVersion}
                     version={snap.context.version}
@@ -657,6 +777,17 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                 </Button>
               </div>
             )}
+            {built.outsidePlaceCount > 0 && built.placeLabel && (
+              <button
+                type="button"
+                data-testid="outside-place-toggle"
+                aria-expanded={showOutside}
+                onClick={() => setShowOutside(value => !value)}
+                className="inline-flex min-h-11 cursor-pointer items-center text-sm text-text underline focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {built.outsidePlaceCount} more outside {built.placeLabel}
+              </button>
+            )}
           </div>
 
           <FlaggedSection flagged={built.flaggedMoves} onKeep={handleKeepFlagged} onDrop={handleDropFlagged} />
@@ -684,7 +815,10 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
           <AboutMeDialog
             open={aboutOpen}
             aboutMe={aboutMe}
-            onClose={() => setAboutOpen(false)}
+            onClose={() => {
+              focusRestore.current = 'about-me-trigger';
+              setAboutOpen(false);
+            }}
             onSave={handleSaveAboutMe}
           />
           {stateKey !== 'alternatives' && <UncheckedLines lines={snap.context.unchecked} />}
