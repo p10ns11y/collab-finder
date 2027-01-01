@@ -110,6 +110,12 @@
     font-weight: 600;
     cursor: pointer;
   }
+  @media (max-width: 26rem) {
+    [data-sw-slot],
+    .sw-refresh { gap: 4px; }
+    [data-sw-slot]::after,
+    .sw-refresh button { padding: 8px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .sw-refresh { animation: none; }
   }
