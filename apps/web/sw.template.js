@@ -24,46 +24,17 @@ self.addEventListener('install', event => {
         if (!storable(res)) throw new TypeError(`precache ${path}: ${res.status}`);
         await cache.put(path, await settled(res));
       }))))
-      .then(() => self.skipWaiting()),
   );
 });
 
-const HELLO_MS = 500;
-const LATE_MS = 100;
-const answers = new Map();
-const refreshClient = async (client) => {
-  const channel = new MessageChannel();
-  const note = (reply) => {
-    if (!reply || typeof reply !== 'object') return;
-    answers.set(client.id, reply);
-    if (reply.unsaved && reply.build !== CACHE) {
-      try { client.postMessage({ type: 'sw-refresh' }); } catch { undefined; }
-    }
-  };
-  channel.port1.onmessage = (event) => note(event.data ?? null);
-  try {
-    client.postMessage({ type: 'sw-hello' }, [channel.port2]);
-  } catch {
-    channel.port1.close();
-    return;
-  }
-  await new Promise(resolve => setTimeout(resolve, HELLO_MS));
-  let reply = answers.get(client.id);
-  if (!reply) await new Promise(resolve => setTimeout(resolve, LATE_MS));
-  reply = answers.get(client.id);
-  channel.port1.close();
-  if (!reply || reply.unsaved !== false || reply.build === CACHE) return;
-  if (typeof client.navigate === 'function') await client.navigate(client.url);
-};
-const refreshWindows = async () => {
-  const windows = await self.clients.matchAll({ type: 'window' });
-  await Promise.all(windows.map(client => refreshClient(client).catch(() => undefined)));
-};
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'sw-skip') self.skipWaiting();
+});
 
 self.addEventListener('activate', event => {
-  const ready = caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim());
-  event.waitUntil(ready);
-  ready.then(() => { setTimeout(() => { refreshWindows().catch(() => undefined); }, 0); }).catch(() => undefined);
+  event.waitUntil(
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()),
+  );
 });
 
 self.addEventListener('fetch', event => {

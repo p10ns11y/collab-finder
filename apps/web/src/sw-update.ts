@@ -5,35 +5,11 @@ export type UpdateHost = {
   store: Storage;
 };
 
-const MARK = 'sw-refresh';
-
 export const pageBuild = (doc: Document) => doc.querySelector('meta[name="kanithanj-build"]')?.getAttribute('content') ?? '';
 
-export const hasUnsavedInput = (doc: Document) =>
-  [...doc.querySelectorAll('input, textarea')].some((node) => {
-    const field = node as HTMLInputElement | HTMLTextAreaElement;
-    if ('type' in field && (field.type === 'hidden' || field.type === 'button' || field.type === 'submit' || field.type === 'checkbox' || field.type === 'radio')) return false;
-    return field.value.trim() !== '';
-  });
-
-export const answerHello = (doc: Document) => ({ type: 'sw-hello' as const, build: pageBuild(doc), unsaved: hasUnsavedInput(doc) });
-
 export const watchUpdates = async (host: UpdateHost) => {
-  let interacted = false;
-  let refreshing = host.store.getItem(MARK) === '1';
-  if (refreshing) host.store.removeItem(MARK);
+  let refreshing = false;
   let hadController = host.sw.controller !== null;
-  const mark = () => { interacted = true; };
-  host.win.addEventListener('pointerdown', mark);
-  host.win.addEventListener('keydown', mark);
-  host.win.addEventListener('input', mark);
-
-  const reloadOnce = () => {
-    if (refreshing) return;
-    refreshing = true;
-    host.store.setItem(MARK, '1');
-    host.win.location.reload();
-  };
 
   const show = () => {
     if (host.doc.getElementById('sw-refresh')) return;
@@ -42,47 +18,59 @@ export const watchUpdates = async (host: UpdateHost) => {
     bar.className = 'sw-refresh';
     const text = host.doc.createElement('p');
     text.setAttribute('role', 'status');
-    text.setAttribute('aria-live', 'polite');
-    text.textContent = 'New version available';
+    text.textContent = 'A new version is ready.';
     const button = host.doc.createElement('button');
     button.type = 'button';
-    button.textContent = 'Refresh';
-    button.addEventListener('click', () => { reloadOnce(); });
+    button.textContent = 'Reload';
+    button.addEventListener('click', () => { void apply(); });
     bar.append(text, button);
-    host.doc.body.append(bar);
+    const place = () => {
+      const slot = host.doc.querySelector('[data-sw-slot]');
+      if (!slot) return false;
+      slot.append(bar);
+      return true;
+    };
+    if (place()) return;
+    const watch = new MutationObserver(() => {
+      if (place()) watch.disconnect();
+    });
+    watch.observe(host.doc.body, { childList: true, subtree: true });
   };
 
-  const onUpdate = () => {
-    if (!hadController || refreshing) return;
-    const worker = host.sw.controller;
-    if (worker?.state === 'activating') {
-      worker.addEventListener('statechange', () => { if (worker.state === 'activated') onUpdate(); });
-      return;
+  const apply = async () => {
+    if (refreshing) return;
+    refreshing = true;
+    const reg = await host.sw.getRegistration();
+    const waiting = reg?.waiting;
+    if (waiting) {
+      await new Promise<void>((resolve) => {
+        const done = () => {
+          host.sw.removeEventListener('controllerchange', done);
+          resolve();
+        };
+        host.sw.addEventListener('controllerchange', done);
+        waiting.postMessage({ type: 'sw-skip' });
+        host.win.setTimeout(done, 4000);
+      });
     }
-    if (!interacted) reloadOnce();
-    else show();
+    host.win.location.reload();
   };
 
-  host.sw.addEventListener('message', (event) => {
-    const data = event.data as { type?: string } | undefined;
-    if (data?.type === 'sw-hello') event.ports[0]?.postMessage(answerHello(host.doc));
-    if (data?.type === 'sw-refresh') show();
-  });
+  const noteWaiting = () => {
+    if (!hadController || refreshing) return;
+    show();
+  };
 
   host.sw.addEventListener('controllerchange', () => {
-    if (!hadController) {
-      hadController = host.sw.controller !== null;
-      return;
-    }
-    onUpdate();
+    if (!hadController) hadController = host.sw.controller !== null;
   });
 
   const reg = await host.sw.register('/sw.js');
-  if (reg.waiting && host.sw.controller) onUpdate();
+  if (reg.waiting && host.sw.controller) noteWaiting();
   reg.addEventListener('updatefound', () => {
     const worker = reg.installing;
     worker?.addEventListener('statechange', () => {
-      if ((worker.state === 'installed' || reg.waiting) && host.sw.controller) onUpdate();
+      if ((worker.state === 'installed' || reg.waiting) && host.sw.controller) noteWaiting();
     });
   });
   return reg;

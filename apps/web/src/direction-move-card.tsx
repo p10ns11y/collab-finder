@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { regionUnknown } from '../../../packages/core/src/index.ts';
 import {
   checkedLabel,
   contextualPromptFor,
+  plainPlaceText,
   postedLabel,
   type ContextualPrompt,
   type DirectionMove,
+  type PackField,
 } from './direction-data.ts';
 import type { MoveRecord } from './direction-machine.ts';
 import type { AboutMe } from './tracking-store.ts';
@@ -29,7 +32,7 @@ function ContextualPromptRow({
       }}
     >
       <label className="grid min-w-0 flex-1 gap-1 text-xs text-text-muted">
-        {prompt.prompt}
+        <span className="block whitespace-nowrap" data-testid={`context-prompt-text-${prompt.kind}`}>{prompt.prompt}</span>
         <Input
           value={val}
           onChange={e => setVal(e.target.value)}
@@ -50,10 +53,14 @@ export function MoveRowCard({
   open,
   description,
   aboutMe,
+  moves,
+  outside,
+  placeLabel,
   stateKey,
   approvedVersion,
   version,
   unchecked,
+  restoredFields,
   onToggle,
   onDwell,
   onLeave,
@@ -75,10 +82,14 @@ export function MoveRowCard({
   open: boolean;
   description: string;
   aboutMe: AboutMe;
+  moves: ReadonlyArray<DirectionMove>;
+  outside: boolean;
+  placeLabel: string | null;
   stateKey: string;
   approvedVersion: number | null;
   version: number;
   unchecked: ReadonlyArray<string>;
+  restoredFields?: ReadonlyArray<PackField> | undefined;
   onToggle: () => void;
   onDwell: (move: DirectionMove) => void;
   onLeave: () => void;
@@ -98,7 +109,8 @@ export function MoveRowCard({
 }) {
   const panelId = `move-panel-${move.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
   const detailHeading = useRef<HTMLHeadingElement>(null);
-  const prompt = contextualPromptFor(move, aboutMe);
+  const prompt = contextualPromptFor(move, aboutMe, description, moves);
+  const unknownRemote = move.remote === 'remote' && regionUnknown(move.region);
   const packOpen = open && !stateKey.startsWith('destinationOpen');
 
   useEffect(() => {
@@ -115,8 +127,9 @@ export function MoveRowCard({
 
   return (
     <article
-      className="rounded-lg border border-hairline bg-surface"
+      className={outside ? 'umber-rule rounded-lg border border-hairline bg-surface' : 'rounded-lg border border-hairline bg-surface'}
       data-move-id={move.id}
+      data-outside-place={outside ? 'true' : 'false'}
       data-move-kind={move.kind}
       data-likely-stale={move.likelyStale ? 'true' : 'false'}
       onMouseEnter={() => onDwell(move)}
@@ -150,7 +163,7 @@ export function MoveRowCard({
             {move.location && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{move.location}</span>
+                <span>{plainPlaceText(move.location)}</span>
               </>
             )}
             {move.likelyStale && <Badge tone="warn" data-testid="likely-stale">Likely stale</Badge>}
@@ -181,6 +194,16 @@ export function MoveRowCard({
             <ul className="mt-2 grid gap-1 text-sm text-text-muted">
               {move.gaps.map(g => <li key={g}>{g}</li>)}
             </ul>
+            {unknownRemote && (
+              <p className="umber-rule mt-2 px-3 py-2 text-sm" data-testid="remote-region-unknown">
+                Where you can work from: Unknown.
+              </p>
+            )}
+            {outside && placeLabel && (
+              <p className="umber-rule mt-2 px-3 py-2 text-sm" data-testid="outside-place-note">
+                Outside {placeLabel}.
+              </p>
+            )}
             {prompt && <ContextualPromptRow prompt={prompt} onSave={onContextAnswer} />}
 
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -209,6 +232,7 @@ export function MoveRowCard({
                 approvedVersion={approvedVersion}
                 version={version}
                 unchecked={unchecked}
+                restoredFields={restoredFields}
                 onEdit={onEditPack}
                 onReview={onReviewPack}
                 onApprove={onApprovePack}
