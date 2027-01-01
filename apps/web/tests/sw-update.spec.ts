@@ -235,7 +235,7 @@ const boxOf = async (page: Page, selector: string) => page.locator(selector).eva
 });
 
 test('the update notice does not move the opened job or the inputs', async ({ page }) => {
-  const sizes: ReadonlyArray<[number, number]> = [[390, 844], [1280, 800]];
+  const sizes: ReadonlyArray<[number, number]> = [[280, 700], [320, 700], [390, 844], [1280, 800]];
   for (const [width, height] of sizes) {
     const site = await serve();
     try {
@@ -285,10 +285,27 @@ test('the update notice does not move the opened job or the inputs', async ({ pa
 
 test('the header notice fits beside the logo at the review sizes', async ({ page }) => {
   const site = await serve();
-  const sizes: ReadonlyArray<[number, number]> = [[390, 844], [320, 700], [844, 390], [1280, 800], [640, 400]];
+  const sizes: ReadonlyArray<[number, number]> = [[390, 844], [320, 700], [280, 700], [844, 390], [1280, 800], [640, 400]];
   try {
     await page.goto(site.origin);
     await readyWorker(page);
+    for (const [width, height] of [[280, 700], [320, 700]] as const) {
+      await page.setViewportSize({ width, height });
+      const links = page.locator('[data-column="header"] [data-sw-links]');
+      await expect(links).toBeVisible();
+      await expect(links.getByRole('link', { name: 'Show all options' })).toBeVisible();
+      await expect(links.getByRole('link', { name: 'Privacy and terms' })).toBeVisible();
+      await expect(page.locator('#sw-refresh')).toHaveCount(0);
+      const logoBox = await page.getByRole('heading', { name: 'kanithanj.ai' }).boundingBox();
+      const linksBox = await links.boundingBox();
+      const freshBox = await page.getByTestId('freshness').boundingBox();
+      expect(logoBox && linksBox && freshBox).toBeTruthy();
+      expect(linksBox!.y).toBeGreaterThanOrEqual(logoBox!.y + logoBox!.height - 1);
+      expect(linksBox!.y + linksBox!.height).toBeLessThanOrEqual(freshBox!.y + 1);
+      expect(linksBox!.height).toBeGreaterThanOrEqual(44);
+      expect(linksBox!.height).toBeLessThanOrEqual(45);
+      expect(freshBox!.y - (logoBox!.y + logoBox!.height)).toBeLessThanOrEqual(linksBox!.height + 16);
+    }
     site.useB();
     await triggerUpdate(page);
     await expect(page.locator('#sw-refresh')).toHaveCount(1, { timeout: 8000 });

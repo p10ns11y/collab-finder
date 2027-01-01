@@ -218,7 +218,12 @@ export function App() {
       <header className={showAll ? 'mb-6 lg:mb-12' : 'mb-4 sm:mb-6'} data-column="header">
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
           <h1 className="text-sm font-semibold tracking-tight text-text-muted">kanithanj.ai</h1>
-          <div className="ml-auto flex min-h-11 items-center justify-end" data-sw-slot=""></div>
+          <div className="ml-auto flex min-h-11 items-center justify-end" data-sw-slot="">
+            <nav className="min-h-11 items-center justify-end gap-3" data-sw-links="" aria-label="Site">
+              <a className="inline-flex min-h-11 items-center text-xs text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="#all">Show all options</a>
+              <a className="inline-flex min-h-11 items-center text-xs text-text-muted underline focus-visible:outline-2 focus-visible:outline-accent" href="/privacy">Privacy and terms</a>
+            </nav>
+          </div>
         </div>
         <p className="mt-1 text-xs text-text-muted" data-testid="freshness">
           {pool

@@ -843,7 +843,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
 
           <p className="text-sm text-text-muted" data-testid="results-freshness">{freshnessLine(pool, visibleMoves)}</p>
 
-          <p className="min-h-4 text-xs text-text-muted" data-testid="dwell-status">
+          <p className="min-h-4 text-xs text-text-muted max-[18rem]:min-h-8" data-testid="dwell-status">
             {dwellText}
           </p>
           <output className="sr-only" role="status" aria-live="polite" data-testid="rank-status">
