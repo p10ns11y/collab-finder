@@ -24,7 +24,17 @@ export const watchUpdates = async (host: UpdateHost) => {
     button.textContent = 'Reload';
     button.addEventListener('click', () => { void apply(); });
     bar.append(text, button);
-    host.doc.body.prepend(bar);
+    const place = () => {
+      const slot = host.doc.querySelector('[data-sw-slot]');
+      if (!slot) return false;
+      slot.append(bar);
+      return true;
+    };
+    if (place()) return;
+    const watch = new MutationObserver(() => {
+      if (place()) watch.disconnect();
+    });
+    watch.observe(host.doc.body, { childList: true, subtree: true });
   };
 
   const apply = async () => {

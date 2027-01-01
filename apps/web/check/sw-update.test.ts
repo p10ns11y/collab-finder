@@ -32,6 +32,7 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
     installing: null as { state: string; addEventListener: (type: string, fn: Handler) => void; postMessage?: (data: unknown) => void } | null,
     addEventListener: (type: string, fn: Handler) => add(listeners, `reg:${type}`, fn),
   };
+  const slot = makeEl('div');
   const host = {
     sw: {
       controller: opts.controller,
@@ -47,15 +48,19 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
         append: (node: unknown) => { nodes.push(node as Record<string, unknown>); },
         prepend: (node: unknown) => { nodes.unshift(node as Record<string, unknown>); },
       },
-      getElementById: (id: string) => nodes.find(n => n['id'] === id) ?? null,
+      getElementById: (id: string) => (slot['children'] as Array<Record<string, unknown>>).find(n => n['id'] === id) ?? nodes.find(n => n['id'] === id) ?? null,
       createElement: (tag: string) => makeEl(tag),
-      querySelector: () => ({ getAttribute: () => 'kanithanj-v2-now' }),
+      querySelector: (selector: string) => selector === '[data-sw-slot]' ? slot : ({ getAttribute: () => 'kanithanj-v2-now' }),
       querySelectorAll: () => [],
     },
     win: {
       addEventListener: (type: string, fn: Handler) => add(winListeners, type, fn),
       setTimeout: (fn: () => void) => setTimeout(fn, 0),
       location: { reload: () => { reloads += 1; } },
+      MutationObserver: class {
+        observe() {}
+        disconnect() {}
+      },
     },
     store: {
       data: new Map<string, string>(),
@@ -70,7 +75,7 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
     skips: () => skips,
     fireSw: (type: string, extra?: { data?: unknown; ports?: MessagePort[] }) => fire(listeners, type, extra),
     fireWin: (type: string) => fire(winListeners, type),
-    notice: () => nodes.find(n => n['id'] === 'sw-refresh'),
+    notice: () => (slot['children'] as Array<Record<string, unknown>>).find(n => n['id'] === 'sw-refresh'),
   };
 };
 

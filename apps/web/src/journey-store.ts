@@ -1,3 +1,4 @@
+import type { PackField } from './direction-data.ts';
 import type { DestinationKind, MoveRecord } from './direction-machine.ts';
 import { EMPTY_ABOUT_ME, type AboutMe } from './tracking-store.ts';
 
@@ -6,6 +7,18 @@ export type SavedPack = {
   approved: boolean;
   unchecked: ReadonlyArray<string>;
   record: MoveRecord | null;
+  fields: ReadonlyArray<PackField>;
+  approvedText: string;
+};
+
+export const packText = (fields: ReadonlyArray<PackField>) =>
+  fields.map(field => `${field.id}\n${field.label}\n${field.text}`).join('\n');
+
+export const approvedPackVerified = (pack: SavedPack | undefined) => {
+  if (!pack?.approved || !Array.isArray(pack.fields) || pack.fields.length === 0) return false;
+  if (typeof pack.approvedText !== 'string' || pack.approvedText.length === 0) return false;
+  return pack.fields.every(field => typeof field.id === 'string' && typeof field.label === 'string' && typeof field.text === 'string')
+    && pack.approvedText === packText(pack.fields);
 };
 
 export type Journey = {

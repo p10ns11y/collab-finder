@@ -57,17 +57,19 @@
     ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   }
   form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }
+  [data-sw-slot] { min-height: 44px; }
+  @media (max-width: 22.4375rem) {
+    [data-sw-slot] { flex: 1 0 100%; }
+  }
   .sw-refresh {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 8px 16px;
-    background: var(--color-surface);
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 44px;
     color: var(--color-text);
-    border-bottom: 1px solid var(--color-border);
   }
-  .sw-refresh p { margin: 0; font-size: var(--text-sm); }
+  .sw-refresh p { margin: 0; font-size: var(--text-sm); white-space: nowrap; }
   .sw-refresh button {
     min-height: 44px;
     min-width: 44px;

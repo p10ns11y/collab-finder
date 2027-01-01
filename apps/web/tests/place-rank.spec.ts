@@ -260,6 +260,86 @@ test('a reopened job still shows the pack approved earlier in this session', asy
   expect(stored).toContain(moveId ?? '');
 });
 
+test.describe('approved pack reload', () => {
+  test.use({ serviceWorkers: 'block' });
+
+const approveOpenPack = async (page: Page) => {
+  await page.getByTestId('prepare-pack').click();
+  await page.getByTestId('review-pack').click();
+  await page.getByTestId('approve-confirm').click();
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+};
+
+test('an edited approval restores the exact edited text after reload and reopen', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  const first = page.getByTestId('best-roles').locator('article[data-move-kind="listing"]').first();
+  const moveId = await first.getAttribute('data-move-id');
+  expect(moveId).toBeTruthy();
+  await first.getByTestId('role-open').click();
+  await page.getByTestId('prepare-pack').click();
+  const field = page.locator('[data-testid="pack-field-cv-emphasis"] textarea');
+  await field.fill('Edited emphasis the person approved.');
+  await page.getByTestId('review-pack').click();
+  await page.getByTestId('approve-confirm').click();
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+  await expect(field).toHaveValue('Edited emphasis the person approved.');
+  await page.reload();
+  await expect(page.getByTestId('direction-sentence')).toBeVisible();
+  await expect(page.locator(`[data-move-id="${moveId}"]`).getByTestId('role-detail')).toBeVisible();
+  await expect(page.locator('[data-testid="pack-field-cv-emphasis"] textarea')).toHaveValue('Edited emphasis the person approved.');
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+  await page.locator(`[data-move-id="${moveId}"]`).getByTestId('role-open').click();
+  await page.locator(`[data-move-id="${moveId}"]`).getByTestId('role-open').click();
+  await expect(page.locator('[data-testid="pack-field-cv-emphasis"] textarea')).toHaveValue('Edited emphasis the person approved.');
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+});
+
+test('a stored pack that does not match the approved text drops the approval', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  const first = page.getByTestId('best-roles').locator('article[data-move-kind="listing"]').first();
+  const moveId = await first.getAttribute('data-move-id');
+  await first.getByTestId('role-open').click();
+  await approveOpenPack(page);
+  await page.addInitScript(() => {
+    const raw = sessionStorage.getItem('kanithanj.journey');
+    if (!raw) return;
+    const journey = JSON.parse(raw) as { packs?: Record<string, { fields?: Array<{ text: string }> }> };
+    const pack = journey.packs ? Object.values(journey.packs)[0] : undefined;
+    if (!pack?.fields?.[0]) return;
+    pack.fields[0].text = 'text they never approved';
+    sessionStorage.setItem('kanithanj.journey', JSON.stringify(journey));
+  });
+  await page.reload();
+  await expect(page.getByTestId('direction-sentence')).toBeVisible();
+  const card = page.locator(`[data-move-id="${moveId}"]`);
+  if (await card.getByTestId('role-detail').count() === 0) await card.getByTestId('role-open').click();
+  await expect(page.getByTestId('handoff-box')).toHaveCount(0);
+  await expect(page.getByText('text they never approved')).toHaveCount(0);
+});
+
+test('an unedited approval still restores after reload', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  const first = page.getByTestId('best-roles').locator('article[data-move-kind="listing"]').first();
+  const moveId = await first.getAttribute('data-move-id');
+  await first.getByTestId('role-open').click();
+  await approveOpenPack(page);
+  const original = await page.locator('[data-testid="pack-field-cv-emphasis"] textarea').inputValue();
+  await page.reload();
+  await expect(page.locator(`[data-move-id="${moveId}"]`).getByTestId('role-detail')).toBeVisible();
+  await expect(page.locator('[data-testid="pack-field-cv-emphasis"] textarea')).toHaveValue(original);
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+});
+});
+
 test('outside-place count stays absent when every job is in the chosen place', async ({ page }) => {
   await servePool(page, STOCKHOLM_ONLY_POOL);
   await page.goto('/');

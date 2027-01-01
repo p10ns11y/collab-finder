@@ -10,6 +10,7 @@ import {
   parsePastedMove,
   type ContextualPrompt,
   type DirectionMove,
+  type PackField,
 } from './direction-data.ts';
 import {
   createDirectionMachine,
@@ -22,7 +23,7 @@ import {
 import { MoveRowCard } from './direction-move-card.tsx';
 import { AboutMeDialog, FlaggedSection, StageLine } from './direction-stage.tsx';
 import { DirectionTracking } from './direction-tracking.tsx';
-import { readJourney, rememberWordsForReload, writeJourney, type SavedPack } from './journey-store.ts';
+import { approvedPackVerified, packText, readJourney, rememberWordsForReload, writeJourney, type SavedPack } from './journey-store.ts';
 import { UncheckedLines } from './unchecked-lines.tsx';
 import {
   deleteTrackedRecords,
@@ -183,7 +184,8 @@ const alternativesUncheckedLines = (
 };
 
 export default function ResultsScreen({ pool }: { pool: PublicPool }) {
-  const savedJourney = useRef(readJourney());
+  const savedJourney = useRef<ReturnType<typeof readJourney> | undefined>(undefined);
+  if (savedJourney.current === undefined) savedJourney.current = readJourney();
   const actorRef = useRef(makeActor().start());
   const actorUnsub = useRef<(() => void) | null>(null);
   const [snap, setSnap] = useState(() => actorRef.current.getSnapshot());
@@ -387,18 +389,41 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     actorRef.current.send({ type: 'SHOW_TYPE', kind });
   };
 
+  const readPackFields = (moveId: string): PackField[] => {
+    const root = document.querySelector(`[data-move-id="${moveId}"]`);
+    if (!root) return [];
+    return [...root.querySelectorAll('[data-testid^="pack-field-"]')].flatMap(node => {
+      const id = node.getAttribute('data-testid')?.slice('pack-field-'.length) ?? '';
+      const label = node.querySelector('label')?.textContent?.trim() ?? '';
+      const area = node.querySelector('textarea');
+      if (!id || !(area instanceof HTMLTextAreaElement)) return [];
+      return [{ id, label, text: area.value }];
+    });
+  };
+
   const rememberPack = (move: DirectionMove) => {
     const current = actorRef.current.getSnapshot();
     const key = stateKeyOf(current.value);
     if (current.context.id !== move.id) return;
-    if (key !== 'approved' && current.context.approvedVersion === null) return;
+    const approved = key === 'approved' && current.context.approvedVersion === current.context.version;
+    if (!approved) {
+      if (!packs.current[move.id]) return;
+      const next = { ...packs.current };
+      delete next[move.id];
+      packs.current = next;
+      return;
+    }
+    const fields = readPackFields(move.id);
+    if (fields.length === 0) return;
     packs.current = {
       ...packs.current,
       [move.id]: {
         kind: move.kind,
-        approved: key === 'approved' && current.context.approvedVersion === current.context.version,
+        approved: true,
         unchecked: current.context.unchecked,
         record: current.context.record,
+        fields,
+        approvedText: packText(fields),
       },
     };
   };
@@ -408,7 +433,14 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     const a = actorRef.current;
     a.send({ type: 'PICK', id: move.id, kind: move.kind });
     a.send({ type: 'SCREEN_PASS' });
-    if (!saved?.approved) return;
+    if (!saved || !approvedPackVerified(saved)) {
+      if (saved) {
+        const next = { ...packs.current };
+        delete next[move.id];
+        packs.current = next;
+      }
+      return;
+    }
     a.send({ type: 'PREPARE' });
     a.send({ type: 'RESEARCHED', unchecked: [...saved.unchecked] });
     a.send({ type: 'DRAFTED' });
@@ -623,6 +655,11 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     const save = () => {
       const field = document.querySelector('[data-testid="free-text"]');
       const words = field instanceof HTMLTextAreaElement && field.value ? field.value : description;
+      if (openId) {
+        const openMove = document.querySelector(`[data-move-id="${openId}"]`);
+        const kind = openMove?.getAttribute('data-move-kind');
+        if (kind) rememberPack({ id: openId, kind } as DirectionMove);
+      }
       rememberWordsForReload(words);
       writeJourney({ description: words, aboutMe, openId, packs: packs.current });
     };
@@ -849,6 +886,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                     approvedVersion={snap.context.approvedVersion}
                     version={snap.context.version}
                     unchecked={snap.context.unchecked}
+                    restoredFields={approvedPackVerified(packs.current[move.id]) ? packs.current[move.id]?.fields : undefined}
                     onToggle={() => handleToggleMove(move)}
                     onDwell={handleDwell}
                     onLeave={handleLeave}
@@ -930,6 +968,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                       approvedVersion={snap.context.approvedVersion}
                       version={snap.context.version}
                       unchecked={snap.context.unchecked}
+                      restoredFields={approvedPackVerified(packs.current[move.id]) ? packs.current[move.id]?.fields : undefined}
                       onToggle={() => handleToggleMove(move)}
                       onDwell={handleDwell}
                       onLeave={handleLeave}

@@ -7,6 +7,7 @@ import {
   postedLabel,
   type ContextualPrompt,
   type DirectionMove,
+  type PackField,
 } from './direction-data.ts';
 import type { MoveRecord } from './direction-machine.ts';
 import type { AboutMe } from './tracking-store.ts';
@@ -59,6 +60,7 @@ export function MoveRowCard({
   approvedVersion,
   version,
   unchecked,
+  restoredFields,
   onToggle,
   onDwell,
   onLeave,
@@ -87,6 +89,7 @@ export function MoveRowCard({
   approvedVersion: number | null;
   version: number;
   unchecked: ReadonlyArray<string>;
+  restoredFields?: ReadonlyArray<PackField> | undefined;
   onToggle: () => void;
   onDwell: (move: DirectionMove) => void;
   onLeave: () => void;
@@ -229,6 +232,7 @@ export function MoveRowCard({
                 approvedVersion={approvedVersion}
                 version={version}
                 unchecked={unchecked}
+                restoredFields={restoredFields}
                 onEdit={onEditPack}
                 onReview={onReviewPack}
                 onApprove={onApprovePack}

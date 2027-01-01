@@ -96,7 +96,10 @@ const serve = async (from: 'a' | '166' = 'a') => {
   return {
     origin: `http://127.0.0.1:${address.port}`,
     useB: () => { root = join(work, 'b'); },
-    close: () => new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve())),
+    close: () => new Promise<void>((resolve, reject) => {
+      server.closeAllConnections();
+      server.close(err => err ? reject(err) : resolve());
+    }),
   };
 };
 
@@ -221,6 +224,89 @@ test('the update notice stays quiet, clear of the opened move and inputs, and of
       await page.keyboard.press('Tab');
     }
     await expect(reload).toBeFocused();
+  } finally {
+    await site.close();
+  }
+});
+
+const boxOf = async (page: Page, selector: string) => page.locator(selector).evaluate(node => {
+  const box = node.getBoundingClientRect();
+  return { x: box.x, y: box.y, width: box.width, height: box.height };
+});
+
+test('the update notice does not move the opened job or the inputs', async ({ page }) => {
+  const sizes: ReadonlyArray<[number, number]> = [[390, 844], [1280, 800]];
+  for (const [width, height] of sizes) {
+    const site = await serve();
+    try {
+      await page.setViewportSize({ width, height });
+      await page.goto(site.origin);
+      await readyWorker(page);
+      await page.getByTestId('free-text').fill('Senior software engineer, TypeScript and Rust, nine years building product systems.');
+      await page.getByTestId('find-roles').click();
+      await expect(page.getByTestId('direction-sentence')).toBeVisible();
+      await page.getByTestId('role-open').first().click();
+      const opened = page.locator('article').filter({ has: page.getByTestId('role-detail') }).first();
+      await expect(opened).toBeVisible();
+      const moveId = await opened.getAttribute('data-move-id');
+      const beforeMove = await boxOf(page, `[data-move-id="${moveId}"]`);
+      const input = page.locator(`[data-move-id="${moveId}"] input, [data-move-id="${moveId}"] textarea`).first();
+      await expect(input).toBeVisible();
+      const beforeInput = await input.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        return { x: box.x, y: box.y, width: box.width, height: box.height };
+      });
+      await page.evaluate(() => {
+        const bag = window as unknown as { shift: number };
+        bag.shift = 0;
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            const item = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
+            if (!item.hadRecentInput) bag.shift += item.value;
+          }
+        }).observe({ type: 'layout-shift' });
+      });
+      site.useB();
+      await triggerUpdate(page);
+      await expect(page.locator('[data-column="header"] #sw-refresh')).toHaveCount(1, { timeout: 8000 });
+      await expect(page.locator('#sw-refresh [role="status"]')).toHaveText('A new version is ready.');
+      await page.waitForTimeout(300);
+      expect(await boxOf(page, `[data-move-id="${moveId}"]`)).toEqual(beforeMove);
+      expect(await input.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        return { x: box.x, y: box.y, width: box.width, height: box.height };
+      })).toEqual(beforeInput);
+      expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBe(0);
+    } finally {
+      await site.close();
+    }
+  }
+});
+
+test('the header notice fits beside the logo at the review sizes', async ({ page }) => {
+  const site = await serve();
+  const sizes: ReadonlyArray<[number, number]> = [[390, 844], [320, 700], [844, 390], [1280, 800], [640, 400]];
+  try {
+    await page.goto(site.origin);
+    await readyWorker(page);
+    site.useB();
+    await triggerUpdate(page);
+    await expect(page.locator('#sw-refresh')).toHaveCount(1, { timeout: 8000 });
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      const header = page.locator('[data-column="header"]');
+      const notice = page.locator('#sw-refresh');
+      await expect(notice).toBeVisible();
+      const headerBox = await header.boundingBox();
+      const noticeBox = await notice.boundingBox();
+      const logoBox = await page.getByRole('heading', { name: 'kanithanj.ai' }).boundingBox();
+      expect(headerBox && noticeBox && logoBox).toBeTruthy();
+      expect(noticeBox!.y).toBeGreaterThanOrEqual(headerBox!.y - 1);
+      expect(noticeBox!.y + noticeBox!.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height + 1);
+      if (width >= 390) expect(noticeBox!.x).toBeGreaterThanOrEqual(logoBox!.x + logoBox!.width - 1);
+      else expect(noticeBox!.y).toBeGreaterThanOrEqual(logoBox!.y + logoBox!.height - 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    }
   } finally {
     await site.close();
   }
