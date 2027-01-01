@@ -1,0 +1,81 @@
+{
+  "postings": 50,
+  "synthetic": true,
+  "task": "eligibility_free_text (yes/no/unknown) from the extracted location",
+  "note": "mock:clef@0 is an offline keyword stand-in; its numbers describe the mock, not Clef. Latency is the provider's declared ms; cost uses Jev's $0.042 per million input tokens.",
+  "extract": [
+    {
+      "provider": "local:fallback@1",
+      "role": "extract",
+      "status": "ok",
+      "field_f1": 0.8505,
+      "empty_when_absent": 1.0
+    },
+    {
+      "provider": "mock:clef@0",
+      "role": "extract",
+      "status": "ok",
+      "field_f1": 0.8505,
+      "empty_when_absent": 1.0
+    },
+    {
+      "provider": "clairic",
+      "role": "extract",
+      "status": "pending-decision",
+      "field_f1": null,
+      "empty_when_absent": null
+    }
+  ],
+  "decide": [
+    {
+      "provider": "local:fallback@1",
+      "role": "decide",
+      "status": "ok",
+      "after": "mock:clef@0",
+      "accuracy": 0.0,
+      "ece": 0.0,
+      "p50_latency_ms": 0.0,
+      "cost_micro_usd_per_50": 0.0
+    },
+    {
+      "provider": "mock:clef@0",
+      "role": "decide",
+      "status": "ok",
+      "after": "mock:clef@0",
+      "accuracy": 0.66,
+      "ece": 0.3275,
+      "p50_latency_ms": 81.5,
+      "cost_micro_usd_per_50": 22.974
+    },
+    {
+      "provider": "mock:clef@0",
+      "role": "decide",
+      "status": "ok",
+      "after": "local:fallback@1",
+      "accuracy": 0.66,
+      "ece": 0.3275,
+      "p50_latency_ms": 81.5,
+      "cost_micro_usd_per_50": 22.974
+    },
+    {
+      "provider": "clef",
+      "role": "decide",
+      "status": "pending-decision",
+      "after": null,
+      "accuracy": null,
+      "ece": null,
+      "p50_latency_ms": null,
+      "cost_micro_usd_per_50": null
+    },
+    {
+      "provider": "jev",
+      "role": "decide",
+      "status": "pending-key",
+      "after": null,
+      "accuracy": null,
+      "ece": null,
+      "p50_latency_ms": null,
+      "cost_micro_usd_per_50": null
+    }
+  ]
+}

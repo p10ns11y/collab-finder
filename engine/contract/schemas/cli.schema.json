@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kanithanj.cli/v1",
+  "title": "kanithanj-state machine-facing output (today, today-last, match, filters, ops, call <operation>)",
+  "description": "Every JSON command prints one envelope. Additive changes keep v1; renames or removals bump to v2.",
+  "type": "object",
+  "required": [
+    "schema",
+    "command",
+    "ok"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kanithanj.cli/v1"
+    },
+    "command": {
+      "enum": [
+        "activity",
+        "claim_fix",
+        "claim_reject",
+        "claim_reopen",
+        "claim_verify",
+        "claims_reopen",
+        "claims_verify",
+        "command",
+        "consent",
+        "consent_set",
+        "export",
+        "filters",
+        "keys",
+        "match",
+        "mic",
+        "nav",
+        "ops",
+        "parse",
+        "postings",
+        "profile",
+        "redo",
+        "role_verify",
+        "search",
+        "skill_verify",
+        "today",
+        "today-last",
+        "today_last",
+        "undo",
+        "view",
+        "voice",
+        "voice_audio",
+        "voice_log",
+        "voice_start",
+        "pack_save",
+        "pack_rules",
+        "packs",
+        "pack"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "not": {
+        "required": [
+          "data"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "today"
+        },
+        "data": {
+          "$ref": "#/$defs/today"
+        }
+      },
+      "required": [
+        "data"
+      ]
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "today-last"
+        },
+        "data": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/today"
+            }
+          ]
+        }
+      },
+      "required": [
+        "data"
+      ]
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "match"
+        },
+        "data": {
+          "$ref": "#/$defs/match_result"
+        }
+      },
+      "required": [
+        "data"
+      ]
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "filters"
+        },
+        "data": {
+          "$ref": "#/$defs/filters"
+        }
+      },
+      "required": [
+        "data"
+      ]
+    },
+    {
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "not": {
+            "enum": [
+              "today",
+              "today-last",
+              "match",
+              "filters"
+            ]
+          }
+        }
+      },
+      "required": [
+        "data"
+      ]
+    }
+  ],
+  "$defs": {
+    "region": {
+      "enum": [
+        "SE",
+        "EU",
+        "UK",
+        "US",
+        "remote-anywhere",
+        "other"
+      ]
+    },
+    "filters": {
+      "type": "object",
+      "required": [
+        "target_only",
+        "regions",
+        "seniority",
+        "hide_visa_no",
+        "salary_floor_sek",
+        "max_age_days",
+        "text"
+      ],
+      "properties": {
+        "target_only": {
+          "type": "boolean"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "seniority": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hide_visa_no": {
+          "type": "boolean"
+        },
+        "salary_floor_sek": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_age_days": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "cover": {
+      "type": "object",
+      "required": [
+        "skill",
+        "claim",
+        "tier",
+        "points",
+        "state",
+        "alternative"
+      ],
+      "properties": {
+        "skill": {
+          "type": "string"
+        },
+        "claim": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tier": {
+          "enum": [
+            "proven",
+            "implied",
+            "declared",
+            "check",
+            "missing"
+          ]
+        },
+        "points": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "unverified": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "enum": [
+            "confirmed",
+            "unconfirmed",
+            "not_found"
+          ],
+          "description": "confirmed scores; unconfirmed = found in a source, needs your yes, scores 0; not_found is the only state called missing"
+        },
+        "alternative": {
+          "type": "boolean",
+          "description": "not found, but an alternative in the same clause was found"
+        }
+      }
+    },
+    "match": {
+      "type": "object",
+      "required": [
+        "items",
+        "required_coverage",
+        "nice_coverage",
+        "skill_match",
+        "missing",
+        "unconfirmed"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "class",
+              "covers",
+              "status",
+              "points",
+              "missing"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "class": {
+                "enum": [
+                  "required",
+                  "nice"
+                ]
+              },
+              "covers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cover"
+                }
+              },
+              "years": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "years_ok": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "covered",
+                  "partial",
+                  "needs_yes",
+                  "missing",
+                  "unscored"
+                ]
+              },
+              "points": {
+                "type": "number"
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required_coverage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "nice_coverage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "skill_match": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "required skills (and years) not found in any source; found-but-unconfirmed skills are never listed"
+        },
+        "unconfirmed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "skill",
+              "claim"
+            ],
+            "properties": {
+              "skill": {
+                "type": "string"
+              },
+              "claim": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "match_result": {
+      "type": "object",
+      "required": [
+        "posting_id",
+        "company",
+        "title",
+        "match"
+      ],
+      "properties": {
+        "posting_id": {
+          "type": "integer"
+        },
+        "company": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "match": {
+          "$ref": "#/$defs/match"
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": [
+        "id",
+        "url",
+        "company",
+        "title",
+        "location",
+        "region",
+        "age_days",
+        "score",
+        "reasons",
+        "pending",
+        "seniority",
+        "visa",
+        "salary",
+        "match"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "url": {
+          "type": "string"
+        },
+        "company": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "age_days": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pending": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "seniority": {
+          "type": "string"
+        },
+        "visa": {
+          "type": "string"
+        },
+        "salary": {},
+        "match": {
+          "$ref": "#/$defs/match"
+        }
+      }
+    },
+    "today": {
+      "type": "object",
+      "required": [
+        "as_of",
+        "filters",
+        "considered",
+        "passed_filters",
+        "shown",
+        "by_region",
+        "rows"
+      ],
+      "properties": {
+        "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "filters": {
+          "$ref": "#/$defs/filters"
+        },
+        "considered": {
+          "type": "integer"
+        },
+        "passed_filters": {
+          "type": "integer"
+        },
+        "shown": {
+          "type": "integer"
+        },
+        "by_region": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        }
+      }
+    }
+  }
+}

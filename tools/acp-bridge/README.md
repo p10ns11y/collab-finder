@@ -25,7 +25,7 @@ Recommended agent: `kanithanj`. It has no shell or file tools, it is deny by def
 kanithanj-acp-bridge --db ./state.db
 ```
 
-Omitting `--agent` selects `kanithanj`. Install `kanithanj-acp` yourself. The bridge only looks up that command name. `--db` is passed through to `kanithanj-acp --db <path>`. If `--db` is omitted, `KANITHANJ_STATE_DB` is forwarded for this agent only. Prompts are slash commands: `/<operation> {json args}`.
+Omitting `--agent` selects `kanithanj`. Build the binary with `cd engine && cargo build -p kanithanj-app --bin kanithanj-acp`, then put `engine/target/debug` on `PATH`. The bridge only looks up the command name `kanithanj-acp`. `--db` is passed through to `kanithanj-acp --db <path>`. If `--db` is omitted, `KANITHANJ_STATE_DB` is forwarded for this agent only. Prompts are slash commands: `/<operation> {json args}`.
 
 `--agent` may also be `grok`, `claude` or `agy`. Those three refuse to start unless `--allow-coding-agent` is given. With that flag the bridge prints a one-time stderr warning that their own global auto-approve settings can bypass the bridge permission checks. The command table lives in `agents.ts` and ships compiled in `dist/agents.js`.
 

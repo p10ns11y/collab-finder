@@ -1,0 +1,103 @@
+{
+  "schema": "kanithanj.cli/v1",
+  "command": "match",
+  "ok": true,
+  "data": {
+    "posting_id": 1,
+    "company": "Synthwave Labs",
+    "title": "Senior Product Engineer",
+    "match": {
+      "items": [
+        {
+          "text": "5+ years building web products with TypeScript",
+          "class": "required",
+          "covers": [
+            {
+              "skill": "TypeScript",
+              "claim": "project:statechart-lab:language",
+              "tier": "proven",
+              "points": 1.0,
+              "unverified": "skill:typescript:declared",
+              "state": "confirmed",
+              "alternative": false
+            }
+          ],
+          "years": 5,
+          "years_ok": true,
+          "status": "covered",
+          "points": 1.0,
+          "missing": []
+        },
+        {
+          "text": "Experience with React",
+          "class": "required",
+          "covers": [
+            {
+              "skill": "React",
+              "claim": "skill:react:declared",
+              "tier": "declared",
+              "points": 0.4,
+              "unverified": null,
+              "state": "confirmed",
+              "alternative": false
+            }
+          ],
+          "years": null,
+          "years_ok": null,
+          "status": "partial",
+          "points": 0.4,
+          "missing": []
+        },
+        {
+          "text": "PostgreSQL in production",
+          "class": "required",
+          "covers": [
+            {
+              "skill": "PostgreSQL",
+              "claim": null,
+              "tier": "missing",
+              "points": 0.0,
+              "unverified": null,
+              "state": "not_found",
+              "alternative": false
+            }
+          ],
+          "years": null,
+          "years_ok": null,
+          "status": "missing",
+          "points": 0.0,
+          "missing": [
+            "PostgreSQL"
+          ]
+        },
+        {
+          "text": "Rust",
+          "class": "nice",
+          "covers": [
+            {
+              "skill": "Rust",
+              "claim": "project:tiny-sqlite-log:language",
+              "tier": "proven",
+              "points": 1.0,
+              "unverified": "skill:rust:declared",
+              "state": "confirmed",
+              "alternative": false
+            }
+          ],
+          "years": null,
+          "years_ok": null,
+          "status": "covered",
+          "points": 1.0,
+          "missing": []
+        }
+      ],
+      "required_coverage": 0.4666666666666666,
+      "nice_coverage": 1.0,
+      "skill_match": 0.573,
+      "missing": [
+        "PostgreSQL"
+      ],
+      "unconfirmed": []
+    }
+  }
+}

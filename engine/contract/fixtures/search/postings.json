@@ -1,0 +1,5 @@
+[
+  {"posting_id": "a-1", "url": "https://jobs.ashbyhq.com/a/1", "firm": "a", "title": "Senior Full-Stack Engineer", "location": "Stockholm", "remote": false, "published_at": "2030-01-08T00:00:00+00:00", "open": true},
+  {"posting_id": "b-1", "url": "https://jobs.ashbyhq.com/b/1", "firm": "b", "title": "Backend Engineer", "location": "Remote", "remote": true, "published_at": "2029-12-01T00:00:00+00:00", "open": false},
+  {"posting_id": "c-1", "firm": "c", "title": "no url"}
+]

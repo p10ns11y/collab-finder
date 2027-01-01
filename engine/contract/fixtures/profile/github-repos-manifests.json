@@ -1,0 +1,16 @@
+[
+  {"name": "statechart-lab", "html_url": "https://github.com/synthetic-dev/statechart-lab", "language": "TypeScript", "fork": false, "archived": false, "private": false,
+   "topics": ["vuejs", "state-machines", "ai-agents"],
+   "manifests": {
+     "package.json": "{\"name\":\"statechart-lab\",\"dependencies\":{\"vue\":\"^3.4.0\",\"xstate\":\"^5.0.0\"},\"devDependencies\":{\"typescript\":\"^5.6.0\",\"vitest\":\"^2.1.0\"}}",
+     ".github/workflows/ci.yml": "name: ci"
+   }},
+  {"name": "tiny-sqlite-log", "html_url": "https://github.com/synthetic-dev/tiny-sqlite-log", "language": "Rust", "fork": false, "archived": false, "private": false,
+   "topics": ["rust", "sqlite"],
+   "manifests": {"Cargo.toml": "[package]\nname = \"tiny-sqlite-log\"\n\n[dependencies]\nrusqlite = \"0.32\"\nserde = \"1\"\n\n[dev-dependencies]\ntempfile = \"3\"\n"}},
+  {"name": "py-notes", "html_url": "https://github.com/synthetic-dev/py-notes", "language": null, "fork": false, "archived": false, "private": false,
+   "topics": [],
+   "manifests": {"pyproject.toml": "[project]\nname = \"py-notes\"\ndependencies = [\"openai>=1.0\", \"pytest\"]\n", "go.mod": "module example.test/py-notes/tools\n\ngo 1.22\n"}},
+  {"name": "someone-elses-lib", "html_url": "https://github.com/synthetic-dev/someone-elses-lib", "language": "Go", "fork": true, "archived": false, "private": false,
+   "topics": ["kubernetes"], "manifests": {"go.mod": "module x"}}
+]

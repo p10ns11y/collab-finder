@@ -9,6 +9,7 @@ use std::path::Path;
 #[derive(Debug, Clone)]
 pub struct EventBuilder {
     t: Option<f64>,
+    ts: Option<String>,
     run_id: String,
     step: String,
     status: String,
@@ -23,6 +24,7 @@ pub struct EventBuilder {
 pub fn event(run_id: &str, step: &str, status: &str) -> EventBuilder {
     EventBuilder {
         t: None,
+        ts: None,
         run_id: run_id.into(),
         step: step.into(),
         status: status.into(),
@@ -38,6 +40,10 @@ pub fn event(run_id: &str, step: &str, status: &str) -> EventBuilder {
 impl EventBuilder {
     pub fn t(mut self, t: Option<f64>) -> Self {
         self.t = t;
+        self
+    }
+    pub fn ts(mut self, ts: &str) -> Self {
+        self.ts = Some(ts.into());
         self
     }
     pub fn system(mut self, s: &str) -> Self {
@@ -73,6 +79,9 @@ impl EventBuilder {
         let mut e = Map::new();
         if let Some(t) = self.t {
             e.insert("t".into(), json!(t));
+        }
+        if let Some(ts) = self.ts {
+            e.insert("ts".into(), json!(ts));
         }
         e.insert("run_id".into(), json!(self.run_id));
         e.insert("step".into(), json!(self.step));

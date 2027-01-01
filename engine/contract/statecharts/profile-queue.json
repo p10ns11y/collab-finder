@@ -1,0 +1,26 @@
+{
+  "id": "queue",
+  "initial": "browsing",
+  "states": {
+    "browsing": { "on": { "OPEN": { "target": "reviewing", "guard": "hasItem" } } },
+    "reviewing": {
+      "initial": "viewing",
+      "on": { "BACK": { "target": "browsing" }, "COMPARE": { "target": "comparing", "guard": "hasConflict" } },
+      "states": {
+        "hist": { "type": "history", "history": "shallow" },
+        "viewing": { "on": { "EDIT": { "target": "editing" } } },
+        "editing": {
+          "on": {
+            "VALUE.SET": [{ "target": "readback", "guard": "fromVoice" }, { "target": "viewing" }],
+            "ESC": { "target": "viewing" }
+          }
+        },
+        "readback": { "on": { "READBACK.YES": { "target": "viewing" }, "READBACK.NO": { "target": "editing" } } }
+      }
+    },
+    "comparing": {
+      "on": { "CHOOSE": { "target": "merging", "guard": "hasEvidence" }, "BACK": { "target": "reviewing.hist" } }
+    },
+    "merging": { "on": { "MERGED": { "target": "browsing" } } }
+  }
+}

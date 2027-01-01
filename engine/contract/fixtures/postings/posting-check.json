@@ -1,0 +1,23 @@
+[
+ {
+  "url": "https://boards.greenhouse.io/fjordbyte/jobs/7000002",
+  "ats": "greenhouse",
+  "status": "closed",
+  "evidence": "boards-api job 404; board 200",
+  "checked_at": "2026-10-23T10:00:00Z"
+ },
+ {
+  "url": "https://jobs.ashbyhq.com/synthwave/11111111-2222-4333-8444-555555555555",
+  "ats": "ashby",
+  "status": "open",
+  "evidence": "posting-api 200",
+  "checked_at": "2026-10-23T10:00:00Z"
+ },
+ {
+  "url": "https://example.com/not-ingested",
+  "ats": "unknown",
+  "status": "closed",
+  "evidence": "HTTP 404",
+  "checked_at": "2026-10-23T10:00:00Z"
+ }
+]

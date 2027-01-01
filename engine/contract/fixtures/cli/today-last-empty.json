@@ -1,0 +1,6 @@
+{
+  "schema": "kanithanj.cli/v1",
+  "command": "today-last",
+  "ok": true,
+  "data": null
+}

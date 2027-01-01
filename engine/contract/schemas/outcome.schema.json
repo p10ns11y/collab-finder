@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kanithanj.outcome/2",
+  "title": "Application outcome, every fact labeled",
+  "type": "object",
+  "required": ["schema", "company", "role", "outcome", "location", "remote", "stage", "posting_text"],
+  "properties": {
+    "schema": {"const": "kanithanj.outcome/2"},
+    "company": {"type": "string"},
+    "role": {"type": "string"},
+    "outcome": {"enum": ["waiting", "rejected", "interview", "offer", "unknown"]},
+    "at": {"type": ["string", "null"]},
+    "location": {"$ref": "#/$defs/label"},
+    "remote": {"$ref": "#/$defs/label"},
+    "stage": {"$ref": "#/$defs/label"},
+    "posting_text": {"$ref": "#/$defs/label"}
+  },
+  "$defs": {
+    "label": {
+      "type": "object",
+      "required": ["value", "source", "confidence", "estimate"],
+      "properties": {
+        "value": {},
+        "source": {"type": "string", "description": "where the fact came from; \"unknown\" when value is null"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "estimate": {"type": "boolean"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

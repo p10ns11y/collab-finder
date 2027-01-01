@@ -236,6 +236,10 @@ impl Scorer {
         Scorer { cfg }
     }
 
+    pub fn into_config(self) -> Config {
+        self.cfg
+    }
+
     /// Remote-from-Sweden state for a role whose work rights are not "yes" (needs a visa or permit).
     fn remote_from_se(&self, p: &Posting, rights: &str) -> super::general::RemoteSe {
         use super::general::RemoteSe;

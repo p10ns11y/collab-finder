@@ -71,4 +71,4 @@ when baseline is stable.
 
 Release builds remain on tag push via `.github/workflows/release.yml`.
 
-`.github/workflows/engine.yml` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and `cargo machete` in `engine/`.
+`.github/workflows/engine.yml` runs `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, and `cargo machete` in `engine/`.
