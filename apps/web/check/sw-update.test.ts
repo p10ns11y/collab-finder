@@ -38,6 +38,9 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
       register: async () => registration,
       getRegistration: async () => registration,
       addEventListener: (type: string, fn: Handler) => add(listeners, type, fn),
+      removeEventListener: (type: string, fn: Handler) => {
+        listeners.set(type, (listeners.get(type) ?? []).filter(item => item !== fn));
+      },
     },
     doc: {
       body: { append: (node: unknown) => { nodes.push(node as Record<string, unknown>); } },
@@ -48,6 +51,7 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
     },
     win: {
       addEventListener: (type: string, fn: Handler) => add(winListeners, type, fn),
+      setTimeout: (fn: () => void) => setTimeout(fn, 0),
       location: { reload: () => { reloads += 1; } },
     },
     store: {
@@ -67,86 +71,42 @@ const fakeHost = (opts: { controller: object | null; waiting?: object | null }) 
   };
 };
 
-test('the refresher appears when a worker is waiting', async () => {
-  const env = fakeHost({ controller: {}, waiting: null });
+test('a waiting worker shows the notice and does not reload or take over', async () => {
+  const env = fakeHost({ controller: {}, waiting: {} });
   await watchUpdates(env.host);
-  env.fireWin('pointerdown');
-  env.registration.waiting = {};
-  env.fireSw('controllerchange');
+  assert.deepEqual(env.skips(), []);
+  assert.equal(env.reloads(), 0);
   const bar = env.notice();
   assert.ok(bar);
   const kids = bar['children'] as Array<Record<string, unknown>>;
   const status = kids.find(k => (k['attrs'] as Record<string, string>)['role'] === 'status');
   const button = kids.find(k => k['tag'] === 'button');
-  assert.equal(status?.['textContent'], 'New version available');
-  assert.equal((status?.['attrs'] as Record<string, string>)['aria-live'], 'polite');
-  assert.equal(button?.['textContent'], 'Refresh');
-  assert.equal(env.reloads(), 0);
+  assert.equal(status?.['textContent'], 'A new version is ready.');
+  assert.equal(button?.['textContent'], 'Reload');
 });
 
-test('no auto-reload after interaction; the notice waits for Refresh', async () => {
-  const env = fakeHost({ controller: {}, waiting: null });
-  await watchUpdates(env.host);
-  env.fireWin('pointerdown');
-  env.registration.waiting = {};
-  env.fireSw('controllerchange');
-  assert.equal(env.reloads(), 0);
-  assert.ok(env.notice());
-  const button = (env.notice()!['children'] as Array<Record<string, unknown>>).find(k => k['tag'] === 'button');
-  (button?.['onclick'] as Handler | undefined)?.();
-  (button?.['onclick'] as Handler | undefined)?.();
-  assert.equal(env.reloads(), 1);
-});
-
-test('a waiting worker is asked to take over and reloads once after it takes control', async () => {
+test('Reload asks the waiting worker to take over and then reloads once', async () => {
   const env = fakeHost({ controller: {}, waiting: {} });
   await watchUpdates(env.host);
+  const button = (env.notice()!['children'] as Array<Record<string, unknown>>).find(k => k['tag'] === 'button');
+  (button?.['onclick'] as Handler | undefined)?.();
+  await new Promise(resolve => setTimeout(resolve, 0));
   assert.deepEqual(env.skips(), [{ type: 'sw-skip' }]);
-  assert.equal(env.reloads(), 0);
   env.fireSw('controllerchange');
+  await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(env.reloads(), 1);
-  assert.equal(env.notice(), undefined);
 });
 
-test('auto-reload once when a new worker takes control before any interaction', async () => {
+test('controllerchange alone never reloads', async () => {
   const env = fakeHost({ controller: {}, waiting: null });
   await watchUpdates(env.host);
   env.fireSw('controllerchange');
   env.fireSw('controllerchange');
-  assert.equal(env.reloads(), 1);
-  assert.equal(env.notice(), undefined);
-});
-
-test('the page answers the build handshake and reports unsaved typed fields', async () => {
-  const { answerHello, hasUnsavedInput } = await import('../src/sw-update.ts');
-  const field = { value: 'typed role', defaultValue: '' };
-  const doc = { querySelector: () => ({ getAttribute: () => 'kanithanj-v2-now' }), querySelectorAll: () => [field] };
-  assert.equal(hasUnsavedInput(doc as unknown as Document), true);
-  assert.deepEqual(answerHello(doc as unknown as Document), { type: 'sw-hello', build: 'kanithanj-v2-now', unsaved: true });
-});
-
-test('a sw-refresh message shows the existing notice', async () => {
-  const env = fakeHost({ controller: {}, waiting: null });
-  await watchUpdates(env.host);
-  env.fireWin('pointerdown');
-  env.fireSw('message', { data: { type: 'sw-refresh' } });
-  env.fireSw('message', { data: { type: 'sw-refresh' } });
-  env.fireSw('controllerchange');
-  assert.equal(env.nodes.filter(n => n['id'] === 'sw-refresh').length, 1);
   assert.equal(env.reloads(), 0);
-});
-
-test('a hello reply does not show the notice or reload', async () => {
-  const env = fakeHost({ controller: {}, waiting: null });
-  await watchUpdates(env.host);
-  const replies: unknown[] = [];
-  env.fireSw('message', { data: { type: 'sw-hello' }, ports: [{ postMessage: (data: unknown) => { replies.push(data); } } as unknown as MessagePort] });
-  assert.equal(replies.length, 1);
   assert.equal(env.notice(), undefined);
-  assert.equal(env.reloads(), 0);
 });
 
-test('first install neither reloads nor shows the refresher', async () => {
+test('first install neither reloads nor shows the notice', async () => {
   const env = fakeHost({ controller: null, waiting: null });
   await watchUpdates(env.host);
   env.host.sw.controller = {};

@@ -151,7 +151,7 @@ test('typed input stays put across a worker update and the page stays responsive
   }
 });
 
-test('a visit with no typed input lands on the next build after one reload', async ({ page }) => {
+test('a visit with no typed input stays on the current build until Reload', async ({ page }) => {
   const site = await serve();
   let loads = 0;
   page.on('load', () => { loads += 1; });
@@ -161,9 +161,89 @@ test('a visit with no typed input lands on the next build after one reload', asy
     await expect(page.locator('#build-marker')).toHaveText('build-a');
     site.useB();
     await triggerUpdate(page);
+    await expect(page.locator('#sw-refresh')).toHaveCount(1, { timeout: 8000 });
+    await expect(page.locator('#sw-refresh')).toHaveText(/A new version is ready\./);
+    await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(page.locator('#build-marker')).toHaveText('build-a');
+    expect(loads).toBe(1);
+  } finally {
+    await site.close();
+  }
+});
+
+test('typing before load finishes stays put across a worker update', async ({ page }) => {
+  const site = await serve();
+  try {
+    await page.goto(site.origin, { waitUntil: 'commit' });
+    await page.getByTestId('free-text').fill(TYPED);
+    await page.waitForLoadState('load');
+    await readyWorker(page);
+    site.useB();
+    await triggerUpdate(page);
+    await expect(page.locator('#sw-refresh')).toHaveCount(1, { timeout: 8000 });
+    await expect(page.locator('#build-marker')).toHaveText('build-a');
+    await expect(page.getByTestId('free-text')).toHaveValue(TYPED);
+  } finally {
+    await site.close();
+  }
+});
+
+test('the next navigation loads the new page and leaves the worker waiting', async ({ page }) => {
+  const site = await serve();
+  try {
+    await page.goto(site.origin);
+    await readyWorker(page);
+    site.useB();
+    await triggerUpdate(page);
+    await expect(page.locator('#sw-refresh')).toHaveCount(1, { timeout: 8000 });
+    await expect(page.locator('#build-marker')).toHaveText('build-a');
+    await page.goto(`${site.origin}/privacy`);
+    await page.goto(site.origin);
+    await expect(page.locator('#build-marker')).toHaveText('build-b');
+    await expect(page.locator('#sw-refresh')).toHaveCount(1);
+    expect(await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      return reg?.waiting?.state ?? null;
+    })).toBe('installed');
+  } finally {
+    await site.close();
+  }
+});
+
+test('Reload restores the words, place, opened job and approved pack', async ({ page }) => {
+  const site = await serve();
+  try {
+    await page.goto(site.origin);
+    await readyWorker(page);
+    await page.getByTestId('free-text').fill('Senior software engineer, TypeScript and Rust, nine years building product systems.');
+    await page.getByTestId('find-roles').click();
+    await expect(page.getByTestId('direction-sentence')).toBeVisible();
+    await page.getByTestId('about-me-trigger').click();
+    await page.getByTestId('about-cities').fill('Stockholm');
+    await page.getByTestId('about-work-rights').fill('European Union');
+    await page.getByTestId('about-show-results').click();
+    const first = page.getByTestId('best-roles').locator('article[data-move-kind="listing"]').first();
+    const moveId = await first.getAttribute('data-move-id');
+    expect(moveId).toBeTruthy();
+    await first.getByTestId('role-open').click();
+    await page.getByTestId('prepare-pack').click();
+    await expect(page.getByTestId('direction-pack')).toBeVisible();
+    await page.getByTestId('review-pack').click();
+    await page.getByTestId('approve-confirm').click();
+    await expect(page.getByTestId('handoff-box')).toBeVisible();
+    site.useB();
+    await triggerUpdate(page);
+    await expect(page.locator('#sw-refresh')).toHaveCount(1, { timeout: 8000 });
+    await expect(page.locator('#build-marker')).toHaveText('build-a');
+    await page.getByRole('button', { name: 'Reload' }).click();
     await expect(page.locator('#build-marker')).toHaveText('build-b', { timeout: 15000 });
-    expect(loads).toBeLessThanOrEqual(2);
-    await expect.poll(async () => workerState(page), { timeout: 4000 }).toEqual({ controller: 'activated', active: 'activated' });
+    await expect(page.getByTestId('direction-sentence')).toBeVisible();
+    await page.getByTestId('about-me-trigger').click();
+    await expect(page.getByTestId('about-cities')).toHaveValue('Stockholm');
+    await page.getByTestId('about-show-results').click();
+    await expect(page.locator(`[data-move-id="${moveId}"]`).getByTestId('role-detail')).toBeVisible();
+    await expect(page.getByTestId('handoff-box')).toBeVisible();
   } finally {
     await site.close();
   }

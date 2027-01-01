@@ -247,58 +247,26 @@ test('after activate a window that does not answer the handshake is left alone',
   assert.deepEqual(stale.notices, []);
 });
 
-test('after activate a window that answers unsaved false on another build is navigated once', async () => {
+test('activate never navigates an open window', async () => {
   const sw = swSource();
   const clean = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: false } });
   const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [clean]);
   await worker.wait('install');
+  worker.message({ type: 'sw-skip' });
   await worker.wait('activate');
   await worker.settleRefresh();
-  assert.deepEqual(clean.navigated, [clean.url]);
+  assert.deepEqual(clean.navigated, []);
   assert.deepEqual(clean.notices, []);
+  assert.doesNotMatch(sw, /refreshClient|client\.navigate|sw-refresh|sw-hello/);
 });
 
-test('activate never navigates a window that is already on the current build', async () => {
-  const sw = swSource();
-  const current = fakeClient({ reply: { build: cacheName(sw), unsaved: false } });
-  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [current]);
-  await worker.wait('install');
-  await worker.wait('activate');
-  await worker.settleRefresh();
-  assert.deepEqual(current.navigated, []);
-  assert.deepEqual(current.notices, []);
-});
-
-test('activate skips a window with unsaved input and asks it to show the Refresh notice', async () => {
-  const sw = swSource();
-  const dirty = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: true } });
-  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [dirty]);
-  await worker.wait('install');
-  await worker.wait('activate');
-  await worker.settleRefresh();
-  assert.deepEqual(dirty.navigated, []);
-  assert.equal(dirty.notices.length, 1);
-});
-
-test('a late unsaved handshake after the timeout cancels navigation and shows the Refresh notice', async () => {
-  const sw = swSource();
-  assert.match(sw, /const HELLO_MS = 500;/);
-  const late = fakeClient({ reply: { build: 'kanithanj-v2-old', unsaved: true }, delayMs: 560 });
-  const worker = loadWorker(sw, async (input) => basic(`fresh:${pathOf(input)}`), [late]);
-  await worker.wait('install');
-  await worker.wait('activate');
-  await worker.settleRefresh(900);
-  assert.deepEqual(late.navigated, []);
-  assert.equal(late.notices.length, 1);
-});
-
-test('registration watches worker updates and does not reload on every controllerchange', () => {
+test('registration watches worker updates and reloads only from the notice', () => {
   const main = readFileSync(here('../src/main.tsx'), 'utf8');
   const update = readFileSync(here('../src/sw-update.ts'), 'utf8');
   assert.match(main, /watchUpdates/);
   assert.doesNotMatch(main, /controllerchange[\s\S]*location\.reload\(\)/);
-  assert.match(update, /New version available/);
-  assert.match(update, /pointerdown/);
-  assert.match(update, /keydown/);
-  assert.match(update, /input/);
+  assert.match(update, /A new version is ready\./);
+  assert.match(update, /Reload/);
+  assert.match(update, /sw-skip/);
+  assert.doesNotMatch(update, /hasUnsavedInput|sw-hello|interacted/);
 });

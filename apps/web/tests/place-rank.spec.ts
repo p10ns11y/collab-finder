@@ -162,7 +162,7 @@ test('opened move that leaves the place stays pinned until it is closed', async 
   await saveAbout(page, 'Stockholm', 'European Union');
   await expect(london).toBeVisible();
   await expect(london).toHaveClass(/umber-rule/);
-  await expect(london.getByTestId('outside-place-note')).toHaveText('Outside Stockholm');
+  await expect(london.getByTestId('outside-place-note')).toHaveText('Outside Stockholm.');
   await expect(london.getByTestId('role-detail')).toBeVisible();
   await expect(page.getByTestId('handoff-box')).toBeVisible();
   await london.getByTestId('role-open').click();
@@ -195,6 +195,71 @@ test('inline place edit leaves cards above the edited control in place', async (
   expect(after).toEqual(before);
 });
 
+test('a place or work-right change announces once even when the move ids stay the same', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await saveAbout(page, 'Stockholm', 'Sweden');
+  await expect(page.getByTestId('rank-status')).toHaveText('Moves updated for Stockholm.');
+  const before = await page.getByTestId('best-roles').locator('article').evaluateAll(cards => cards.map(card => card.getAttribute('data-move-id')));
+  await page.evaluate(() => {
+    const node = document.querySelector('[data-testid="rank-status"]');
+    const seen: string[] = [];
+    (window as unknown as { rankNotes: string[] }).rankNotes = seen;
+    if (!node) return;
+    new MutationObserver(() => { if (node.textContent) seen.push(node.textContent); }).observe(node, { childList: true, characterData: true, subtree: true });
+  });
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await expect(page.getByTestId('rank-status')).toHaveText('Moves updated for Stockholm.');
+  const after = await page.getByTestId('best-roles').locator('article').evaluateAll(cards => cards.map(card => card.getAttribute('data-move-id')));
+  const notes = await page.evaluate(() => (window as unknown as { rankNotes: string[] }).rankNotes);
+  expect(notes.filter(note => note === 'Moves updated for Stockholm.')).toHaveLength(1);
+  await expect(page.getByTestId('dwell-status')).not.toHaveAttribute('aria-live', 'polite');
+  if (after.join('|') === before.join('|')) expect(after).toEqual(before);
+  await saveAbout(page, 'New York', 'United States');
+  await expect(page.getByTestId('rank-status')).toHaveText('Moves updated for New York.');
+});
+
+test('closing a pinned job moves focus to the outside-place disclosure or the next job', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION_NO_PLACE);
+  await page.getByTestId('view-listing').click();
+  if (await page.getByTestId('show-more').count()) await page.getByTestId('show-more').click();
+  const london = page.locator('[data-move-id="uk-onsite"]');
+  await london.getByTestId('role-open').click();
+  await saveAbout(page, 'Stockholm', 'European Union');
+  await expect(london).toBeVisible();
+  await london.getByTestId('role-open').click();
+  await expect(london).toHaveCount(0);
+  const focused = await page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName ?? '');
+  expect(focused).not.toBe('BODY');
+  const toggle = page.getByTestId('outside-place-toggle');
+  if (await toggle.count()) await expect(toggle).toBeFocused();
+  else await expect(page.locator('[data-testid="role-open"]').first()).toBeFocused();
+});
+
+test('a reopened job still shows the pack approved earlier in this session', async ({ page }) => {
+  await servePool(page);
+  await page.goto('/');
+  await answer(page, S1_DESCRIPTION);
+  await saveAbout(page, 'Stockholm', 'European Union');
+  const first = page.getByTestId('best-roles').locator('article[data-move-kind="listing"]').first();
+  const moveId = await first.getAttribute('data-move-id');
+  expect(moveId).toBeTruthy();
+  await first.getByTestId('role-open').click();
+  await page.getByTestId('prepare-pack').click();
+  await page.getByTestId('review-pack').click();
+  await page.getByTestId('approve-confirm').click();
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+  await first.getByTestId('role-open').click();
+  await expect(page.getByTestId('handoff-box')).toHaveCount(0);
+  await page.locator(`[data-move-id="${moveId}"]`).getByTestId('role-open').click();
+  await expect(page.getByTestId('handoff-box')).toBeVisible();
+  const stored = await page.evaluate(() => sessionStorage.getItem('kanithanj.journey') ?? '');
+  expect(stored).toContain(moveId ?? '');
+});
+
 test('outside-place count stays absent when every job is in the chosen place', async ({ page }) => {
   await servePool(page, STOCKHOLM_ONLY_POOL);
   await page.goto('/');
@@ -223,6 +288,11 @@ test('place and work-rights prompts fit one line at 390px and use plain country 
   expect(box.height).toBeLessThanOrEqual(box.line + 2);
   expect(box.width).toBeLessThanOrEqual(box.client + 1);
   await expect(page.getByTestId('context-prompt-place')).not.toContainText(CODE_RE);
+  await onsite.getByTestId('role-open').click();
+  const hybrid = page.locator('[data-move-id="uk-london"]');
+  await hybrid.getByTestId('role-open').click();
+  await expect(page.getByTestId('context-prompt-text-workRights')).toHaveText('Where are you allowed to work?');
+  await expect(page.getByTestId('context-prompt-workRights')).not.toContainText(CODE_RE);
   await page.getByTestId('about-me-trigger').click();
   await expect(page.getByTestId('about-work-rights')).toHaveAttribute('placeholder', 'e.g. Sweden, Germany');
   const visible = await page.locator('body').innerText();
