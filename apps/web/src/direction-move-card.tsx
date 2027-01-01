@@ -4,7 +4,7 @@ import {
   checkedLabel,
   contextualPromptFor,
   plainPlaceText,
-  postedLabel,
+  postedLine,
   type ContextualPrompt,
   type DirectionMove,
   type PackField,
@@ -112,6 +112,7 @@ export function MoveRowCard({
   const prompt = contextualPromptFor(move, aboutMe, description, moves);
   const unknownRemote = move.remote === 'remote' && regionUnknown(move.region);
   const packOpen = open && !stateKey.startsWith('destinationOpen');
+  const posted = postedLine(move.title, move.postedAt);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -151,7 +152,7 @@ export function MoveRowCard({
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-text-muted" data-testid="move-meta">
             <span data-testid="move-kind">{move.kindLabel}</span>
             <span aria-hidden="true">·</span>
-            <span data-testid="move-posted">{postedLabel(move.postedAt)}</span>
+            <span data-testid="move-posted" className={`max-w-full min-w-0 tabular-nums${posted.umber ? ' umber-rule' : ''}`}>{posted.text}</span>
             <span aria-hidden="true">·</span>
             <span data-testid="move-checked">{checkedLabel(move.checkedAt)}</span>
             {move.organisationName && (

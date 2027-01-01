@@ -7,7 +7,7 @@ import { createActor } from 'xstate';
 import { parsePool, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
 import { UNCHECKED_POINTING } from '../src/connector-registry.ts';
 import { createConnectorRegistry, type Connector } from '../src/connectors.ts';
-import { buildDirection, buildDirectionPack, isLikelyStale, postedLabel } from '../src/direction-data.ts';
+import { buildDirection, buildDirectionPack, isLikelyStale, postedLabel, postedLine } from '../src/direction-data.ts';
 import { DESTINATION_KINDS, directionMachine, stateKeyOf, type DestinationKind } from '../src/direction-machine.ts';
 import { BUNDLED_CATALOG, createFixtureCatalogConnector } from '../tests/fixtures/direction-catalog.fixture.ts';
 import {
@@ -142,6 +142,25 @@ test('KD-12: directionMachine refuses product auto-moves, requires person or con
   actor.send({ type: 'NEXT_STAGE_SEEN' });
   assert.equal(stateKeyOf(actor.getSnapshot().value), 'nextStage');
   actor.stop();
+});
+
+const postedNbsp = (text: string): string => text.replaceAll(' ', '\u00a0');
+
+test('the posted line exact text for 1 day, 12 days and 102 days', () => {
+  const now = new Date('2027-01-01T00:00:00Z');
+  assert.deepEqual(
+    postedLine('Senior Software Engineer', '2026-12-31', now),
+    { text: `Posted:\u00a0${postedNbsp('31 Dec 2026')}, ${postedNbsp('1 day ago.')}`, umber: false },
+  );
+  assert.deepEqual(
+    postedLine('Forward Deployed Engineer', '2026-12-20', now),
+    { text: `Posted:\u00a0${postedNbsp('20 Dec 2026')}, ${postedNbsp('12 days ago.')}`, umber: true },
+  );
+  assert.deepEqual(
+    postedLine('Senior Software Engineer', '2026-09-21', now),
+    { text: `Posted:\u00a0${postedNbsp('21 Sep 2026')}, ${postedNbsp('102 days ago.')}`, umber: true },
+  );
+  assert.deepEqual(postedLine('Senior Software Engineer', null, now), { text: 'Posted: Unknown.', umber: true });
 });
 
 test('KD-16 & KD-17: missing posted date shows Posted: Unknown, stale moves demote, second org move is flagged', () => {

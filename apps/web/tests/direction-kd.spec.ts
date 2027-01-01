@@ -258,7 +258,7 @@ test('KD-10 & KD-25: active moves show kind 1st, posted date 2nd, checked date b
     expect(order.kindIdx).toBe(0);
     expect(order.postedIdx).toBeGreaterThan(order.kindIdx);
     expect(order.checkedIdx).toBeGreaterThan(order.postedIdx);
-    expect(order.postedText).toMatch(/^Posted: /);
+    expect(order.postedText).toMatch(/^Posted:\s/);
     expect(order.checkedText).toMatch(/^checked /);
     expect(order.reasonText.length).toBeGreaterThan(5);
   }
@@ -277,7 +277,7 @@ test('KD-10 & KD-25: active moves show kind 1st, posted date 2nd, checked date b
   await expect(page.getByTestId('alternatives-panel')).not.toContainText('No source connected yet');
 
   await page.getByTestId('view-skill').click();
-  await expect(page.getByTestId('best-roles').locator('[data-testid="move-posted"]').first()).toHaveText('Posted: Unknown');
+  await expect(page.getByTestId('best-roles').locator('[data-testid="move-posted"]').first()).toHaveText('Posted: Unknown.');
 
   await page.getByTestId('role-open').first().hover();
   await expect(page.getByTestId('dwell-status')).toContainText(/Posted.*checked/);
@@ -449,7 +449,7 @@ test('KD-14, KD-16, KD-17, KD-18, KD-19: privacy, stale demotion, same-org flagg
   await expect(sameOrgRow).toContainText(/checked /);
 
   await sameOrgRow.getByTestId('flagged-keep').click();
-  await expect(page.locator('[data-move-id="beta-second"] [data-testid="move-posted"]')).toHaveText('Posted: Unknown');
+  await expect(page.locator('[data-move-id="beta-second"] [data-testid="move-posted"]')).toHaveText('Posted: Unknown.');
 
   await page.getByTestId('about-me-trigger').click();
   await expect(page.getByTestId('about-show-results')).toHaveText('Show results');
