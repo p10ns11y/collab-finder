@@ -1,0 +1,73 @@
+{
+  "locale": "SE",
+  "as_of": "2027-01-01",
+  "hints": [
+    {
+      "kind": "job",
+      "text": "Contact the team directly if no ad fits.",
+      "source": [
+        { "id": "S1", "url": "https://arbetsformedlingen.se/for-arbetssokande/tips-inspiration-och-nyheter/artiklar/2025-01-22-sa-hittar-du-de-dolda-jobben" },
+        { "id": "S2", "url": "https://arbetsformedlingen.se/for-arbetssokande/sa-hittar-du-jobbet/fler-satt-att-hitta-jobb" },
+        { "id": "S6", "url": "https://arbetsformedlingen.se/for-arbetssokande/vilket-yrke-passar-dig" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "people",
+      "text": "Ask someone you worked with for an introduction.",
+      "source": [
+        { "id": "S1", "url": "https://arbetsformedlingen.se/for-arbetssokande/tips-inspiration-och-nyheter/artiklar/2025-01-22-sa-hittar-du-de-dolda-jobben" },
+        { "id": "S2", "url": "https://arbetsformedlingen.se/for-arbetssokande/sa-hittar-du-jobbet/fler-satt-att-hitta-jobb" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "collaboration",
+      "text": "Ask someone you worked with for an introduction.",
+      "source": [
+        { "id": "S1", "url": "https://arbetsformedlingen.se/for-arbetssokande/tips-inspiration-och-nyheter/artiklar/2025-01-22-sa-hittar-du-de-dolda-jobben" },
+        { "id": "S2", "url": "https://arbetsformedlingen.se/for-arbetssokande/sa-hittar-du-jobbet/fler-satt-att-hitta-jobb" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "project",
+      "text": "Show this work when you contact a team directly.",
+      "source": [
+        { "id": "S6", "url": "https://arbetsformedlingen.se/for-arbetssokande/vilket-yrke-passar-dig" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "study path",
+      "text": "Check Arbetsförmedlingen's guidance for this field.",
+      "source": [
+        { "id": "S6", "url": "https://arbetsformedlingen.se/for-arbetssokande/vilket-yrke-passar-dig" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "skill",
+      "text": "Mention this skill in your personal letter.",
+      "source": [
+        { "id": "S34", "url": "https://arbetsformedlingen.se/other-languages/english-engelska/cv-application-and-interview/writing-a-personal-letter" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "people",
+      "text": "Go to a meetup in your field this month.",
+      "source": [
+        { "id": "S7", "url": "https://www.meetup.com/find/?keywords=stockholm%20jobs&source=EVENTS" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "hypothesis"
+    }
+  ]
+}

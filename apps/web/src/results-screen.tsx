@@ -21,6 +21,7 @@ import {
   type MoveRecord,
 } from './direction-machine.ts';
 import { MoveRowCard } from './direction-move-card.tsx';
+import type { HintLocale } from './locale-hint.ts';
 import { AboutMeDialog, FlaggedSection, StageLine } from './direction-stage.tsx';
 import { DirectionTracking } from './direction-tracking.tsx';
 import { approvedPackVerified, packText, readJourney, rememberWordsForReload, writeJourney, type SavedPack } from './journey-store.ts';
@@ -207,6 +208,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const [dwellText, setDwellText] = useState('');
   const [rankNote, setRankNote] = useState('');
   const [showOutside, setShowOutside] = useState(false);
+  const [hintCountry, setHintCountry] = useState<HintLocale | null>(null);
   const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const focusRestore = useRef<string | null>(null);
   const rankAnchor = useRef<string | null>(null);
@@ -1029,6 +1031,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                     moves={built.activeMoves}
                     outside={moveIsOutside(move)}
                     placeLabel={built.placeLabel}
+                    hintCountry={hintCountry}
                     stateKey={stateKey}
                     approvedVersion={snap.context.approvedVersion}
                     version={snap.context.version}
@@ -1038,6 +1041,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                     onDwell={handleDwell}
                     onLeave={handleLeave}
                     onContextAnswer={handleContextAnswer}
+                    onHintCountry={setHintCountry}
                     onPrepare={() => handlePrepare(move)}
                     onEditPack={handleEditPack}
                     onReviewPack={() => actorRef.current.send({ type: 'HE_REVIEWS' })}
@@ -1111,6 +1115,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                       moves={built.activeMoves}
                       outside
                       placeLabel={built.placeLabel}
+                      hintCountry={hintCountry}
                       stateKey={stateKey}
                       approvedVersion={snap.context.approvedVersion}
                       version={snap.context.version}
@@ -1120,6 +1125,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
                       onDwell={handleDwell}
                       onLeave={handleLeave}
                       onContextAnswer={handleContextAnswer}
+                      onHintCountry={setHintCountry}
                       onPrepare={() => handlePrepare(move)}
                       onEditPack={handleEditPack}
                       onReviewPack={() => actorRef.current.send({ type: 'HE_REVIEWS' })}

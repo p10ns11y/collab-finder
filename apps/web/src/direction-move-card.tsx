@@ -12,6 +12,8 @@ import {
 import type { MoveRecord } from './direction-machine.ts';
 import type { AboutMe } from './tracking-store.ts';
 import { DirectionPack } from './direction-pack.tsx';
+import { LocaleHintPanel } from './locale-hint-panel.tsx';
+import type { HintLocale } from './locale-hint.ts';
 import { Badge, Button, Input } from './ui/index.ts';
 
 function ContextualPromptRow({
@@ -56,6 +58,7 @@ export function MoveRowCard({
   moves,
   outside,
   placeLabel,
+  hintCountry,
   stateKey,
   approvedVersion,
   version,
@@ -65,6 +68,7 @@ export function MoveRowCard({
   onDwell,
   onLeave,
   onContextAnswer,
+  onHintCountry,
   onPrepare,
   onEditPack,
   onReviewPack,
@@ -85,6 +89,7 @@ export function MoveRowCard({
   moves: ReadonlyArray<DirectionMove>;
   outside: boolean;
   placeLabel: string | null;
+  hintCountry: HintLocale | null;
   stateKey: string;
   approvedVersion: number | null;
   version: number;
@@ -94,6 +99,7 @@ export function MoveRowCard({
   onDwell: (move: DirectionMove) => void;
   onLeave: () => void;
   onContextAnswer: (kind: ContextualPrompt['kind'], value: string) => void;
+  onHintCountry: (locale: HintLocale) => void;
   onPrepare: () => void;
   onEditPack: () => void;
   onReviewPack: () => void;
@@ -188,6 +194,13 @@ export function MoveRowCard({
       >
         {open && (
           <div className="border-t border-hairline px-4 pb-4 pt-3">
+            <LocaleHintPanel
+              kind={move.kind}
+              description={description}
+              aboutMe={aboutMe}
+              chosen={hintCountry}
+              onChoose={onHintCountry}
+            />
             <h3 ref={detailHeading} tabIndex={-1} className="text-base font-semibold text-text outline-none">
               Fit, gaps and next step
             </h3>

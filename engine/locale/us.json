@@ -1,0 +1,43 @@
+{
+  "locale": "US",
+  "as_of": "2027-01-01",
+  "hints": [
+    {
+      "kind": "job",
+      "text": "Apply on the company's own careers page.",
+      "source": [
+        { "id": "S8", "url": "https://www.careeronestop.org/Toolkit/Jobs/find-jobs-help.aspx" },
+        { "id": "S9", "url": "https://forwarddeployed.sh/locations/united-states" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "people",
+      "text": "Ask for a referral before you apply.",
+      "source": [
+        { "id": "S10", "url": "https://www.bls.gov/careeroutlook/2017/article/new-career.htm" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "collaboration",
+      "text": "Ask for a referral before you apply.",
+      "source": [
+        { "id": "S10", "url": "https://www.bls.gov/careeroutlook/2017/article/new-career.htm" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "measured"
+    },
+    {
+      "kind": "project",
+      "text": "Post what you built and link it in your application.",
+      "source": [
+        { "id": "S13", "url": "https://www.bls.gov/careeroutlook/2015/article/getting-back-to-work.htm" }
+      ],
+      "as_of": "2027-01-01",
+      "evidence": "hypothesis"
+    }
+  ]
+}
