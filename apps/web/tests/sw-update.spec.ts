@@ -303,8 +303,11 @@ test('the header notice fits beside the logo at the review sizes', async ({ page
       expect(headerBox && noticeBox && logoBox).toBeTruthy();
       expect(noticeBox!.y).toBeGreaterThanOrEqual(headerBox!.y - 1);
       expect(noticeBox!.y + noticeBox!.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height + 1);
-      if (width >= 390) expect(noticeBox!.x).toBeGreaterThanOrEqual(logoBox!.x + logoBox!.width - 1);
+      const beside = noticeBox!.y < logoBox!.y + logoBox!.height;
+      if (beside) expect(noticeBox!.x).toBeGreaterThanOrEqual(logoBox!.x + logoBox!.width - 1);
       else expect(noticeBox!.y).toBeGreaterThanOrEqual(logoBox!.y + logoBox!.height - 1);
+      expect(noticeBox!.x).toBeGreaterThanOrEqual(headerBox!.x - 1);
+      expect(noticeBox!.x + noticeBox!.width).toBeLessThanOrEqual(headerBox!.x + headerBox!.width + 1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     }
   } finally {

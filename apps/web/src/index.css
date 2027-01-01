@@ -57,7 +57,34 @@
     ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   }
   form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }
-  [data-sw-slot] { min-height: 44px; }
+  [data-sw-slot] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+  [data-sw-slot]::before {
+    content: "A new version is ready.";
+    visibility: hidden;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+  }
+  [data-sw-slot]::after {
+    content: "Reload";
+    visibility: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 16px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  [data-sw-slot]:has(#sw-refresh)::before,
+  [data-sw-slot]:has(#sw-refresh)::after { content: none; }
   @media (max-width: 22.4375rem) {
     [data-sw-slot] { flex: 1 0 100%; }
   }
