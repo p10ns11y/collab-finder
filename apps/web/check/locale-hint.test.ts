@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sourcesFile from '../../../engine/locale/sources.json' with { type: 'json' };
 import { EMPTY_ABOUT_ME } from '../src/tracking-store.ts';
-import {
+import { staleCheckedLine,
   COUNTRY_QUESTION,
   NEUTRAL_HINT,
   localeFiles,
@@ -95,4 +95,9 @@ test('every hint source id and url is in sources.json, and dated sources keep th
 test('a profile older than a year is stale', () => {
   assert.equal(profileIsStale('2027-01-01', new Date('2027-06-01T00:00:00Z')), false);
   assert.equal(profileIsStale('2025-01-01', new Date('2027-01-01T00:00:00Z')), true);
+});
+
+test('stale advice line has its own wording, not the move checked label', () => {
+  assert.equal(staleCheckedLine('2025-12-20'), 'Advice checked 20 Dec 2025.');
+  assert.doesNotMatch(staleCheckedLine('2025-12-20'), /^checked /);
 });

@@ -1,7 +1,7 @@
 import { PLACES } from '../../../packages/core/src/vocab.ts';
 import seFile from '../../../engine/locale/se.json' with { type: 'json' };
 import usFile from '../../../engine/locale/us.json' with { type: 'json' };
-import { checkedLabel } from './direction-data.ts';
+import { formatDateShort } from './direction-data.ts';
 import type { DestinationKind } from './direction-machine.ts';
 import type { AboutMe } from './tracking-store.ts';
 
@@ -73,7 +73,7 @@ export function profileIsStale(asOf: string, now: Date = new Date()): boolean {
 }
 
 export function staleCheckedLine(asOf: string): string {
-  return checkedLabel(asOf);
+  return `Advice checked ${formatDateShort(asOf)}.`;
 }
 
 export function localeFiles(): ReadonlyArray<LocaleFile> {
