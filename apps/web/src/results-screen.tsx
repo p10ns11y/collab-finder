@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createActor } from 'xstate';
-import { findPii, MAX_CHARS, MIN_CHARS, redactPii, STALE_DAYS, type PublicPool } from '../../../packages/core/src/index.ts';
+import { findPii, MAX_CHARS, MIN_CHARS, redactPii, STALE_DAYS, type MatchRow, type PublicPool } from '../../../packages/core/src/index.ts';
 import { addConnector, EMPTY_REGISTRY, UNCHECKED_SALARY, type ConnectorRegistry } from './connector-registry.ts';
 import { createConnectorRegistry, runtimeConnectors } from './connectors.ts';
 import { KIND_PLURAL } from './direction-catalog.ts';
@@ -24,6 +24,8 @@ import { MoveRowCard } from './direction-move-card.tsx';
 import { AboutMeDialog, FlaggedSection, StageLine } from './direction-stage.tsx';
 import { DirectionTracking } from './direction-tracking.tsx';
 import { approvedPackVerified, packText, readJourney, rememberWordsForReload, writeJourney, type SavedPack } from './journey-store.ts';
+import type { ApplyPack, CvOutline, FindRolesChange } from './page-tools.ts';
+import type { ConfirmOutcome, DirectionToolMove, HostAnswer, WebMcpHost } from './webmcp.ts';
 import { UncheckedLines } from './unchecked-lines.tsx';
 import {
   deleteTrackedRecords,
@@ -213,6 +215,24 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   const restoreOpen = useRef<string | null>(savedJourney.current?.openId ?? null);
   const restoredSearch = useRef(false);
   const closeFocus = useRef<string | null>(null);
+  const toolVersion = useRef(0);
+  const descriptionRef = useRef(description);
+  const aboutMeRef = useRef(aboutMe);
+  const trackedRef = useRef(trackedMoves);
+  const keptRef = useRef(keptIds);
+  const droppedRef = useRef(droppedIds);
+  const pastedRef = useRef(pastedMoves);
+  const builtRef = useRef<ReturnType<typeof buildDirection> | null>(null);
+  const confirmWait = useRef<((outcome: ConfirmOutcome) => void) | null>(null);
+  const [cvOutline, setCvOutline] = useState<CvOutline | null>(null);
+  const [applyPack, setApplyPack] = useState<ApplyPack | null>(null);
+  const [confirmAsk, setConfirmAsk] = useState<{ title: string; body: string; pack: ApplyPack } | null>(null);
+  descriptionRef.current = description;
+  aboutMeRef.current = aboutMe;
+  trackedRef.current = trackedMoves;
+  keptRef.current = keptIds;
+  droppedRef.current = droppedIds;
+  pastedRef.current = pastedMoves;
 
   const bindActor = useCallback((nextActor: ReturnType<typeof makeActor>) => {
     actorUnsub.current?.();
@@ -296,17 +316,23 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     }
   }, [bindActor, resetToResults]);
 
-  const run = (overrideAbout?: AboutMe) => {
-    if (description.trim().length < MIN_CHARS) {
+  const listingMovesOf = (nextBuilt: ReturnType<typeof buildDirection>): DirectionToolMove[] =>
+    [...nextBuilt.activeMoves, ...nextBuilt.alternatives, ...nextBuilt.flaggedMoves]
+      .filter(move => move.kind === 'listing')
+      .map(move => ({ id: move.id, title: move.title, company: move.organisationName ?? ('organisation' in move ? move.organisation ?? '' : ''), kind: move.kind }));
+
+  const run = (overrideAbout?: AboutMe, overrideDescription?: string) => {
+    const text = overrideDescription ?? description;
+    if (text.trim().length < MIN_CHARS) {
       setError(`At least ${MIN_CHARS} characters.`);
-      return;
+      return null;
     }
-    if (pii.length > 0) {
+    if (findPii(text).length > 0) {
       setError('This looks like personal details. Matching does not need them.');
-      return;
+      return null;
     }
     const nextBuilt = buildDirection({
-      description,
+      description: text,
       pool,
       aboutMe: overrideAbout ?? aboutMe,
       trackedMoves,
@@ -316,7 +342,7 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     });
     if (nextBuilt.error) {
       setError(nextBuilt.error);
-      return;
+      return null;
     }
     setError(null);
     setMore(false);
@@ -327,12 +353,14 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
     const a = actorRef.current;
     const allKnown = machineMoveList(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable);
     if (stateKeyOf(a.getSnapshot().value) === 'ask') {
-      a.send({ type: 'DESCRIBE', text: description });
+      a.send({ type: 'DESCRIBE', text });
       a.send({ type: 'POINTED', destinations: nextBuilt.activeMoves.length, marketUsable: nextBuilt.marketUsable, moves: allKnown });
     } else {
       resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
     }
+    builtRef.current = nextBuilt;
     scrollTopInstant();
+    return nextBuilt;
   };
 
   const handleAddPaste = () => {
@@ -685,6 +713,95 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
   }, [built, stateKey, moveById, ensureListState]);
 
   useEffect(() => {
+    builtRef.current = built;
+  }, [built]);
+
+  useEffect(() => {
+    const registration = new AbortController();
+    const settleConfirm = (outcome: ConfirmOutcome) => {
+      const wait = confirmWait.current;
+      confirmWait.current = null;
+      setConfirmAsk(null);
+      wait?.(outcome);
+    };
+    const rowOf = (id: string): MatchRow | null => {
+      const current = builtRef.current;
+      if (!current) return null;
+      for (const move of [...current.activeMoves, ...current.alternatives, ...current.flaggedMoves]) {
+        if (move.id === id && move.matchRow) return move.matchRow;
+      }
+      return null;
+    };
+    const host: WebMcpHost = {
+      version: () => toolVersion.current,
+      description: () => descriptionRef.current,
+      pending: () => confirmWait.current !== null,
+      rowOf,
+      search: (change: FindRolesChange): HostAnswer => {
+        const text = change.description ?? descriptionRef.current;
+        if (text.trim().length < MIN_CHARS) {
+          return { stateVersion: toolVersion.current, moves: [], error: `At least ${MIN_CHARS} characters.` };
+        }
+        if (findPii(text).length > 0) {
+          return { stateVersion: toolVersion.current, moves: [], error: 'This looks like personal details. Matching does not need them.' };
+        }
+        const nextBuilt = buildDirection({
+          description: text,
+          pool,
+          aboutMe: aboutMeRef.current,
+          trackedMoves: trackedRef.current,
+          keptIds: keptRef.current,
+          droppedIds: droppedRef.current,
+          pastedMoves: pastedRef.current,
+        });
+        if (nextBuilt.error) return { stateVersion: toolVersion.current, moves: [], error: nextBuilt.error };
+        setDescription(text);
+        descriptionRef.current = text;
+        setError(null);
+        setMore(false);
+        setOpenId(null);
+        setShowOutside(false);
+        setCvOutline(null);
+        setApplyPack(null);
+        rankAnchor.current = null;
+        heldOrder.current = [];
+        const a = actorRef.current;
+        const allKnown = machineMoveList(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable);
+        if (stateKeyOf(a.getSnapshot().value) === 'ask') {
+          a.send({ type: 'DESCRIBE', text });
+          a.send({ type: 'POINTED', destinations: nextBuilt.activeMoves.length, marketUsable: nextBuilt.marketUsable, moves: allKnown });
+        } else {
+          resetToResults(nextBuilt.activeMoves, nextBuilt.alternatives, nextBuilt.flaggedMoves, nextBuilt.marketUsable, shown);
+        }
+        builtRef.current = nextBuilt;
+        toolVersion.current += 1;
+        scrollTopInstant();
+        return { stateVersion: toolVersion.current, moves: listingMovesOf(nextBuilt), error: null };
+      },
+      confirmApplyOrSend: ask => new Promise(resolve => {
+        confirmWait.current?.('cancelled');
+        confirmWait.current = resolve;
+        setConfirmAsk(ask);
+      }),
+      showCvOutline: outline => {
+        setCvOutline(outline);
+        setApplyPack(null);
+        return Promise.resolve(true);
+      },
+      showApplyPack: pack => {
+        setApplyPack(pack);
+        setCvOutline(null);
+        return Promise.resolve(true);
+      },
+    };
+    void import('./webmcp.ts').then(m => m.registerWebMcp(host, registration.signal)).catch(() => undefined);
+    return () => {
+      registration.abort();
+      settleConfirm('cancelled');
+    };
+  }, [pool, resetToResults, shown]);
+
+  useEffect(() => {
     if (closeFocus.current === null || openId) return;
     const nextId = closeFocus.current;
     closeFocus.current = null;
@@ -715,6 +832,39 @@ export default function ResultsScreen({ pool }: { pool: PublicPool }) {
       data-step={stateKey}
     >
       <StageLine stateKey={stateKey} />
+
+      {cvOutline && (
+        <div className="grid gap-2 rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-text" data-testid="cv-outline">
+          <p className="font-semibold">{cvOutline.title} at {cvOutline.company}</p>
+          <p>{cvOutline.lead}</p>
+          <ul className="grid gap-1">
+            {cvOutline.emphasize.map(line => <li key={line}>{line}</li>)}
+          </ul>
+          <p className="text-text-muted">{cvOutline.notice}</p>
+        </div>
+      )}
+      {applyPack && (
+        <div className="grid gap-2 rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-text" data-testid="apply-pack">
+          <p className="font-semibold">{applyPack.title} at {applyPack.company}</p>
+          <p>{applyPack.location ?? 'Location not stated'} · {applyPack.remote}</p>
+          <a className="underline" href={applyPack.url} rel="noopener noreferrer" target="_blank">{applyPack.url}</a>
+          <ul className="grid gap-1">
+            {applyPack.checklist.map(item => <li key={item}>{item}</li>)}
+          </ul>
+          <p className="text-text-muted">{applyPack.notice}</p>
+        </div>
+      )}
+      {confirmAsk && (
+        <div className="grid gap-2 rounded-lg border border-hairline bg-surface px-4 py-3 text-sm text-text" data-testid="person-confirm" role="dialog" aria-labelledby="person-confirm-title">
+          <p id="person-confirm-title" className="font-semibold">{confirmAsk.title}</p>
+          <p>{confirmAsk.body}</p>
+          <p className="text-text-muted">{confirmAsk.pack.notice}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" onClick={() => { confirmWait.current?.('confirmed'); confirmWait.current = null; setConfirmAsk(null); }}>Confirm</Button>
+            <Button type="button" variant="outline" onClick={() => { confirmWait.current?.('cancelled'); confirmWait.current = null; setConfirmAsk(null); }}>Cancel</Button>
+          </div>
+        </div>
+      )}
 
       {stateKey === 'ask' ? (
         <Stack gap={4}>

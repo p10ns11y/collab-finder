@@ -1,7 +1,51 @@
-import { isLocationPart, type MatchRow } from '../../../packages/core/src/index.ts';
+import { isLocationPart, WORLD_REGIONS, type MatchRow, type RemotePref, type WorldRegion } from '../../../packages/core/src/index.ts';
+
+export const REMOTES: ReadonlyArray<RemotePref> = ['any', 'remote', 'hybrid', 'onsite'];
+export const TOOL_NAMES = ['find_roles', 'show_apply_pack', 'tailor_cv'] as const;
+export const PLACES: ReadonlyArray<WorldRegion> = WORLD_REGIONS;
+
+export type FindRolesChange = {
+  description?: string;
+  goal?: string;
+  regions?: ReadonlyArray<WorldRegion>;
+  remote?: RemotePref;
+  productOnly?: boolean;
+};
+
+export type FindRolesInput = { baseVersion: number; change: FindRolesChange };
+export type RolePickInput = { id: string; apply?: boolean; send?: boolean };
+
+export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export const APPLY_SEND_NOTICE =
   'This page never applies or sends on your behalf. A person must confirm, then open the posting themselves.';
+
+export function parseFindRoles(input: Record<string, unknown>): Parsed<FindRolesInput> {
+  const v = input['stateVersion'];
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) {
+    return { ok: false, error: 'stateVersion (integer) is required; pass 0 on the first call, or the value returned by the last find_roles call' };
+  }
+  const change: FindRolesChange = {};
+  if (typeof input['description'] === 'string') change.description = input['description'].slice(0, 2000);
+  if (typeof input['goal'] === 'string') change.goal = input['goal'].slice(0, 500);
+  if (Array.isArray(input['regions'])) change.regions = PLACES.filter(p => (input['regions'] as unknown[]).includes(p));
+  if (typeof input['remote'] === 'string' && (REMOTES as ReadonlyArray<string>).includes(input['remote'])) {
+    change.remote = input['remote'] as RemotePref;
+  }
+  if (typeof input['productOnly'] === 'boolean') change.productOnly = input['productOnly'];
+  return { ok: true, value: { baseVersion: v, change } };
+}
+
+export function parseRolePick(input: Record<string, unknown>): Parsed<RolePickInput> {
+  const id = input['id'];
+  if (typeof id !== 'string' || id.length === 0) return { ok: false, error: 'id is required and must match a role shown on the page' };
+  const value: RolePickInput = { id };
+  if (input['apply'] === true) value.apply = true;
+  if (input['send'] === true) value.send = true;
+  return { ok: true, value };
+}
+
+export const needsPersonConfirm = (input: RolePickInput): boolean => input.apply === true || input.send === true;
 
 export type CvOutline = {
   roleId: string;
@@ -96,4 +140,24 @@ export function buildApplyPack(row: MatchRow): ApplyPack {
     ],
     notice: APPLY_SEND_NOTICE,
   };
+}
+
+export function declinedConfirm(stateVersion: number): { stateVersion: number; error: string; applied: false; sent: false } {
+  return { stateVersion, error: 'A person cancelled the confirm step. Nothing was applied or sent.', applied: false, sent: false };
+}
+
+export function confirmUnavailable(stateVersion: number): { stateVersion: number; error: string; applied: false; sent: false } {
+  return { stateVersion, error: 'the confirm step could not be shown', applied: false, sent: false };
+}
+
+export function panelUnavailable(stateVersion: number, panel: string): { stateVersion: number; error: string } {
+  return { stateVersion, error: `the ${panel} could not be shown` };
+}
+
+export function confirmedButNotSent(stateVersion: number, url: string): { stateVersion: number; confirmed: true; applied: false; sent: false; url: string; notice: string } {
+  return { stateVersion, confirmed: true, applied: false, sent: false, url, notice: APPLY_SEND_NOTICE };
+}
+
+export function confirmPending(stateVersion: number): { stateVersion: number; error: string } {
+  return { stateVersion, error: 'confirm pending: a person has not answered the open confirm step yet' };
 }

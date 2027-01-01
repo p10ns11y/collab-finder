@@ -6,6 +6,9 @@ import {
   buildApplyPack,
   buildCvOutline,
   FACT,
+  needsPersonConfirm,
+  parseFindRoles,
+  parseRolePick,
 } from '../src/page-tools.ts';
 
 const row = (over: Partial<MatchRow> = {}): MatchRow => ({
@@ -15,6 +18,26 @@ const row = (over: Partial<MatchRow> = {}): MatchRow => ({
   ageDays: 5, stale: false, tier: 0, relevance: 10, score: 80,
   reasons: ['Title matches what you do: backend', 'Tagged with: Go'], alsoIds: [],
   trace: { steps: [{ factor: 'title', points: 80, detail: 'Title matches: backend' }], raw: 80, rounding: 0, shown: 80 }, ...over,
+});
+
+test('parseFindRoles requires a whole-number stateVersion and keeps only known filters', () => {
+  assert.equal(parseFindRoles({}).ok, false);
+  assert.equal(parseFindRoles({ stateVersion: 1.5 }).ok, false);
+  assert.equal(parseFindRoles({ stateVersion: -1 }).ok, false);
+  const parsed = parseFindRoles({ stateVersion: 0, description: 'Senior backend engineer, Go', regions: ['SE', 'XX'], remote: 'remote', productOnly: true, goal: 'platform' });
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.deepEqual(parsed.value, { baseVersion: 0, change: { description: 'Senior backend engineer, Go', goal: 'platform', regions: ['SE'], remote: 'remote', productOnly: true } });
+});
+
+test('parseRolePick requires an id and only treats apply or send when they are true', () => {
+  assert.equal(parseRolePick({}).ok, false);
+  assert.equal(parseRolePick({ id: 1 }).ok, false);
+  assert.deepEqual(parseRolePick({ id: 'ashby:1', apply: false, send: 'yes' }), { ok: true, value: { id: 'ashby:1' } });
+  const both = parseRolePick({ id: 'ashby:1', apply: true, send: true });
+  assert.deepEqual(both, { ok: true, value: { id: 'ashby:1', apply: true, send: true } });
+  assert.equal(both.ok && needsPersonConfirm(both.value), true);
+  assert.equal(needsPersonConfirm({ id: 'ashby:1' }), false);
 });
 
 test('buildCvOutline leads with phrases the person typed, posting hits first, never generic words or posting facts', () => {

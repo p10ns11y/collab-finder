@@ -53,6 +53,7 @@
     .role-detail, .rank-shift { transition: none; }
     ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
   }
+  form:tool-form-active { outline: #0f5c50 dashed 1px; outline-offset: 4px; }
   [data-sw-slot] {
     display: flex;
     align-items: center;
